@@ -5,7 +5,7 @@ stage: exploration       # exploration | production (set by stage-gate)
 status: draft            # draft | approved
 created: YYYY-MM-DD
 personas: []
-workflows: []
+journeys: []
 organisms: []
 ---
 

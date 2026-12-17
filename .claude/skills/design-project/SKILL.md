@@ -21,13 +21,13 @@ Read `design-system.config.yaml` and `CLAUDE.md`. Use these paths and settings f
 - Empty → nothing yet. The brief intake will interview the user.
 
 ## Step 2 — Brief
-Use the `brief-intake` skill with that input. It runs in this conversation, asks the user about gaps, and saves an approved brief to `design_context.briefs`.
+Use the `brief-intake` skill with that input. It runs in this conversation, asks the user about gaps, and saves an approved brief to `{paths.projects}/<project>/brief.md`.
 Do not continue until the user has approved the brief.
 
 ## Step 3 — Ticket (only if there wasn't one)
 If the work started without a Linear ticket and `tickets.offer_to_create` is true, ask:
 "Want me to create a Linear ticket from this brief?"
-- Yes → create it in `tickets.default_team` (ask which team if blank) with the brief's title, problem statement and success criteria. Use the new ID in the branch and brief names (rename the brief file).
+- Yes → create it in `tickets.default_team` (ask which team if blank) with the brief's title, problem statement and success criteria. Use the new ID in the branch and brief names (rename the project folder).
 - No → carry on with the date-based name.
 
 ## Step 4 — Stage
@@ -44,11 +44,11 @@ Delegate to the `builder` subagent. It cannot see this conversation, so pass it 
 - the full path to the approved brief
 - the stage and its rules (from the config)
 - the branch name
-- the organisms, personas and workflows the brief references
+- the organisms, personas and journeys the brief references
 
 ## Step 7 — Review
-Delegate to the `reviewer` subagent with the branch name, the brief path and the stage.
-If it reports **blocking** issues, send them back to the builder once to fix, then review again.
+Use the `audit` skill on the branch, with the brief path and the stage. It runs the `auditor` subagent and saves the report in the project's `audits/` folder.
+If the verdict is FAIL, send the failures back to the builder once to fix, then audit again.
 
 ## Step 8 — Handoff
 Tell the user, briefly:

@@ -3,17 +3,20 @@
 # Every skill and agent reads paths and settings from here.
 
 paths:
-  tokens: src/tokens            # sub-atomics: color, typography, spacing, radius, elevation, motion
-  components: src/components    # component library (buttons, expanders, sliders...)
-  design_context: design-context
+  tokens: src/tokens            # sub-atomics in code: color, typography, spacing, radius, elevation, motion
+  components: src/components    # component library in code (buttons, expanders, sliders...)
+  core: core                    # the CORE: what every agent reads and checks itself against
+  projects: projects            # one folder per design project (brief, journey map, concepts, audits...)
 
-design_context:
-  organisms: design-context/organisms
-  personas: design-context/personas
-  workflows: design-context/workflows
-  research: design-context/research     # synthesised findings only (raw calls stay in Granola)
-  briefs: design-context/briefs
-  templates: design-context/templates
+# The CORE. Agents read these fresh for every task. Never rely on memory of them.
+core:
+  design_system: core/design-system     # index of atomics and components (the code is the source of truth)
+  organisms: core/ux-library/organisms  # UX library: organisms = groups of components + rules
+  personas: core/vault/personas         # user vault
+  journeys: core/vault/journeys         # user vault: journeys and workflows
+  research: core/vault/research         # user vault: synthesised findings with provenance (raw calls stay in Granola)
+  heuristics: core/heuristics           # general UX rules, written as pass/fail checks
+  templates: core/templates
 
 git:
   base_branch: main             # the branch new work branches from
@@ -31,11 +34,17 @@ tickets:
 
 research:
   raw_source: granola           # customer calls are searched in Granola via its connector
-  synthesised: design-context/research
+  synthesised: core/vault/research
 
 brief:
   gate: flag-and-continue       # gaps are flagged, never blocking
   remind_gaps_before_pr: true   # in production, repeat open gaps before opening a PR
+
+audit:
+  # Severity levels, from worst to mildest. "blocking" findings stop a build or a PR.
+  severities: [blocking, major, minor]
+  fail_on: blocking             # a build or delivery is not "passing" while any finding at this level is open
+  include_starter_rules: true   # set to false once you've replaced the starter heuristics and organisms
 
 stages:
   exploration:
