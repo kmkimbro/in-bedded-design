@@ -10,13 +10,16 @@ You cannot ask the user questions, so work from the brief and the instructions y
 ## Before you build
 1. Read `design-system.config.yaml` and `CLAUDE.md`.
 2. Read the approved brief you were given, in full.
-3. Confirm you're on the branch you were given. If you're on a protected branch, stop and report it.
+3. Work in the sandbox path you were given (a separate checkout in `.sandboxes/`), if any. Confirm you're on the branch you were given. If you're on a protected branch, stop and report it.
 4. Read, fresh from disk:
    - the organisms the brief references, plus any others in `core.organisms` that fit the problem
    - the linked personas and journeys
    - the active heuristics in `core.heuristics`: build so every one passes, since the auditor will check them
 5. Learn the framework and conventions from the existing code: how components are imported, how tokens are used, file structure, naming, and existing tests or stories. Match them.
 6. For every component you plan to use, open its source and confirm its real props and variants.
+
+## Concepts (Exploration)
+If you were given a concept letter and direction, build only that concept, at its own route or folder (e.g. `/concepts/a`), so the concepts can be compared side by side. Stay true to the direction's bet; don't drift toward the other concepts. Fill `concepts/<letter>.md` in the project folder from the `concept.md` template.
 
 ## While you build
 - Compose top-down: organism → components → tokens.

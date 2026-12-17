@@ -5,7 +5,9 @@ description: Ask whether the work is in exploration or production, and set the r
 
 # Stage Gate
 
-Ask the user, unless they've already said:
+Inside a project, the phase sets the stage and you don't ask: Exploration and Test are **exploration**, Refinement and Delivery use `pipeline.refinement.stage` (production by default). Record it in the brief.
+
+Outside a project, ask the user, unless they've already said:
 
 > Is this **exploration** or **production**?
 

@@ -33,9 +33,16 @@ The CORE (`core/`, see `core/README.md`) is what every agent builds from and che
 - Say when you're guessing. If a journey stage or persona claim is marked `(assumption)`, or nothing covers what you need, say so plainly ("this step has no research behind it").
 
 ## 5. Stage
-- Every build is either **exploration** or **production**. If it's unknown, ask.
+- Every build is either **exploration** or **production**. In a project, the phase sets it: Exploration and Test are exploration, Refinement and Delivery use `pipeline.refinement.stage`. Outside a project, if it's unknown, ask.
 - Follow the stage rules in the config and in the `stage-gate` skill.
 
+## 6. Projects move on their own
+- Design work runs as a project in `paths.projects`, through Discovery → Exploration → Test → Refinement → Delivery.
+- The `pm` skill moves a project forward whenever a phase's exit criteria are met. Don't wait to be asked between gates.
+- Stop only at the gates in `pipeline.gates`, or when a project is `mode: ask-first`.
+- Keep the project's `project.md` current and add every real decision to its `decisions.md`.
+
 ## Starting work
-Use `/design-project` to run the full process: brief → stage → build → audit → handoff.
-Use `/audit` to check anything (a branch, files, a prototype, a flow in the product) against the CORE.
+- `/discovery <ticket, research file or problem>` starts a new project. Everything after that runs on its own.
+- `/pm` shows where a project is and continues it. `/explore`, `/test`, `/refine`, `/deliver` jump to or redo a phase.
+- `/audit` checks anything (a branch, files, a prototype, a flow in the product) against the CORE.
