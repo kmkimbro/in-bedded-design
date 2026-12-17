@@ -7,6 +7,7 @@ paths:
   components: src/components    # component library in code (buttons, expanders, sliders...)
   core: core                    # the CORE: what every agent reads and checks itself against
   projects: projects            # one folder per design project (brief, journey map, concepts, audits...)
+  project_templates: projects/_templates   # project.md, decisions.md, states.md, concept.md, test files
 
 # The CORE. Agents read these fresh for every task. Never rely on memory of them.
 core:
@@ -45,6 +46,7 @@ audit:
   severities: [blocking, major, minor]
   fail_on: blocking             # a build or delivery is not "passing" while any finding at this level is open
   include_starter_rules: true   # set to false once you've replaced the starter heuristics and organisms
+  continuous: true              # audit again automatically whenever a project's prototype changed since its last audit
 
 stages:
   exploration:
@@ -55,3 +57,31 @@ stages:
     require_states: [default, hover, focus, active, disabled, loading, empty, error]
     accessibility: WCAG 2.2 AA
     open_pull_request: true
+
+# The phase pipeline: Discovery → Exploration → Test → Refinement → Delivery.
+# The PM (/pm) moves a project forward on its own when a phase's exit criteria are met,
+# and stops only at the gates below. Slash commands (/discovery, /explore, /test, /refine, /deliver)
+# jump to or redo a phase.
+pipeline:
+  mode: auto                    # auto: move on by itself, stop only at gates | ask-first: ask before every phase
+  gates:                        # where a person must say yes. Remove one to let the PM pass it on its own.
+    - journey-approved          # end of Discovery: the journey map and states one-pager are right
+    - concepts-picked           # end of Exploration: which concepts to test
+    - delivery-signoff          # end of Delivery: mark the draft PR ready for review
+  sandbox:
+    use_worktree: true          # each project gets its own checkout of the latest base branch in .sandboxes/<project>
+    dev_command: ""             # e.g. "npm run dev". Blank = the sandbox agent works it out from package.json
+  exploration:
+    concepts: 3                 # how many distinct concepts to draft
+    critic_rounds: 1            # times the critic can send concepts back before you see them
+  test:
+    min_sessions: 3             # sessions (yours or with someone) before Refinement starts on its own
+    track_clicks: true          # add click tracking to test builds
+  refinement:
+    stage: production           # rules Refinement builds to
+    max_fix_rounds: 3           # build → audit loops before it stops and asks
+  delivery:
+    screenshots: true           # before/after screenshots in the PR when a browser is available
+    learn: true                 # propose updates back to the CORE at the end of every project
+  notify:
+    slack_channel: ""           # e.g. "#design-reviews". Gates are also posted here when the Slack connector is set up

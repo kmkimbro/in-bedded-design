@@ -1,0 +1,33 @@
+---
+name: explore
+description: The Exploration (concept) phase of a design project. Comes up with at least three genuinely different concepts from the brief, journey map and CORE, builds them in the sandbox, has a critic and the auditor check them, then asks which to test. Use when the user types /explore, or when the PM starts Exploration after the journey is approved.
+argument-hint: "[project-slug | (empty = the active project)]"
+---
+
+# Exploration
+
+Goal: turn the approved problem into concepts worth testing. The person sees them only after a critic and the auditor have been through them.
+
+## 1. Load
+Find the project as the `pm` skill does. Read `project.md`, `brief.md`, `journey-map.md`, `states.md` and `decisions.md`. Set `phase: exploration`. Stage rules for this phase: **exploration** (see `stage-gate`).
+
+## 2. Directions
+Write `concepts/README.md` with `pipeline.exploration.concepts` (at least 3) directions. Each direction is a **different bet** about the problem, not a different look:
+- tie each one to a specific pain point or opportunity in the journey map, and the persona it serves best
+- vary the approach: e.g. remove a step, change where the decision happens, automate it, or restructure the information
+- say which organisms each would use, and where it would need something NOT IN SYSTEM
+- say what we'd learn by testing it
+
+Before building, check the directions against each other: if two make the same bet, replace one.
+
+## 3. Build
+Start one **builder** subagent per concept, in parallel. Give each: the brief, journey map, states one-pager, its direction from `concepts/README.md`, the stage (exploration), the sandbox path and branch from `project.md`, and its concept letter. Each builds its concept at its own route or folder (e.g. `/concepts/a`) so they can be compared side by side, commits on the project branch, and fills `concepts/<letter>.md` from the `concept.md` template.
+
+## 4. Critic, then audit
+1. Start the **critic** subagent with the project folder. If it says a concept should be sent back, send its notes to that concept's builder once (up to `pipeline.exploration.critic_rounds`), then run the critic again.
+2. Use the `audit` skill on each concept (auditor, stage exploration). Write each verdict into its `concepts/<letter>.md`.
+
+## 5. Log and hand back
+1. Add to `decisions.md`: the directions chosen, directions dropped and why, and any rule ids broken on purpose.
+2. Tick the Exploration checklist in `project.md`.
+3. Hand back to the `pm` skill. It asks the **concepts-picked** gate. The person's pick goes into each concept's `status` (picked / parked / dropped) and into `decisions.md`.
