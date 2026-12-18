@@ -1,0 +1,506 @@
+{
+  "library": "@radix-ui/themes",
+  "version": "3.3.0",
+  "generated_by": "scripts/sync-radix.mjs",
+  "note": "Every Radix Themes component agents may use. Use parts as <Name.Part>, e.g. <Table.Row>. Regenerate after upgrading Radix.",
+  "components": [
+    {
+      "name": "AccessibleIcon",
+      "parts": [],
+      "file": "accessible-icon",
+      "docs": "https://www.radix-ui.com/themes/docs/components/accessible-icon"
+    },
+    {
+      "name": "AlertDialog",
+      "parts": [
+        "Root",
+        "Trigger",
+        "Content",
+        "Title",
+        "Description",
+        "Action",
+        "Cancel"
+      ],
+      "file": "alert-dialog",
+      "docs": "https://www.radix-ui.com/themes/docs/components/alert-dialog"
+    },
+    {
+      "name": "AspectRatio",
+      "parts": [],
+      "file": "aspect-ratio",
+      "docs": "https://www.radix-ui.com/themes/docs/components/aspect-ratio"
+    },
+    {
+      "name": "Avatar",
+      "parts": [],
+      "file": "avatar",
+      "docs": "https://www.radix-ui.com/themes/docs/components/avatar"
+    },
+    {
+      "name": "Badge",
+      "parts": [],
+      "file": "badge",
+      "docs": "https://www.radix-ui.com/themes/docs/components/badge"
+    },
+    {
+      "name": "Blockquote",
+      "parts": [],
+      "file": "blockquote",
+      "docs": "https://www.radix-ui.com/themes/docs/components/blockquote"
+    },
+    {
+      "name": "Box",
+      "parts": [],
+      "file": "box",
+      "docs": "https://www.radix-ui.com/themes/docs/components/box"
+    },
+    {
+      "name": "Button",
+      "parts": [],
+      "file": "button",
+      "docs": "https://www.radix-ui.com/themes/docs/components/button"
+    },
+    {
+      "name": "Callout",
+      "parts": [
+        "Root",
+        "Icon",
+        "Text"
+      ],
+      "file": "callout",
+      "docs": "https://www.radix-ui.com/themes/docs/components/callout"
+    },
+    {
+      "name": "Card",
+      "parts": [],
+      "file": "card",
+      "docs": "https://www.radix-ui.com/themes/docs/components/card"
+    },
+    {
+      "name": "Checkbox",
+      "parts": [],
+      "file": "checkbox",
+      "docs": "https://www.radix-ui.com/themes/docs/components/checkbox"
+    },
+    {
+      "name": "CheckboxCards",
+      "parts": [
+        "Root",
+        "Item"
+      ],
+      "file": "checkbox-cards",
+      "docs": "https://www.radix-ui.com/themes/docs/components/checkbox-cards"
+    },
+    {
+      "name": "CheckboxGroup",
+      "parts": [
+        "Root",
+        "Item"
+      ],
+      "file": "checkbox-group",
+      "docs": "https://www.radix-ui.com/themes/docs/components/checkbox-group"
+    },
+    {
+      "name": "Code",
+      "parts": [],
+      "file": "code",
+      "docs": "https://www.radix-ui.com/themes/docs/components/code"
+    },
+    {
+      "name": "Container",
+      "parts": [],
+      "file": "container",
+      "docs": "https://www.radix-ui.com/themes/docs/components/container"
+    },
+    {
+      "name": "ContextMenu",
+      "parts": [
+        "Root",
+        "Trigger",
+        "Content",
+        "Label",
+        "Item",
+        "Group",
+        "RadioGroup",
+        "RadioItem",
+        "CheckboxItem",
+        "Sub",
+        "SubTrigger",
+        "SubContent",
+        "Separator"
+      ],
+      "file": "context-menu",
+      "docs": "https://www.radix-ui.com/themes/docs/components/context-menu"
+    },
+    {
+      "name": "DataList",
+      "parts": [
+        "Root",
+        "Item",
+        "Label",
+        "Value"
+      ],
+      "file": "data-list",
+      "docs": "https://www.radix-ui.com/themes/docs/components/data-list"
+    },
+    {
+      "name": "Dialog",
+      "parts": [
+        "Root",
+        "Trigger",
+        "Content",
+        "Title",
+        "Description",
+        "Close"
+      ],
+      "file": "dialog",
+      "docs": "https://www.radix-ui.com/themes/docs/components/dialog"
+    },
+    {
+      "name": "DropdownMenu",
+      "parts": [
+        "Root",
+        "Trigger",
+        "TriggerIcon",
+        "Content",
+        "Label",
+        "Item",
+        "Group",
+        "RadioGroup",
+        "RadioItem",
+        "CheckboxItem",
+        "Sub",
+        "SubTrigger",
+        "SubContent",
+        "Separator"
+      ],
+      "file": "dropdown-menu",
+      "docs": "https://www.radix-ui.com/themes/docs/components/dropdown-menu"
+    },
+    {
+      "name": "Em",
+      "parts": [],
+      "file": "em",
+      "docs": "https://www.radix-ui.com/themes/docs/components/em"
+    },
+    {
+      "name": "Flex",
+      "parts": [],
+      "file": "flex",
+      "docs": "https://www.radix-ui.com/themes/docs/components/flex"
+    },
+    {
+      "name": "Grid",
+      "parts": [],
+      "file": "grid",
+      "docs": "https://www.radix-ui.com/themes/docs/components/grid"
+    },
+    {
+      "name": "Heading",
+      "parts": [],
+      "file": "heading",
+      "docs": "https://www.radix-ui.com/themes/docs/components/heading"
+    },
+    {
+      "name": "HoverCard",
+      "parts": [
+        "Root",
+        "Trigger",
+        "Content"
+      ],
+      "file": "hover-card",
+      "docs": "https://www.radix-ui.com/themes/docs/components/hover-card"
+    },
+    {
+      "name": "IconButton",
+      "parts": [],
+      "file": "icon-button",
+      "docs": "https://www.radix-ui.com/themes/docs/components/icon-button"
+    },
+    {
+      "name": "Inset",
+      "parts": [],
+      "file": "inset",
+      "docs": "https://www.radix-ui.com/themes/docs/components/inset"
+    },
+    {
+      "name": "Kbd",
+      "parts": [],
+      "file": "kbd",
+      "docs": "https://www.radix-ui.com/themes/docs/components/kbd"
+    },
+    {
+      "name": "Link",
+      "parts": [],
+      "file": "link",
+      "docs": "https://www.radix-ui.com/themes/docs/components/link"
+    },
+    {
+      "name": "Popover",
+      "parts": [
+        "Root",
+        "Content",
+        "Trigger",
+        "Close",
+        "Anchor"
+      ],
+      "file": "popover",
+      "docs": "https://www.radix-ui.com/themes/docs/components/popover"
+    },
+    {
+      "name": "Progress",
+      "parts": [],
+      "file": "progress",
+      "docs": "https://www.radix-ui.com/themes/docs/components/progress"
+    },
+    {
+      "name": "Quote",
+      "parts": [],
+      "file": "quote",
+      "docs": "https://www.radix-ui.com/themes/docs/components/quote"
+    },
+    {
+      "name": "Radio",
+      "parts": [],
+      "file": "radio",
+      "docs": "https://www.radix-ui.com/themes/docs/components/radio"
+    },
+    {
+      "name": "RadioCards",
+      "parts": [
+        "Root",
+        "Item"
+      ],
+      "file": "radio-cards",
+      "docs": "https://www.radix-ui.com/themes/docs/components/radio-cards"
+    },
+    {
+      "name": "RadioGroup",
+      "parts": [
+        "Root",
+        "Item"
+      ],
+      "file": "radio-group",
+      "docs": "https://www.radix-ui.com/themes/docs/components/radio-group"
+    },
+    {
+      "name": "ScrollArea",
+      "parts": [],
+      "file": "scroll-area",
+      "docs": "https://www.radix-ui.com/themes/docs/components/scroll-area"
+    },
+    {
+      "name": "Section",
+      "parts": [],
+      "file": "section",
+      "docs": "https://www.radix-ui.com/themes/docs/components/section"
+    },
+    {
+      "name": "SegmentedControl",
+      "parts": [
+        "Root",
+        "Item"
+      ],
+      "file": "segmented-control",
+      "docs": "https://www.radix-ui.com/themes/docs/components/segmented-control"
+    },
+    {
+      "name": "Select",
+      "parts": [
+        "Root",
+        "Trigger",
+        "Content",
+        "Item",
+        "Group",
+        "Label",
+        "Separator"
+      ],
+      "file": "select",
+      "docs": "https://www.radix-ui.com/themes/docs/components/select"
+    },
+    {
+      "name": "Separator",
+      "parts": [],
+      "file": "separator",
+      "docs": "https://www.radix-ui.com/themes/docs/components/separator"
+    },
+    {
+      "name": "Skeleton",
+      "parts": [],
+      "file": "skeleton",
+      "docs": "https://www.radix-ui.com/themes/docs/components/skeleton"
+    },
+    {
+      "name": "Slider",
+      "parts": [],
+      "file": "slider",
+      "docs": "https://www.radix-ui.com/themes/docs/components/slider"
+    },
+    {
+      "name": "Spinner",
+      "parts": [],
+      "file": "spinner",
+      "docs": "https://www.radix-ui.com/themes/docs/components/spinner"
+    },
+    {
+      "name": "Strong",
+      "parts": [],
+      "file": "strong",
+      "docs": "https://www.radix-ui.com/themes/docs/components/strong"
+    },
+    {
+      "name": "Switch",
+      "parts": [],
+      "file": "switch",
+      "docs": "https://www.radix-ui.com/themes/docs/components/switch"
+    },
+    {
+      "name": "Table",
+      "parts": [
+        "Root",
+        "Header",
+        "Body",
+        "Row",
+        "Cell",
+        "ColumnHeaderCell",
+        "RowHeaderCell"
+      ],
+      "file": "table",
+      "docs": "https://www.radix-ui.com/themes/docs/components/table"
+    },
+    {
+      "name": "TabNav",
+      "parts": [
+        "Root",
+        "Link"
+      ],
+      "file": "tab-nav",
+      "docs": "https://www.radix-ui.com/themes/docs/components/tab-nav"
+    },
+    {
+      "name": "Tabs",
+      "parts": [
+        "Root",
+        "List",
+        "Trigger",
+        "Content"
+      ],
+      "file": "tabs",
+      "docs": "https://www.radix-ui.com/themes/docs/components/tabs"
+    },
+    {
+      "name": "Text",
+      "parts": [],
+      "file": "text",
+      "docs": "https://www.radix-ui.com/themes/docs/components/text"
+    },
+    {
+      "name": "TextArea",
+      "parts": [],
+      "file": "text-area",
+      "docs": "https://www.radix-ui.com/themes/docs/components/text-area"
+    },
+    {
+      "name": "TextField",
+      "parts": [
+        "Root",
+        "Slot"
+      ],
+      "file": "text-field",
+      "docs": "https://www.radix-ui.com/themes/docs/components/text-field"
+    },
+    {
+      "name": "Theme",
+      "parts": [],
+      "file": "theme",
+      "docs": "https://www.radix-ui.com/themes/docs/components/theme"
+    },
+    {
+      "name": "Tooltip",
+      "parts": [],
+      "file": "tooltip",
+      "docs": "https://www.radix-ui.com/themes/docs/components/tooltip"
+    },
+    {
+      "name": "VisuallyHidden",
+      "parts": [],
+      "file": "visually-hidden",
+      "docs": "https://www.radix-ui.com/themes/docs/components/visually-hidden"
+    }
+  ],
+  "primitives": [
+    {
+      "name": "Accordion",
+      "use_for": "Expand and collapse sections",
+      "import": "import { Accordion } from \"radix-ui\"",
+      "docs": "https://www.radix-ui.com/primitives/docs/components/accordion",
+      "note": "Unstyled. Style only with Radix tokens (var(--space-3), var(--gray-a6)...), never raw values."
+    },
+    {
+      "name": "Collapsible",
+      "use_for": "Show and hide one section",
+      "import": "import { Collapsible } from \"radix-ui\"",
+      "docs": "https://www.radix-ui.com/primitives/docs/components/collapsible",
+      "note": "Unstyled. Style only with Radix tokens (var(--space-3), var(--gray-a6)...), never raw values."
+    },
+    {
+      "name": "Form",
+      "use_for": "Accessible form validation and error messages",
+      "import": "import { Form } from \"radix-ui\"",
+      "docs": "https://www.radix-ui.com/primitives/docs/components/form",
+      "note": "Unstyled. Style only with Radix tokens (var(--space-3), var(--gray-a6)...), never raw values."
+    },
+    {
+      "name": "Label",
+      "use_for": "Accessible label for custom controls",
+      "import": "import { Label } from \"radix-ui\"",
+      "docs": "https://www.radix-ui.com/primitives/docs/components/label",
+      "note": "Unstyled. Style only with Radix tokens (var(--space-3), var(--gray-a6)...), never raw values."
+    },
+    {
+      "name": "Menubar",
+      "use_for": "Desktop-app style menu bar",
+      "import": "import { Menubar } from \"radix-ui\"",
+      "docs": "https://www.radix-ui.com/primitives/docs/components/menubar",
+      "note": "Unstyled. Style only with Radix tokens (var(--space-3), var(--gray-a6)...), never raw values."
+    },
+    {
+      "name": "NavigationMenu",
+      "use_for": "Site or app navigation with submenus",
+      "import": "import { NavigationMenu } from \"radix-ui\"",
+      "docs": "https://www.radix-ui.com/primitives/docs/components/navigation-menu",
+      "note": "Unstyled. Style only with Radix tokens (var(--space-3), var(--gray-a6)...), never raw values."
+    },
+    {
+      "name": "Toast",
+      "use_for": "Short messages, including Undo after destructive actions (H-003)",
+      "import": "import { Toast } from \"radix-ui\"",
+      "docs": "https://www.radix-ui.com/primitives/docs/components/toast",
+      "note": "Unstyled. Style only with Radix tokens (var(--space-3), var(--gray-a6)...), never raw values."
+    },
+    {
+      "name": "Toggle",
+      "use_for": "A two-state button",
+      "import": "import { Toggle } from \"radix-ui\"",
+      "docs": "https://www.radix-ui.com/primitives/docs/components/toggle",
+      "note": "Unstyled. Style only with Radix tokens (var(--space-3), var(--gray-a6)...), never raw values."
+    },
+    {
+      "name": "ToggleGroup",
+      "use_for": "A set of two-state buttons, e.g. text alignment",
+      "import": "import { ToggleGroup } from \"radix-ui\"",
+      "docs": "https://www.radix-ui.com/primitives/docs/components/toggle-group",
+      "note": "Unstyled. Style only with Radix tokens (var(--space-3), var(--gray-a6)...), never raw values."
+    },
+    {
+      "name": "Toolbar",
+      "use_for": "A row of controls with arrow-key navigation",
+      "import": "import { Toolbar } from \"radix-ui\"",
+      "docs": "https://www.radix-ui.com/primitives/docs/components/toolbar",
+      "note": "Unstyled. Style only with Radix tokens (var(--space-3), var(--gray-a6)...), never raw values."
+    }
+  ],
+  "app_components": [],
+  "primitives_note": "Radix Primitives (package radix-ui) that Radix Themes doesn't have a styled version of. Use a Themes component whenever one exists.",
+  "app_components_note": "Your app's own components built from Radix, e.g. { \"name\": \"FilterChip\", \"built_from\": [\"Badge\", \"IconButton\"], \"path\": \"src/components/filter-chip.tsx\" }. Add them as you make them."
+}

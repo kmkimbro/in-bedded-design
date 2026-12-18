@@ -189,10 +189,29 @@ for (const d of docs.heuristics.filter((d) => d.meta)) {
 
 const RULE_LINE = /^-\s+\*\*([A-Z0-9-]+)\*\*\s*\|\s*([a-z]+)\s*\|\s*(.+)$/;
 
+// Components from the design system library (e.g. Radix), listed in the manifest.
+const manifestPath = (config.design_system && config.design_system.components_manifest) || "core/design-system/components.json";
+let libraryNames = null;
+if (fs.existsSync(path.join(ROOT, manifestPath))) {
+  try {
+    const m = JSON.parse(fs.readFileSync(path.join(ROOT, manifestPath), "utf8"));
+    libraryNames = new Set();
+    for (const c of [...(m.components || []), ...(m.primitives || []), ...(m.app_components || [])]) {
+      libraryNames.add(c.name);
+      for (const part of c.parts || []) libraryNames.add(`${c.name}.${part}`);
+    }
+  } catch (e) {
+    add("error", path.join(ROOT, manifestPath), `isn't valid JSON: ${e.message}`);
+  }
+}
+
 let componentFiles = null;
 function componentExists(name) {
+  if (libraryNames && libraryNames.has(name)) return true;
+  if (libraryNames && name.includes(".") && !libraryNames.has(name.split(".")[0])) return false;
+  if (libraryNames && name.includes(".")) return false; // known component, unknown part
   const abs = path.join(ROOT, componentsDir);
-  if (!fs.existsSync(abs)) return null; // unknown
+  if (!fs.existsSync(abs)) return libraryNames ? false : null; // unknown
   if (!componentFiles) {
     componentFiles = new Set();
     const walk = (dir, depth) => {
@@ -223,7 +242,7 @@ for (const d of docs.organisms.filter((d) => d.meta)) {
     if (ok === null) {
       if (!warnedNoComponents) add("info", path.join(ROOT, componentsDir), `components folder not found, so component names weren't checked against code (set paths.components)`);
       warnedNoComponents = true;
-    } else if (!ok) add(meta.starter ? "warning" : "error", file, `component "${c}" wasn't found in ${componentsDir}`);
+    } else if (!ok) add(meta.starter ? "warning" : "error", file, `component "${c}" isn't in ${manifestPath} or ${componentsDir}`);
   }
   checkRefs(file, "journey", meta.journeys, names.journeys);
   checkRefs(file, "persona", meta.personas, names.personas);

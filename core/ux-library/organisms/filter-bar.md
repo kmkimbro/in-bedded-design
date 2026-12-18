@@ -3,8 +3,8 @@ id: FILTER-BAR
 name: Filter bar
 status: active
 starter: true
-last_updated: 2026-12-17
-components: [SearchInput, Chip, Menu, Select]
+last_updated: 2026-12-18
+components: [Flex, TextField.Root, TextField.Slot, Badge, IconButton, DropdownMenu.Root, DropdownMenu.CheckboxItem, Select.Root, Button]
 journeys: []
 personas: []
 heuristics: [H-005, H-006, H-011, H-013]
@@ -12,7 +12,8 @@ heuristics: [H-005, H-006, H-011, H-013]
 
 # Filter bar
 
-> Starter organism. It shows the format. Replace the component names with your real ones and the rules with yours.
+> Starter organism, built from Radix Themes. Replace the rules with yours.
+> Radix has no Chip: a filter chip here is a `Badge` with an `IconButton` inside. Once your app has a real `FilterChip`, add it to `app_components` in `core/design-system/components.json` and use it here.
 
 ## Purpose
 Lets people narrow a list or table to what they care about, and always see which filters are on.
@@ -25,14 +26,16 @@ Lets people narrow a list or table to what they care about, and always see which
 - For switching between whole views. Use tabs.
 
 ## Structure
-1. SearchInput (left)
-2. Chip for each active filter (middle)
-3. Menu "More filters" when filters overflow
-4. Select for sort (right)
+All inside `<Flex align="center" gap="2" wrap="wrap">`:
+1. `TextField.Root` with a `TextField.Slot` holding a magnifying-glass icon (left)
+2. A chip for each active filter: `<Badge size="2" variant="soft">` with label text and an `<IconButton size="1" variant="ghost" aria-label="Remove <filter>">` (middle)
+3. `DropdownMenu.Root` "More filters", with a `DropdownMenu.CheckboxItem` per filter, when filters overflow
+4. `<Button variant="ghost">Clear all</Button>` when 2 or more filters are on
+5. `Select.Root` for sort (right)
 
 ## Rules
 - **FILTER-BAR-01** | major | Never show more than 5 filter chips. Extra filters go into the "More filters" menu.
-  - check: count visible Chip components in the bar; pass if 5 or fewer.
+  - check: count visible filter chips (Badge with a remove IconButton) in the bar; pass if 5 or fewer.
 - **FILTER-BAR-02** | blocking | Every active filter is visible as a chip and can be removed in one click.
   - check: apply each filter; a chip appears with a remove button that clears just that filter.
 - **FILTER-BAR-03** | major | When filters are on, a "Clear all" action is visible.
@@ -61,3 +64,4 @@ Lets people narrow a list or table to what they care about, and always see which
 
 ## Changelog
 - 2026-12-17: Created as a starter example.
+- 2026-12-18: Moved to Radix Themes components.

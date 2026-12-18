@@ -21,11 +21,11 @@ core/
 
 | Layer | What it is | Where it lives |
 |---|---|---|
-| Sub-atomics | Tokens: color, type, spacing, radius, elevation, motion | Code (`paths.tokens`) |
-| Components | Buttons, inputs, chips, tables... | Code (`paths.components`) |
+| Sub-atomics | Radix tokens: 12-step color scales, space, type, radius, shadow (+ your motion tokens) | Radix Themes, notes in `core/design-system/tokens.md` |
+| Components | Radix Themes components, a few Radix Primitives, and your app's own | Radix Themes, list in `core/design-system/components.json` |
 | Organisms | Groups of components with rules (a filter bar, a bulk-action table) | `core/ux-library/organisms/` |
 
-Tokens and components stay in code, because code is what ships. `core/design-system/` only holds notes about them. Organisms live here because they are rules, not code: "a filter bar is search + chips + sort, never more than 5 chips."
+The design system is [Radix Themes](https://www.radix-ui.com/themes). Tokens and components come from the package, because that's what ships. `core/design-system/` says how to build with them and lists what's allowed. Organisms live here because they are rules, not code: "a filter bar is search + chips + sort, never more than 5 chips."
 
 **2. User research vault.** Personas, journeys and research findings. Every claim in a persona or journey must point to where it came from (a research file, a Granola call, or "assumption"). This stops agents from confidently designing for made-up users.
 

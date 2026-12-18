@@ -1,24 +1,55 @@
-# Design system
+# Design system: Radix
 
-Three layers. Each layer is built only from the one below it.
+The design system is built on [Radix Themes](https://www.radix-ui.com/themes) (`@radix-ui/themes`, version in `design-system.config.yaml`). Three layers, each built only from the one below:
 
 ```
-Sub-atomics (tokens)  →  Components  →  Organisms
-   in code                 in code        core/ux-library/organisms/
+Sub-atomics (Radix tokens)  →  Components (Radix Themes)  →  Organisms
+   tokens.md                       components.json               core/ux-library/organisms/
 ```
 
-## Sub-atomics
-Tokens for color, typography, spacing, radius, elevation and motion. They live in code at `paths.tokens` (see `design-system.config.yaml`).
-Agents never hardcode a value that a token covers.
+| Layer | Source of truth | Notes for agents |
+|---|---|---|
+| Sub-atomics | Radix Themes CSS variables, set by your app's `<Theme>`, plus the CORE's motion tokens | [`tokens.md`](tokens.md), [`motion.md`](motion.md) |
+| Components | Radix Themes, plus a few Radix Primitives and your own app components | [`components.json`](components.json) |
+| Organisms | Your rules for combining components | `core/ux-library/organisms/` |
 
-Write notes here only for things the token files can't say, such as which color pairs are approved for text (H-008).
+## Setting it up in the product repo
 
-## Components
-The component library lives in code at `paths.components`. Agents open a component's source to confirm its real props and variants before using it.
+1. `npm install @radix-ui/themes` (and `radix-ui` if you use a Primitive, `@radix-ui/react-icons` for icons).
+2. Import the CSS once, at the root: `import "@radix-ui/themes/styles.css";`
+3. Wrap the app in `<Theme>` with the props from `design_system.theme` in the config (accent color, gray, radius, scaling, appearance, panel background).
+4. Put app-wide overrides (brand fonts) in the file at `paths.tokens`, using Radix's variable names where they exist, and import [`motion.css`](motion.css) after Radix's styles (or copy it in). Add `motion` (`npm install motion`) only when a screen needs layout or gesture animation, and put `<MotionConfig reducedMotion="user">` at the root.
+5. Run `node scripts/sync-radix.mjs` to refresh `components.json` from the installed version. Run it again after every Radix upgrade.
 
-Write notes here only for usage guidance that isn't in the code, such as "use `Chip` for filters, `Tag` for status."
+## How agents build with Radix
+
+In this order of preference:
+
+1. **A Radix Themes component and its props.** Size, variant, color, `highContrast` and `radius` are props, not CSS. Check the component's props in its docs or in `node_modules/@radix-ui/themes/src/components/<name>.props.tsx` before using it.
+2. **Layout components for layout.** `Box`, `Flex`, `Grid`, `Container`, `Section` and `Inset`, with their `p`, `m`, `gap`, `width` props set to the space scale (`"1"` to `"9"`). Not divs with CSS.
+3. **Text components for text.** `Heading`, `Text`, `Strong`, `Em`, `Code`, `Link`, with `size` (`"1"` to `"9"`), `weight` and `color` props. Not styled spans.
+4. **A Radix Primitive** from `components.json` → `primitives`, only when Themes has nothing for the job (Toast, Accordion, Toolbar...). Style it with Radix tokens only.
+5. **An app component** from `components.json` → `app_components`, when your team has already composed one.
+6. **Custom CSS**, as a last resort, using only Radix tokens (`var(--space-3)`, `var(--gray-a6)`, `var(--radius-3)`). Never a raw hex, px, rem or ms value.
+
+Never:
+- override the `<Theme>` props per screen (one accent color, one radius, one scaling for the app), unless a decision in the project's `decisions.md` says why
+- restyle a Radix component's internals with class overrides (`.rt-Button { … }`)
+- use a color step for something it isn't for (see the scale in `tokens.md`)
+
+## Icons
+
+[Radix Icons](https://www.radix-ui.com/icons) (`@radix-ui/react-icons`) is the **only** icon library. No other icon set, no inline SVGs copied from elsewhere, no emoji as icons.
+- Icons are drawn on a 15 px grid. Use them at their native size inside `IconButton`, `Button`, `TextField.Slot` and `Callout.Icon`, which size them for you.
+- An icon that does something has an accessible name: `<IconButton aria-label="Remove filter">`. A decorative icon next to text gets `aria-hidden`.
+- If the icon you need doesn't exist, use a text label instead, or in exploration mark it **NOT IN SYSTEM** and say what's missing. Don't add another library.
+
+## Components Radix doesn't have
+
+Radix Themes has no Chip, Toast, Accordion, Stepper, Date picker, Combobox or Pagination. When an organism needs one:
+- check `components.json` → `primitives` and `app_components` first
+- otherwise compose it from Themes components (e.g. a filter chip = `Badge` + `IconButton`), record it in `app_components` once it exists in code, and flag it as a candidate organism
+- in exploration, a missing component can be mocked and labelled **NOT IN SYSTEM**
 
 ## Organisms
-Groups of components with rules. They live in the UX library, `core/ux-library/organisms/`, one file per organism, using `core/templates/organism.md`.
-
-The UX library is expected to change often. Use `/organism-manager` to add, update or retire one, and let Delivery propose new ones (see the CORE learning loop in `/deliver`).
+Groups of components with rules, in `core/ux-library/organisms/`, using Radix component names (`Table.Root`, `DropdownMenu.Item`, `TextField.Root`). Use `/organism-manager` to add, update or retire one.

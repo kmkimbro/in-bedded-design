@@ -39,8 +39,10 @@ For each applicable heuristic and each organism rule, follow its **How to check*
 Also say how you checked: **code** (you read the code), **UI** (you saw it running) or **inferred** (reasoned from the code without running it). Inferred results are guesses: say so.
 
 Then the design system checks (always, unless the target is a named flow with no code):
-- **Tokens**: any hardcoded color, font size, spacing, radius, shadow or duration → blocking.
-- **Components**: every component exists in `paths.components` and is used with its real props. Invented or locally copied components → blocking.
+- **Tokens**: any hardcoded color, font size, spacing, radius, shadow or duration → blocking. With Radix, also: CSS where a prop would do (spacing, size, color, variant) → major; a color step used for the wrong job (see `core/design-system/tokens.md`) → major; overriding Radix internals (`.rt-*` classes) or `<Theme>` props per screen without a logged decision → blocking.
+- **Icons**: only `@radix-ui/react-icons`. Any other icon package, copied SVG icon or emoji used as an icon → blocking. Icon-only controls without an accessible name → blocking (H-005).
+- **Motion**: durations and easings use the motion tokens; patterns match `core/design-system/motion.md` (exits faster than entrances, only opacity/transform/height animated, nothing over `--duration-4` between a click and its result); CSS used where Radix's `data-state` would do, or Motion used for something CSS handles → minor; another animation library → blocking. Check H-014 and H-015.
+- **Components**: every component is in `core/design-system/components.json` (Radix Themes, allowed Primitives, app components) or `paths.components`, and is used with its real props. Invented or locally copied components → blocking. A Primitive used where a Themes component exists → major.
 - **Stage**:
   - production: every state in `stages.production.require_states` that applies is present, `stages.production.accessibility` is met, and nothing is labelled NOT IN SYSTEM.
   - exploration: variations are really different from each other, and every NOT IN SYSTEM element is labelled.

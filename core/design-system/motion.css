@@ -1,0 +1,62 @@
+/*
+ * Motion tokens and patterns for the app, on top of Radix Themes.
+ * Copy into (or import from) the file at paths.tokens, after @radix-ui/themes/styles.css.
+ * Starter values: they match the timing Radix Themes uses inside its own components
+ * (100-200 ms, ease-out cubic-bezier(0.16, 1, 0.3, 1)), so custom motion feels the same.
+ * See core/design-system/motion.md for when to use which.
+ */
+
+:root {
+  /* Duration */
+  --duration-1: 100ms;   /* feedback: hover, press, toggle, focus */
+  --duration-2: 150ms;   /* small surfaces: tooltip, popover, menu, select */
+  --duration-3: 200ms;   /* medium surfaces: dialog, drawer, expand/collapse, toast */
+  --duration-4: 300ms;   /* large: page or section transitions, layout shifts */
+  --duration-5: 500ms;   /* rare emphasis: onboarding, success moments. Never for routine UI */
+
+  /* Easing */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);      /* entering: fast start, soft landing (Radix's own) */
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);       /* leaving: gentle start, quick exit */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);  /* moving something that stays on screen */
+  --ease-linear: linear;                           /* progress, spinners, scrubbing only */
+
+  /* Distance */
+  --motion-distance-1: var(--space-1);  /* small nudge: popovers, toasts */
+  --motion-distance-2: var(--space-3);  /* panels, drawers entering partway */
+}
+
+/* Enter / exit keyframes. Radix components expose data-state="open|closed" and wait for an
+   exit animation to finish before unmounting, so plain CSS is enough for most overlays. */
+@keyframes motion-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes motion-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes motion-rise-in { from { opacity: 0; transform: translateY(var(--motion-distance-1)); } to { opacity: 1; transform: none; } }
+@keyframes motion-sink-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(var(--motion-distance-1)); } }
+@keyframes motion-scale-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes motion-scale-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.96); } }
+@keyframes motion-expand { from { height: 0; } to { height: var(--radix-collapsible-content-height, var(--radix-accordion-content-height)); } }
+@keyframes motion-collapse { from { height: var(--radix-collapsible-content-height, var(--radix-accordion-content-height)); } to { height: 0; } }
+
+/* Ready-made patterns. Add the class to a Radix part that has data-state. */
+.motion-fade[data-state="open"] { animation: motion-fade-in var(--duration-2) var(--ease-out); }
+.motion-fade[data-state="closed"] { animation: motion-fade-out var(--duration-1) var(--ease-in); }
+.motion-rise[data-state="open"] { animation: motion-rise-in var(--duration-3) var(--ease-out); }
+.motion-rise[data-state="closed"] { animation: motion-sink-out var(--duration-2) var(--ease-in); }
+.motion-scale[data-state="open"] { animation: motion-scale-in var(--duration-3) var(--ease-out); }
+.motion-scale[data-state="closed"] { animation: motion-scale-out var(--duration-2) var(--ease-in); }
+.motion-expand { overflow: hidden; }
+.motion-expand[data-state="open"] { animation: motion-expand var(--duration-3) var(--ease-out); }
+.motion-expand[data-state="closed"] { animation: motion-collapse var(--duration-2) var(--ease-in); }
+
+/* Reduced motion: keep fades (they help orientation), drop movement and scale, shorten everything. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-3: var(--duration-2);
+    --duration-4: var(--duration-2);
+    --duration-5: var(--duration-2);
+    --motion-distance-1: 0px;
+    --motion-distance-2: 0px;
+  }
+  .motion-scale[data-state="open"] { animation-name: motion-fade-in; }
+  .motion-scale[data-state="closed"] { animation-name: motion-fade-out; }
+  .motion-expand[data-state] { animation: none; }
+}
