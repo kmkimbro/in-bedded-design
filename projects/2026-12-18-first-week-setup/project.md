@@ -11,7 +11,7 @@ cover: ""
 pr: ""
 created: 2026-12-18
 gates:
-  journey-approved: pending
+  journey-approved: skipped
   concepts-picked: pending
   delivery-signoff: pending
 ---

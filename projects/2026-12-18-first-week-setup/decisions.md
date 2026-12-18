@@ -30,3 +30,8 @@ Newest at the bottom. One entry per decision.
 - **Decided:** flag column matching, the start-point chooser, setup progress, the connections list and the add-by-hand form as candidate organisms. Reuse EMPTY-STATE, BULK-ACTION-TABLE and FILTER-BAR (all `starter: true`).
 - **Why:** nothing in the UX library covers import or setup.
 - **By:** agent (journey-mapper, states-writer) · **Confidence:** medium
+
+## 2026-12-18 · Discovery · No stop for journey approval
+- **Decided:** the journey-approved gate is removed from `pipeline.gates`, so Discovery moves straight into Exploration. Open questions in the journey map are carried forward.
+- **Why:** Kellee: the agent should only check with her when it needs to; otherwise it moves to the next phase on its own.
+- **By:** Kellee · **Confidence:** high
