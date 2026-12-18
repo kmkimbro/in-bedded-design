@@ -17,6 +17,7 @@ import { BranchNav } from "./components/BranchNav.jsx";
 import { href, timeAgo, useAppearance, useRoute } from "./lib.js";
 import { Overview } from "./pages/Overview.jsx";
 import { Prototypes, PrototypeDetail } from "./pages/Prototypes.jsx";
+import { Concept } from "./pages/Concept.jsx";
 import { Work } from "./pages/Work.jsx";
 import { Roadmap } from "./pages/Roadmap.jsx";
 import { Marketing } from "./pages/Marketing.jsx";
@@ -83,7 +84,7 @@ export function App() {
   const section = route[0] || "";
   const full = !!SECTIONS.find((s) => s.id === section)?.full;
   // Remount (and fade in) only when the section changes, so picking something inside a page keeps focus and state.
-  const pageKey = section === "prototypes" && route[1] ? route.slice(0, 3).join("/") : section;
+  const pageKey = section === "prototypes" && route[1] ? route.slice(0, 4).join("/") : section;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pageKey]);
@@ -106,6 +107,7 @@ export function App() {
   let page = null;
   if (data) {
     if (section === "prototypes" && route[1] === "phase") page = <Prototypes key={route[2]} phase={route[2]} />;
+    else if (section === "prototypes" && route[1] && route[2] === "concept") page = <Concept key={route[3]} slug={route[1]} concept={route[3]} />;
     else if (section === "prototypes" && route[1]) page = <PrototypeDetail slug={route[1]} />;
     else if (section === "prototypes") page = <Prototypes />;
     else if (section === "work") page = <Work />;

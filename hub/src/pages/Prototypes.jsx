@@ -39,6 +39,7 @@ import {
   applyFilters,
 } from "../components/organisms.jsx";
 import { JourneyMap } from "../components/JourneyMap.jsx";
+import { ConceptCard } from "./Concept.jsx";
 import {
   Command,
   ExternalLink,
@@ -466,12 +467,22 @@ export function PrototypeDetail({ slug }) {
 
       <Tabs.Root
         defaultValue={
-          p.phase === "discovery" && p.discovery?.journey
-            ? "journey"
-            : "overview"
+          p.concepts.length > 0 && ["exploration", "test"].includes(p.phase)
+            ? "concepts"
+            : p.phase === "discovery" && p.discovery?.journey
+              ? "journey"
+              : "overview"
         }
       >
         <Tabs.List aria-label="Prototype">
+          {p.concepts.length > 0 && (
+            <Tabs.Trigger value="concepts">
+              Concepts
+              <Badge ml="2" size="1" variant="soft" color="gray" highContrast>
+                {p.concepts.length}
+              </Badge>
+            </Tabs.Trigger>
+          )}
           <Tabs.Trigger value="overview">Overview</Tabs.Trigger>
           {p.discovery?.journey && (
             <Tabs.Trigger value="journey">Journey map</Tabs.Trigger>
@@ -491,6 +502,15 @@ export function PrototypeDetail({ slug }) {
           )}
         </Tabs.List>
         <Box pt="5">
+          {p.concepts.length > 0 && (
+            <Tabs.Content value="concepts">
+              <Masonry>
+                {p.concepts.map((c) => (
+                  <ConceptCard key={c.concept} p={p} c={c} />
+                ))}
+              </Masonry>
+            </Tabs.Content>
+          )}
           <Tabs.Content value="overview">
             <Grid columns={{ initial: "1", md: "3" }} gap="4" align="start">
               <Flex direction="column" gap="4" gridColumn={{ md: "span 2" }}>
@@ -512,15 +532,15 @@ export function PrototypeDetail({ slug }) {
                             aria-hidden
                           />
                           <Box flexGrow="1" minWidth="0">
-                            <ExternalLink
-                              href={fileUrl(c.file)}
+                            <Link
+                              href={href("prototypes", p.slug, "concept", c.concept)}
                               weight="medium"
                               highContrast
                               underline="hover"
                               size="2"
                             >
                               {c.name}
-                            </ExternalLink>
+                            </Link>
                             <Text as="p" size="2" color="gray">
                               {c.direction || "No bet written yet."}
                             </Text>
