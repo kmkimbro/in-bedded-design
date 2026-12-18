@@ -85,7 +85,8 @@ stages:
 pipeline:
   mode: auto                    # auto: move on by itself, stop only at gates | ask-first: ask before every phase
   gates:                        # where a person must say yes. Remove one to let the PM pass it on its own.
-    - journey-approved          # end of Discovery: the journey map and states one-pager are right
+                                # journey-approved was removed on purpose (2026-12-18): Discovery flows straight into
+                                # Exploration. Open questions are carried forward, not asked at a stop.
     - concepts-picked           # end of Exploration: which concepts to test
     - delivery-signoff          # end of Delivery: mark the draft PR ready for review
   sandbox:
