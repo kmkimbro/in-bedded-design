@@ -10,7 +10,7 @@
   overflow-x: auto;
   border-radius: var(--radius-3);
   background-color: var(--gray-a2);
-  box-shadow: inset 0 0 0 1px var(--gray-a5);
+  box-shadow: inset 0 0 0 1px var(--gray-a6);
   font-family: var(--code-font-family);
   font-size: var(--font-size-1);
   line-height: var(--line-height-2);
@@ -23,15 +23,9 @@
   padding-left: var(--space-5);
 }
 
-/* Cards that open something: show the focus ring on the whole card. */
-.hub-card-link:focus-visible {
-  outline: 2px solid var(--focus-8);
-  outline-offset: 2px;
-}
-
-/* Page content enters with the CORE's rise pattern (motion.css), only on navigation. */
+/* Changing section uses motion.md's page-change pattern: a fade, --duration-4, in-out. */
 .hub-page {
-  animation: motion-rise-in var(--duration-3) var(--ease-out);
+  animation: motion-fade-in var(--duration-4) var(--ease-in-out);
 }
 
 /* Long commands and branch names wrap instead of pushing the layout sideways. */

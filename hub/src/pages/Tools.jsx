@@ -1,7 +1,7 @@
 import { Badge, Box, Button, Callout, Card, Code, Flex, Grid, Heading, Separator, Text } from "@radix-ui/themes";
 import { ExternalLinkIcon, GitHubLogoIcon, InfoCircledIcon, MixIcon } from "@radix-ui/react-icons";
 import { EmptyState } from "../components/organisms.jsx";
-import { Command, ExternalLink, useHub } from "../components/shared.jsx";
+import { Command, ExternalLink, PageHeader, useHub } from "../components/shared.jsx";
 
 function ToolCard({ tool }) {
   const openUrl = tool.url || tool.local_url;
@@ -15,7 +15,7 @@ function ToolCard({ tool }) {
             </Heading>
             <Flex gap="1" mt="1" wrap="wrap">
               {(tool.tags || []).map((t) => (
-                <Badge key={t} variant="soft" color="gray">
+                <Badge key={t} variant="soft" color="gray" highContrast>
                   {t}
                 </Badge>
               ))}
@@ -23,7 +23,7 @@ function ToolCard({ tool }) {
           </Box>
           <Flex gap="2">
             {openUrl && (
-              <Button asChild>
+              <Button asChild highContrast>
                 <a href={openUrl} target="_blank" rel="noreferrer">
                   {tool.url ? "Open" : "Open on this computer"} <ExternalLinkIcon aria-hidden />
                 </a>
@@ -80,18 +80,13 @@ export function Tools() {
   const { tools, repo } = useHub();
   return (
     <Flex direction="column" gap="4">
+      <PageHeader title="Tools">Internal apps. People open them here, and agents call them from the command line.</PageHeader>
       {tools.length === 0 ? (
         <EmptyState
           icon={<MixIcon width="32" height="32" />}
           title="No internal tools yet"
           why="Tools you add to hub/tools.json show up here for people, and agents can call them."
-          action={
-            <Button asChild variant="soft">
-              <a href={repo?.url ? `${repo.url}/blob/${repo.branch}/hub/README.md#adding-a-tool` : "#"} target="_blank" rel="noreferrer">
-                How to add a tool
-              </a>
-            </Button>
-          }
+          action={<Command>hub/tools.json</Command>}
         />
       ) : (
         <Grid columns={{ initial: "1", md: "2" }} gap="3">
@@ -100,12 +95,13 @@ export function Tools() {
           ))}
         </Grid>
       )}
-      <Callout.Root color="gray" variant="surface">
+      <Callout.Root color="gray" variant="surface" highContrast>
         <Callout.Icon>
           <InfoCircledIcon />
         </Callout.Icon>
         <Callout.Text>
-          Add a tool by adding an entry to <Code>hub/tools.json</Code>. Agents list every tool with <Code>node hub/scripts/tool.mjs</Code>.{" "}
+          Add a tool by adding an entry to <Code highContrast>hub/tools.json</Code>. Agents list every tool with{" "}
+          <Code highContrast>node hub/scripts/tool.mjs</Code>.{" "}
           {repo?.url && <ExternalLink href={`${repo.url}/blob/${repo.branch}/hub/README.md#adding-a-tool`}>How to add a tool</ExternalLink>}
         </Callout.Text>
       </Callout.Root>

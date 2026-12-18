@@ -5,10 +5,7 @@ export function useRoute() {
   const parse = () => (window.location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean).map(decodeURIComponent);
   const [route, setRoute] = useState(parse);
   useEffect(() => {
-    const on = () => {
-      setRoute(parse());
-      window.scrollTo(0, 0);
-    };
+    const on = () => setRoute(parse());
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
@@ -82,7 +79,11 @@ export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 export function matches(query, ...fields) {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  return fields.some((f) => String(f || "").toLowerCase().includes(q));
+  return fields.some((f) =>
+    String(f || "")
+      .toLowerCase()
+      .includes(q),
+  );
 }
 
 // "Waiting on" counts as nothing when it's empty or says nothing.

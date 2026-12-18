@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Badge, Button, Callout, Code, Flex, Link, Table, Text } from "@radix-ui/themes";
 import { CheckCircledIcon, ExclamationTriangleIcon } from "@radix-ui/react-icons";
 import { EmptyState, FilterBar, applyFilters } from "../components/organisms.jsx";
-import { ExternalLink, useHub } from "../components/shared.jsx";
+import { Command, ExternalLink, PageHeader, focusById, useHub } from "../components/shared.jsx";
 import { href, matches, timeAgo, useSessionState } from "../lib.js";
 
 const KIND_LABEL = { pr: "Pull request", issue: "Issue", ticket: "Ticket" };
@@ -14,7 +14,7 @@ const SORTS = [
 ];
 
 export function Work() {
-  const { work, projects, ticketsTool } = useHub();
+  const { work, projects, ticketsTool, repo } = useHub();
   const [search, setSearch] = useSessionState("hub.work.search", "");
   const [active, setActive] = useSessionState("hub.work.filters", []);
   const [sort, setSort] = useSessionState("hub.work.sort", "updated");
@@ -33,16 +33,16 @@ export function Work() {
   const list = applyFilters(
     work.items.filter((i) => matches(search, i.title, i.key, i.repo, i.branch, i.author, ...(i.labels || []))),
     active,
-    (i, group) =>
-      group === "Type" ? [i.kind] : group === "Repo" ? [i.repo] : [i.draft ? "draft" : "", i.project ? "linked" : ""],
+    (i, group) => (group === "Type" ? [i.kind] : group === "Repo" ? [i.repo] : [i.draft ? "draft" : "", i.project ? "linked" : ""]),
   ).sort((a, b) => (sort === "key" ? a.key.localeCompare(b.key, undefined, { numeric: true }) : (b.updatedAt || "").localeCompare(a.updatedAt || "")));
 
   const projectName = (slug) => projects.find((p) => p.slug === slug)?.name || slug;
 
   return (
     <Flex direction="column" gap="4">
+      <PageHeader title="Work">Open tickets and pull requests, and the prototype each belongs to.</PageHeader>
       {work.errors.map((e) => (
-        <Callout.Root key={e.source} color="red">
+        <Callout.Root key={e.source} color="red" highContrast>
           <Callout.Icon>
             <ExclamationTriangleIcon />
           </Callout.Icon>
@@ -53,10 +53,10 @@ export function Work() {
       ))}
 
       {ticketsTool && !work.sources.includes(ticketsTool) && (
-        <Callout.Root color="gray" variant="surface">
+        <Callout.Root color="gray" variant="surface" highContrast>
           <Callout.Text>
-            Your pipeline files tickets in {sourceName(ticketsTool)}, and this list shows {work.sources.map(sourceName).join(" and ")}. To include
-            them, add <Code>{ticketsTool}</Code> to <Code>hub.work.sources</Code> in <Code>design-system.config.yaml</Code>.
+            Your pipeline files tickets in {sourceName(ticketsTool)}, and this list shows {work.sources.map(sourceName).join(" and ")}. To include them, add{" "}
+            <Code highContrast>{ticketsTool}</Code> to <Code highContrast>hub.work.sources</Code> in <Code highContrast>design-system.config.yaml</Code>.
           </Callout.Text>
         </Callout.Root>
       )}
@@ -67,9 +67,15 @@ export function Work() {
           title="No open work"
           why={`There are no open tickets or pull requests in ${work.sources.map(sourceName).join(" or ")}.`}
           action={
-            <Button asChild variant="soft">
-              <a href={href("prototypes")}>See prototypes</a>
-            </Button>
+            repo?.url ? (
+              <Button asChild variant="soft">
+                <a href={`${repo.url}/issues/new`} target="_blank" rel="noreferrer">
+                  Open an issue
+                </a>
+              </Button>
+            ) : (
+              <Command>/discovery</Command>
+            )
           }
         />
       ) : work.items.length > 0 ? (
@@ -77,6 +83,7 @@ export function Work() {
           <FilterBar
             search={search}
             onSearch={setSearch}
+            searchId="work-search"
             searchLabel="Search work by title, number, repo or label"
             options={options}
             active={active}
@@ -95,6 +102,7 @@ export function Work() {
                   onClick={() => {
                     setSearch("");
                     setActive([]);
+                    focusById("work-search");
                   }}
                 >
                   Clear filters
@@ -128,16 +136,16 @@ export function Work() {
                     </Table.RowHeaderCell>
                     <Table.Cell>
                       <Flex gap="1" wrap="wrap">
-                        <Badge variant="soft" color={i.kind === "pr" ? "blue" : "gray"}>
+                        <Badge variant="soft" color={i.kind === "pr" ? "blue" : "gray"} highContrast>
                           {KIND_LABEL[i.kind] || i.kind}
                         </Badge>
                         {i.draft && (
-                          <Badge variant="outline" color="gray">
+                          <Badge variant="outline" color="gray" highContrast>
                             Draft
                           </Badge>
                         )}
                         {i.kind === "ticket" && i.state && (
-                          <Badge variant="outline" color="gray">
+                          <Badge variant="outline" color="gray" highContrast>
                             {i.state}
                           </Badge>
                         )}

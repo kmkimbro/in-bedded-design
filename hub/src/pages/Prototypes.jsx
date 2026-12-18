@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import { Badge, Box, Button, Callout, Card, Code, DataList, Flex, Grid, Heading, Link, Progress, Table, Text } from "@radix-ui/themes";
+import { Badge, Box, Button, Callout, Card, Code, DataList, Flex, Grid, Heading, Link, Progress, Strong, Table, Text } from "@radix-ui/themes";
 import { ArrowLeftIcon, ExternalLinkIcon, InfoCircledIcon, LayersIcon } from "@radix-ui/react-icons";
 import { EmptyState, FilterBar, applyFilters } from "../components/organisms.jsx";
-import { Command, ExternalLink, Markdown, PhaseBadge, useHub } from "../components/shared.jsx";
+import { Command, ExternalLink, Markdown, PageHeader, PhaseBadge, focusById, useHub } from "../components/shared.jsx";
 import { PHASES, PHASE_LABEL, cap, href, isWaiting, matches, useSessionState } from "../lib.js";
 
 const SORTS = [
@@ -12,14 +12,16 @@ const SORTS = [
 ];
 
 function PhaseProgress({ project }) {
-  const steps = PHASES.length - 1;
-  const value = Math.round((Math.min(project.phaseIndex, steps) / steps) * 100);
-  return <Progress value={value} size="1" aria-label={`Phase ${project.phaseIndex + 1} of ${steps}: ${PHASE_LABEL[project.phase]}`} />;
+  const steps = PHASES.length - 1; // five phases, then done
+  const done = project.phaseIndex >= steps;
+  const value = done ? 100 : Math.round((project.phaseIndex / steps) * 100);
+  const label = done ? "Done" : `Phase ${project.phaseIndex + 1} of ${steps}: ${PHASE_LABEL[project.phase]}`;
+  return <Progress value={value} size="1" aria-label={label} />;
 }
 
 function PrototypeCard({ p }) {
   return (
-    <Card asChild className="hub-card-link">
+    <Card asChild>
       <a href={href("prototypes", p.slug)}>
         <Flex direction="column" gap="3" height="100%">
           <Flex justify="between" align="start" gap="2">
@@ -32,7 +34,11 @@ function PrototypeCard({ p }) {
               </Text>
             </Box>
             <Flex gap="1" flexShrink="0">
-              {p.sample && <Badge color="gray" variant="outline">Sample</Badge>}
+              {p.sample && (
+                <Badge color="gray" variant="outline" highContrast>
+                  Sample
+                </Badge>
+              )}
               <PhaseBadge phase={p.phase} />
             </Flex>
           </Flex>
@@ -42,7 +48,7 @@ function PrototypeCard({ p }) {
           </Box>
           <Flex gap="3" wrap="wrap">
             {isWaiting(p) && (
-              <Badge color="amber" variant="soft">
+              <Badge color="amber" variant="soft" highContrast>
                 Waiting
               </Badge>
             )}
@@ -78,22 +84,29 @@ export function Prototypes() {
     sort === "name" ? a.name.localeCompare(b.name) : sort === "newest" ? (b.created || "").localeCompare(a.created || "") : b.phaseIndex - a.phaseIndex,
   );
 
+  const header = <PageHeader title="Prototypes">Every design project the pipeline runs, with its phase, tests and decisions.</PageHeader>;
+
   if (projects.length === 0) {
     return (
-      <EmptyState
-        icon={<LayersIcon width="32" height="32" />}
-        title="No prototypes yet"
-        why="Every design project the pipeline runs shows up here, with its phase, test links and decision log. Start one in Claude Code."
-        action={<Command>/discovery &lt;ticket, research file or problem&gt;</Command>}
-      />
+      <Flex direction="column" gap="4">
+        {header}
+        <EmptyState
+          icon={<LayersIcon width="32" height="32" />}
+          title="No prototypes yet"
+          why="Every design project the pipeline runs shows up here, with its phase, test links and decision log. Start one in Claude Code."
+          action={<Command>/discovery &lt;ticket, research file or problem&gt;</Command>}
+        />
+      </Flex>
     );
   }
 
   return (
     <Flex direction="column" gap="4">
+      {header}
       <FilterBar
         search={search}
         onSearch={setSearch}
+        searchId="prototype-search"
         searchLabel="Search prototypes by name, ticket or status"
         options={options}
         active={active}
@@ -112,6 +125,7 @@ export function Prototypes() {
               onClick={() => {
                 setSearch("");
                 setActive([]);
+                focusById("prototype-search");
               }}
             >
               Clear filters
@@ -163,7 +177,11 @@ export function PrototypeDetail({ slug }) {
               {p.name}
             </Heading>
             <PhaseBadge phase={p.phase} />
-            {p.sample && <Badge color="gray" variant="outline">Sample</Badge>}
+            {p.sample && (
+              <Badge color="gray" variant="outline" highContrast>
+                Sample
+              </Badge>
+            )}
           </Flex>
           <Text size="2" color="gray">
             {p.folder}
@@ -171,7 +189,7 @@ export function PrototypeDetail({ slug }) {
         </Box>
         <Flex gap="2" wrap="wrap">
           {p.devUrl && (
-            <Button asChild>
+            <Button asChild highContrast>
               <a href={p.devUrl} target="_blank" rel="noreferrer">
                 Open prototype <ExternalLinkIcon aria-hidden />
               </a>
@@ -190,16 +208,16 @@ export function PrototypeDetail({ slug }) {
       <Grid columns={{ initial: "1", md: "3" }} gap="5">
         <Flex direction="column" gap="5" gridColumn={{ md: "span 2" }}>
           <Flex direction="column" gap="3">
-            <Callout.Root color={isWaiting(p) ? "amber" : "gray"} variant="surface">
+            <Callout.Root color={isWaiting(p) ? "amber" : "gray"} variant="surface" highContrast>
               <Callout.Icon>
                 <InfoCircledIcon />
               </Callout.Icon>
               <Callout.Text>
-                <strong>Now:</strong> {p.now || "No status written yet."}
+                <Strong>Now:</Strong> {p.now || "No status written yet."}
                 {isWaiting(p) && (
                   <>
                     <br />
-                    <strong>Waiting on:</strong> {p.waitingOn}
+                    <Strong>Waiting on:</Strong> {p.waitingOn}
                   </>
                 )}
               </Callout.Text>
@@ -233,7 +251,7 @@ export function PrototypeDetail({ slug }) {
                       </Table.RowHeaderCell>
                       <Table.Cell>{c.direction}</Table.Cell>
                       <Table.Cell>
-                        <Badge variant="soft" color={c.status === "picked" ? "grass" : c.status === "draft" ? "blue" : "gray"}>
+                        <Badge variant="soft" color={c.status === "picked" ? "grass" : c.status === "draft" ? "blue" : "gray"} highContrast>
                           {cap(c.status)}
                         </Badge>
                       </Table.Cell>
@@ -297,7 +315,15 @@ export function PrototypeDetail({ slug }) {
               </DataList.Item>
               <DataList.Item>
                 <DataList.Label>Branch</DataList.Label>
-                <DataList.Value>{p.branch ? <Code className="hub-break">{p.branch}</Code> : "Not created yet"}</DataList.Value>
+                <DataList.Value>
+                  {p.branch ? (
+                    <Code highContrast className="hub-break">
+                      {p.branch}
+                    </Code>
+                  ) : (
+                    "Not created yet"
+                  )}
+                </DataList.Value>
               </DataList.Item>
               <DataList.Item>
                 <DataList.Label>Mode</DataList.Label>
@@ -309,7 +335,7 @@ export function PrototypeDetail({ slug }) {
                   <Flex direction="column" gap="1">
                     {Object.entries(p.gates).map(([g, v]) => (
                       <Flex key={g} gap="2" align="center">
-                        <Badge variant="soft" color={GATE_COLOR[v] || "gray"}>
+                        <Badge variant="soft" color={GATE_COLOR[v] || "gray"} highContrast>
                           {cap(String(v))}
                         </Badge>
                         <Text size="2">{g}</Text>
@@ -353,7 +379,7 @@ export function PrototypeDetail({ slug }) {
               p.audits.map((a) => (
                 <Flex key={a.file} align="center" gap="2">
                   {a.verdict && (
-                    <Badge variant="soft" color={a.verdict === "PASS" ? "grass" : "red"}>
+                    <Badge variant="soft" color={a.verdict === "PASS" ? "grass" : "red"} highContrast>
                       {a.verdict}
                     </Badge>
                   )}

@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Badge, Box, Button, Card, Code, DataList, Flex, Grid, Heading, Link, SegmentedControl, Table, TabNav, Text, TextField } from "@radix-ui/themes";
-import { MagnifyingGlassIcon, ReaderIcon } from "@radix-ui/react-icons";
-import { EmptyState } from "../components/organisms.jsx";
-import { Command, ExternalLink, Frontmatter, Markdown, SeverityBadge, StarterBadge, useHub } from "../components/shared.jsx";
+import { Badge, Box, Button, Card, Code, DataList, Flex, Grid, Heading, Link, SegmentedControl, Table, TabNav, Text } from "@radix-ui/themes";
+import { ReaderIcon } from "@radix-ui/react-icons";
+import { EmptyState, SearchField } from "../components/organisms.jsx";
+import { Command, ExternalLink, Frontmatter, Markdown, PageHeader, SeverityBadge, StarterBadge, focusById, useHub } from "../components/shared.jsx";
 import { cap, href, matches } from "../lib.js";
 
 const SECTIONS = [
@@ -26,9 +26,30 @@ const NOUN = { heuristics: "heuristics", organisms: "organisms", personas: "pers
 
 function itemMeta(section, item) {
   if (section === "heuristics") return [item.id, <SeverityBadge key="s" severity={item.severity} />];
-  if (section === "organisms") return [item.id, <Badge key="r" variant="soft" color="gray">{item.rules.length} rules</Badge>];
-  if (section === "research") return [item.date, item.confidence && <Badge key="c" variant="soft" color="gray">{item.confidence}</Badge>];
-  return [item.type && cap(item.type), item.confidence && <Badge key="c" variant="soft" color="gray">{item.confidence}</Badge>];
+  if (section === "organisms")
+    return [
+      item.id,
+      <Badge key="r" variant="soft" color="gray" highContrast>
+        {item.rules.length} rules
+      </Badge>,
+    ];
+  if (section === "research")
+    return [
+      item.date,
+      item.confidence && (
+        <Badge key="c" variant="soft" color="gray" highContrast>
+          {item.confidence}
+        </Badge>
+      ),
+    ];
+  return [
+    item.type && cap(item.type),
+    item.confidence && (
+      <Badge key="c" variant="soft" color="gray" highContrast>
+        {item.confidence}
+      </Badge>
+    ),
+  ];
 }
 
 function Collection({ section, slug }) {
@@ -52,17 +73,19 @@ function Collection({ section, slug }) {
   return (
     <Grid columns={{ initial: "1", md: "320px 1fr" }} gap="5" align="start">
       <Flex direction="column" gap="2">
-        <TextField.Root placeholder={`Search ${NOUN[section]} by title, id or text`} aria-label={`Search ${NOUN[section]}`} value={query} onChange={(e) => setQuery(e.target.value)}>
-          <TextField.Slot>
-            <MagnifyingGlassIcon aria-hidden />
-          </TextField.Slot>
-        </TextField.Root>
+        <SearchField id="core-search" label={`Search ${NOUN[section]} by title, id or text`} value={query} onChange={setQuery} maxWidth="none" />
         {list.length === 0 ? (
           <EmptyState
             title="Nothing matches"
             why="Your search doesn't match any file."
             action={
-              <Button variant="soft" onClick={() => setQuery("")}>
+              <Button
+                variant="soft"
+                onClick={() => {
+                  setQuery("");
+                  focusById("core-search");
+                }}
+              >
                 Clear search
               </Button>
             }
@@ -72,7 +95,7 @@ function Collection({ section, slug }) {
             const [meta, badge] = itemMeta(section, i);
             const isSelected = selected?.slug === i.slug;
             return (
-              <Card key={i.slug} asChild variant={isSelected ? "surface" : "ghost"} className="hub-card-link">
+              <Card key={i.slug} asChild variant={isSelected ? "surface" : "ghost"}>
                 <a href={href("core", section, i.slug)} aria-current={isSelected ? "page" : undefined}>
                   <Flex direction="column" gap="1">
                     <Text size="2" weight={isSelected ? "bold" : "medium"}>
@@ -100,10 +123,18 @@ function Collection({ section, slug }) {
           <Flex direction="column" gap="4">
             <Flex justify="between" align="start" gap="3" wrap="wrap">
               <Flex align="center" gap="2" wrap="wrap">
-                {selected.id && <Code size="3">{selected.id}</Code>}
+                {selected.id && (
+                  <Code highContrast size="3">
+                    {selected.id}
+                  </Code>
+                )}
                 <SeverityBadge severity={selected.severity} />
                 <StarterBadge starter={selected.starter} />
-                {selected.status && selected.status !== "active" && <Badge color="gray">{cap(selected.status)}</Badge>}
+                {selected.status && selected.status !== "active" && (
+                  <Badge color="gray" highContrast>
+                    {cap(selected.status)}
+                  </Badge>
+                )}
               </Flex>
               {repo?.url && (
                 <ExternalLink href={`${repo.url}/blob/${repo.branch}/${selected.file}`} size="2">
@@ -140,7 +171,7 @@ function DesignSystem({ slug }) {
               <DataList.Item key={k}>
                 <DataList.Label minWidth="140px">{k}</DataList.Label>
                 <DataList.Value>
-                  <Code>{String(v)}</Code>
+                  <Code highContrast>{String(v)}</Code>
                 </DataList.Value>
               </DataList.Item>
             ))}
@@ -155,9 +186,15 @@ function DesignSystem({ slug }) {
 
       {view === "docs" ? (
         <Grid columns={{ initial: "1", md: "220px 1fr" }} gap="5" align="start">
-          <Flex direction="column" gap="1">
+          <Flex direction="column" gap="3">
             {ds.docs.map((d) => (
-              <Link key={d.slug} href={href("core", "design-system", d.slug)} size="2" weight={doc?.slug === d.slug ? "bold" : "regular"} aria-current={doc?.slug === d.slug ? "page" : undefined}>
+              <Link
+                key={d.slug}
+                href={href("core", "design-system", d.slug)}
+                size="2"
+                weight={doc?.slug === d.slug ? "bold" : "regular"}
+                aria-current={doc?.slug === d.slug ? "page" : undefined}
+              >
                 {d.title}
               </Link>
             ))}
@@ -170,19 +207,19 @@ function DesignSystem({ slug }) {
         </Grid>
       ) : (
         <Flex direction="column" gap="3">
-          <Box maxWidth="360px">
-            <TextField.Root placeholder="Search components by name or part" aria-label="Search components" value={query} onChange={(e) => setQuery(e.target.value)}>
-              <TextField.Slot>
-                <MagnifyingGlassIcon aria-hidden />
-              </TextField.Slot>
-            </TextField.Root>
-          </Box>
+          <SearchField id="component-search" label="Search components by name or part" value={query} onChange={setQuery} />
           {components.length === 0 ? (
             <EmptyState
               title="No components match"
               why="Your search doesn't match any Radix Themes component."
               action={
-                <Button variant="soft" onClick={() => setQuery("")}>
+                <Button
+                  variant="soft"
+                  onClick={() => {
+                    setQuery("");
+                    focusById("component-search");
+                  }}
+                >
                   Clear search
                 </Button>
               }
@@ -200,7 +237,7 @@ function DesignSystem({ slug }) {
                 {components.map((c) => (
                   <Table.Row key={c.name}>
                     <Table.RowHeaderCell>
-                      <Code>{c.name}</Code>
+                      <Code highContrast>{c.name}</Code>
                     </Table.RowHeaderCell>
                     <Table.Cell>
                       <Text size="1" color="gray">
@@ -218,8 +255,8 @@ function DesignSystem({ slug }) {
             </Table.Root>
           )}
           <Text size="1" color="gray">
-            Radix Themes {ds.version}, from <Code>core/design-system/components.json</Code>. {ds.primitives.length} primitives and {ds.appComponents.length} app
-            components are listed alongside.
+            Radix Themes {ds.version}, from <Code highContrast>core/design-system/components.json</Code>. {ds.primitives.length} primitives and{" "}
+            {ds.appComponents.length} app components are listed alongside.
           </Text>
         </Flex>
       )}
@@ -232,11 +269,12 @@ export function Core({ section = "heuristics", slug }) {
   const count = (id) => (id === "design-system" ? core.designSystem.components.length : (core[id] || []).length);
   return (
     <Flex direction="column" gap="4">
+      <PageHeader title="CORE">What every design agent builds from and checks itself against.</PageHeader>
       <TabNav.Root size="1" aria-label="CORE sections">
         {SECTIONS.map((s) => (
           <TabNav.Link key={s.id} href={href("core", s.id)} active={section === s.id}>
             {s.label}
-            <Badge ml="2" size="1" variant="soft" color="gray">
+            <Badge ml="2" size="1" variant="soft" color="gray" highContrast>
               {count(s.id)}
             </Badge>
           </TabNav.Link>

@@ -1,7 +1,24 @@
 import { useState, useContext, createContext } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Badge, Blockquote, Box, Code, DataList, Em, Flex, Heading, IconButton, Link, Separator, Strong, Table, Text, Tooltip } from "@radix-ui/themes";
+import {
+  Badge,
+  Blockquote,
+  Box,
+  Code,
+  DataList,
+  Em,
+  Flex,
+  Heading,
+  IconButton,
+  Link,
+  Separator,
+  Strong,
+  Table,
+  Text,
+  Tooltip,
+  VisuallyHidden,
+} from "@radix-ui/themes";
 import { CheckCircledIcon, CheckIcon, CircleIcon, CopyIcon } from "@radix-ui/react-icons";
 import { PHASE_COLOR, PHASE_LABEL, SEVERITY_COLOR, cap } from "../lib.js";
 
@@ -10,7 +27,7 @@ export const useHub = () => useContext(HubData);
 
 export function PhaseBadge({ phase }) {
   return (
-    <Badge color={PHASE_COLOR[phase] || "gray"} variant="soft">
+    <Badge color={PHASE_COLOR[phase] || "gray"} variant="soft" highContrast>
       {PHASE_LABEL[phase] || cap(phase)}
     </Badge>
   );
@@ -19,7 +36,7 @@ export function PhaseBadge({ phase }) {
 export function SeverityBadge({ severity }) {
   if (!severity) return null;
   return (
-    <Badge color={SEVERITY_COLOR[severity] || "gray"} variant="soft">
+    <Badge color={SEVERITY_COLOR[severity] || "gray"} variant="soft" highContrast>
       {cap(severity)}
     </Badge>
   );
@@ -28,11 +45,9 @@ export function SeverityBadge({ severity }) {
 export function StarterBadge({ starter }) {
   if (!starter) return null;
   return (
-    <Tooltip content="An example written to show the format. Not your rule yet.">
-      <Badge color="gray" variant="outline">
-        Starter
-      </Badge>
-    </Tooltip>
+    <Badge color="gray" variant="outline" highContrast title="An example written to show the format. Not your rule yet.">
+      Starter example
+    </Badge>
   );
 }
 
@@ -47,11 +62,14 @@ export function CopyButton({ text, label }) {
     } catch {}
   };
   return (
-    <Tooltip content={copied ? "Copied" : label}>
-      <IconButton size="1" variant="ghost" color={copied ? "grass" : "gray"} aria-label={label} onClick={copy}>
-        {copied ? <CheckIcon /> : <CopyIcon />}
-      </IconButton>
-    </Tooltip>
+    <>
+      <Tooltip content={copied ? "Copied" : label}>
+        <IconButton size="1" variant="ghost" color={copied ? "grass" : "gray"} aria-label={label} onClick={copy}>
+          {copied ? <CheckIcon /> : <CopyIcon />}
+        </IconButton>
+      </Tooltip>
+      <VisuallyHidden aria-live="polite">{copied ? "Copied" : ""}</VisuallyHidden>
+    </>
   );
 }
 
@@ -59,7 +77,7 @@ export function CopyButton({ text, label }) {
 export function Command({ children }) {
   return (
     <Flex align="center" gap="2">
-      <Code size="2" variant="soft" color="gray" className="hub-break">
+      <Code size="2" variant="soft" color="gray" highContrast className="hub-break">
         {children}
       </Code>
       <CopyButton text={children} label="Copy command" />
@@ -93,22 +111,22 @@ export function Markdown({ children, file }) {
   const { repo } = useHub();
   const components = {
     h1: ({ children }) => (
-      <Heading as="h2" size="6" mt="2">
+      <Heading as="h3" size="6" mt="2">
         {children}
       </Heading>
     ),
     h2: ({ children }) => (
-      <Heading as="h3" size="4" mt="4">
+      <Heading as="h4" size="4" mt="4">
         {children}
       </Heading>
     ),
     h3: ({ children }) => (
-      <Heading as="h4" size="3" mt="3">
+      <Heading as="h5" size="3" mt="3">
         {children}
       </Heading>
     ),
     h4: ({ children }) => (
-      <Heading as="h5" size="2" mt="2">
+      <Heading as="h6" size="2" mt="2">
         {children}
       </Heading>
     ),
@@ -120,7 +138,11 @@ export function Markdown({ children, file }) {
     a: ({ href, children }) => <ExternalLink href={resolveHref(href, file, repo)}>{children}</ExternalLink>,
     strong: ({ children }) => <Strong>{children}</Strong>,
     em: ({ children }) => <Em>{children}</Em>,
-    code: ({ children }) => <Code size="2">{children}</Code>,
+    code: ({ children }) => (
+      <Code size="2" highContrast>
+        {children}
+      </Code>
+    ),
     pre: ({ node }) => <pre className="hub-pre">{node?.children?.[0]?.children?.[0]?.value ?? ""}</pre>,
     blockquote: ({ children }) => <Blockquote size="2">{children}</Blockquote>,
     hr: () => <Separator size="4" my="2" />,
@@ -182,3 +204,22 @@ export function Frontmatter({ data, skip = [] }) {
     </DataList.Root>
   );
 }
+
+/** The h2 that opens each section, under the site's h1. */
+export function PageHeader({ title, children }) {
+  return (
+    <Flex direction="column" gap="1">
+      <Heading as="h2" size="5">
+        {title}
+      </Heading>
+      {children && (
+        <Text size="2" color="gray">
+          {children}
+        </Text>
+      )}
+    </Flex>
+  );
+}
+
+/** Focus a field after the control that had focus goes away (H-007). */
+export const focusById = (id) => requestAnimationFrame(() => document.getElementById(id)?.focus());

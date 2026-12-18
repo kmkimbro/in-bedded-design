@@ -27,8 +27,11 @@ function useHubData() {
     setState((s) => ({ ...s, status: "loading" }));
     fetch("./hub-data.json", { cache: "no-store" })
       .then((r) => {
-        if (!r.ok) throw new Error(`The hub's data didn't load (HTTP ${r.status}).`);
+        if (!r.ok) throw new Error(`The hub's data file didn't load (the server answered ${r.status}).`);
         return r.json();
+      })
+      .catch((e) => {
+        throw e instanceof TypeError ? new Error("The hub couldn't reach its data file.") : e;
       })
       .then((data) => setState({ status: "ready", data, error: null }))
       .catch((error) => setState((s) => ({ status: "error", data: s.data, error })));
@@ -41,6 +44,16 @@ export function App() {
   const route = useRoute();
   const { status, data, error, reload } = useHubData();
   const section = route[0] || "";
+  // Remount (and fade in) only when the section changes, so picking something inside a page keeps focus and state.
+  const pageKey = section === "prototypes" && route[1] ? `prototypes/${route[1]}` : section;
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pageKey]);
+  useEffect(() => {
+    const label = SECTIONS.find((s) => s.id === section)?.label || "Overview";
+    const detail = section === "prototypes" && route[1] ? data?.projects.find((p) => p.slug === route[1])?.name : route[2];
+    document.title = [detail, label, data?.title || "Design hub"].filter(Boolean).join(" · ");
+  }, [route, section, data]);
 
   let page = null;
   if (data) {
@@ -90,12 +103,12 @@ export function App() {
               <Container size="4">
                 <Section size="1">
                   {status === "error" && (
-                    <Callout.Root color="red" mb="4">
+                    <Callout.Root color="red" mb="4" role="alert" highContrast>
                       <Callout.Icon>
                         <ExclamationTriangleIcon />
                       </Callout.Icon>
                       <Callout.Text>
-                        {error?.message} Check that the hub is running with <Code>npm run dev</Code>, then refresh.
+                        {error?.message} Check that the hub's server is still running (<Code>npm run dev</Code>, or wherever it's hosted), then press Refresh.
                       </Callout.Text>
                     </Callout.Root>
                   )}
@@ -106,7 +119,7 @@ export function App() {
                     </Flex>
                   )}
                   {page && (
-                    <Box key={route.join("/")} className="hub-page">
+                    <Box key={pageKey} className="hub-page">
                       {page}
                     </Box>
                   )}

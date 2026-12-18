@@ -1,19 +1,19 @@
-import { Badge, Box, Card, Flex, Grid, Heading, Link, Text } from "@radix-ui/themes";
+import { Badge, Box, Card, Code, Flex, Grid, Heading, Link, Text } from "@radix-ui/themes";
 import { ArrowRightIcon } from "@radix-ui/react-icons";
-import { PhaseBadge, useHub } from "../components/shared.jsx";
+import { PageHeader, PhaseBadge, useHub } from "../components/shared.jsx";
 import { PHASES, PHASE_LABEL, href, isWaiting, timeAgo } from "../lib.js";
 
 function Stat({ label, value, detail, to }) {
   return (
-    <Card asChild className="hub-card-link">
+    <Card asChild>
       <a href={to}>
         <Flex direction="column" gap="1">
           <Text size="2" color="gray">
             {label}
           </Text>
-          <Heading as="p" size="7">
+          <Text as="p" size="7" weight="bold">
             {value}
-          </Heading>
+          </Text>
           <Text size="1" color="gray">
             {detail}
           </Text>
@@ -35,6 +35,7 @@ export function Overview() {
 
   return (
     <Flex direction="column" gap="6">
+      <PageHeader title="Overview">What the design team has in flight, and what's waiting on someone.</PageHeader>
       <Grid columns={{ initial: "1", xs: "2", md: "4" }} gap="3">
         <Stat
           label="Prototypes in flight"
@@ -52,19 +53,27 @@ export function Overview() {
           <Heading as="h2" size="4">
             Waiting on someone
           </Heading>
-          {waiting.length === 0 ? (
+          {active.length === 0 ? (
+            <Text size="2" color="gray">
+              No prototypes yet. Start one with <Code highContrast>/discovery</Code> in Claude Code.
+            </Text>
+          ) : waiting.length === 0 ? (
             <Text size="2" color="gray">
               Nothing is blocked. Every prototype is moving on its own.
             </Text>
           ) : (
             waiting.map((p) => (
-              <Card key={p.slug} asChild className="hub-card-link">
+              <Card key={p.slug} asChild>
                 <a href={href("prototypes", p.slug)}>
                   <Flex direction="column" gap="1">
                     <Flex align="center" gap="2" wrap="wrap">
                       <Text weight="medium">{p.name}</Text>
                       <PhaseBadge phase={p.phase} />
-                      {p.sample && <Badge color="gray" variant="outline">Sample</Badge>}
+                      {p.sample && (
+                        <Badge color="gray" variant="outline" highContrast>
+                          Sample
+                        </Badge>
+                      )}
                     </Flex>
                     <Text size="2" color="gray">
                       {p.waitingOn}
@@ -102,7 +111,7 @@ export function Overview() {
                         {i.key} · {timeAgo(i.updatedAt)}
                       </Text>
                     </Box>
-                    <Badge variant="soft" color={i.kind === "pr" ? "blue" : "gray"}>
+                    <Badge variant="soft" color={i.kind === "pr" ? "blue" : "gray"} highContrast>
                       {i.kind === "pr" ? (i.draft ? "Draft PR" : "PR") : i.kind === "issue" ? "Issue" : i.state}
                     </Badge>
                   </Flex>

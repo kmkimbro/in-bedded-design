@@ -1,4 +1,5 @@
 // The CORE's organisms, built exactly as core/ux-library/organisms describes them.
+import { useId, useRef } from "react";
 import { Badge, Box, Button, DropdownMenu, Flex, Heading, IconButton, Select, Text, TextField } from "@radix-ui/themes";
 import { Cross2Icon, MagnifyingGlassIcon, MixerHorizontalIcon } from "@radix-ui/react-icons";
 
@@ -10,37 +11,34 @@ const MAX_CHIPS = 5; // FILTER-BAR-01
  *
  * options: [{ group, value, label }]   active: ["group:value", ...] in the order applied
  */
-export function FilterBar({ search, onSearch, searchLabel, options, active, onActive, sort, onSort, sortOptions }) {
+export function FilterBar({ search, onSearch, searchLabel, searchId, options, active, onActive, sort, onSort, sortOptions }) {
+  const autoId = useId();
+  const inputId = searchId || `search-${autoId}`;
+  const sortId = `sort-${autoId}`;
+  const filtersRef = useRef(null);
+  // A removed chip or "Clear all" unmounts the focused button, so put focus somewhere useful (H-007).
+  const focusAfterRemove = (target) => requestAnimationFrame(() => (target === "search" ? document.getElementById(inputId) : filtersRef.current)?.focus());
   const labelOf = (key) => {
     const o = options.find((x) => `${x.group}:${x.value}` === key);
     return o ? `${o.group}: ${o.label}` : key;
   };
   const toggle = (key) => onActive(active.includes(key) ? active.filter((k) => k !== key) : [...active, key]);
+  const removeChip = (key) => {
+    toggle(key);
+    focusAfterRemove("filters");
+  };
   const shown = active.slice(0, MAX_CHIPS);
   const overflow = active.length - shown.length;
   const groups = [...new Set(options.map((o) => o.group))];
 
   return (
-    <Flex align="center" gap="2" wrap="wrap">
-      <Box flexGrow="1" minWidth="220px" maxWidth="360px">
-        <TextField.Root placeholder={searchLabel} aria-label={searchLabel} value={search} onChange={(e) => onSearch(e.target.value)}>
-          <TextField.Slot>
-            <MagnifyingGlassIcon aria-hidden />
-          </TextField.Slot>
-          {search && (
-            <TextField.Slot>
-              <IconButton size="1" variant="ghost" color="gray" aria-label="Clear search" onClick={() => onSearch("")}>
-                <Cross2Icon />
-              </IconButton>
-            </TextField.Slot>
-          )}
-        </TextField.Root>
-      </Box>
+    <Flex align="end" gap="2" wrap="wrap">
+      <SearchField id={inputId} label={searchLabel} value={search} onChange={onSearch} />
 
       {shown.map((key) => (
-        <Badge key={key} size="2" variant="soft">
+        <Badge key={key} size="2" variant="soft" highContrast>
           {labelOf(key)}
-          <IconButton size="1" variant="ghost" aria-label={`Remove filter ${labelOf(key)}`} onClick={() => toggle(key)}>
+          <IconButton size="1" variant="ghost" highContrast aria-label={`Remove filter ${labelOf(key)}`} onClick={() => removeChip(key)}>
             <Cross2Icon />
           </IconButton>
         </Badge>
@@ -49,7 +47,7 @@ export function FilterBar({ search, onSearch, searchLabel, options, active, onAc
       {options.length > 0 && (
         <DropdownMenu.Root>
           <DropdownMenu.Trigger>
-            <Button variant="soft" color="gray">
+            <Button variant="soft" color="gray" ref={filtersRef}>
               <MixerHorizontalIcon aria-hidden />
               {overflow > 0 ? `${overflow} more` : "Filters"}
               <DropdownMenu.TriggerIcon />
@@ -57,7 +55,7 @@ export function FilterBar({ search, onSearch, searchLabel, options, active, onAc
           </DropdownMenu.Trigger>
           <DropdownMenu.Content>
             {groups.map((group, i) => (
-              <Box key={group}>
+              <DropdownMenu.Group key={group}>
                 {i > 0 && <DropdownMenu.Separator />}
                 <DropdownMenu.Label>{group}</DropdownMenu.Label>
                 {options
@@ -65,30 +63,41 @@ export function FilterBar({ search, onSearch, searchLabel, options, active, onAc
                   .map((o) => {
                     const key = `${o.group}:${o.value}`;
                     return (
-                      <DropdownMenu.CheckboxItem key={key} checked={active.includes(key)} onCheckedChange={() => toggle(key)} onSelect={(e) => e.preventDefault()}>
+                      <DropdownMenu.CheckboxItem
+                        key={key}
+                        checked={active.includes(key)}
+                        onCheckedChange={() => toggle(key)}
+                        onSelect={(e) => e.preventDefault()}
+                      >
                         {o.label}
                       </DropdownMenu.CheckboxItem>
                     );
                   })}
-              </Box>
+              </DropdownMenu.Group>
             ))}
           </DropdownMenu.Content>
         </DropdownMenu.Root>
       )}
 
       {active.length >= 2 && (
-        <Button variant="ghost" onClick={() => onActive([])}>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            onActive([]);
+            focusAfterRemove("search");
+          }}
+        >
           Clear all
         </Button>
       )}
 
       {sortOptions && (
         <Flex ml="auto" align="center" gap="2">
-          <Text as="label" size="2" color="gray" htmlFor="hub-sort">
+          <Text as="label" size="2" color="gray" htmlFor={sortId}>
             Sort
           </Text>
           <Select.Root value={sort} onValueChange={onSort}>
-            <Select.Trigger id="hub-sort" variant="soft" color="gray" />
+            <Select.Trigger id={sortId} variant="soft" color="gray" />
             <Select.Content>
               {sortOptions.map((o) => (
                 <Select.Item key={o.value} value={o.value}>
@@ -99,6 +108,24 @@ export function FilterBar({ search, onSearch, searchLabel, options, active, onAc
           </Select.Root>
         </Flex>
       )}
+    </Flex>
+  );
+}
+
+/**
+ * A search field with a visible label that says what it searches (H-005, FILTER-BAR-04).
+ */
+export function SearchField({ id, label, value, onChange, maxWidth = "360px" }) {
+  return (
+    <Flex direction="column" gap="1" flexGrow="1" minWidth="220px" maxWidth={maxWidth}>
+      <Text as="label" size="1" color="gray" htmlFor={id}>
+        {label}
+      </Text>
+      <TextField.Root id={id} type="search" value={value} onChange={(e) => onChange(e.target.value)}>
+        <TextField.Slot>
+          <MagnifyingGlassIcon aria-hidden />
+        </TextField.Slot>
+      </TextField.Root>
     </Flex>
   );
 }
@@ -117,7 +144,7 @@ export function applyFilters(items, active, valuesOf) {
  * EMPTY-STATE: says what's empty and why, with exactly one next step.
  * icon is decorative and hidden from screen readers (EMPTY-STATE-03).
  */
-export function EmptyState({ icon, title, why, action }) {
+export function EmptyState({ icon, title, why, action, level = "h3" }) {
   return (
     <Flex direction="column" align="center" gap="3" py="8">
       {icon && (
@@ -126,7 +153,7 @@ export function EmptyState({ icon, title, why, action }) {
         </Text>
       )}
       <Flex direction="column" align="center" gap="1">
-        <Heading size="4" as="h3" align="center">
+        <Heading size="4" as={level} align="center">
           {title}
         </Heading>
         <Text size="2" color="gray" align="center">
