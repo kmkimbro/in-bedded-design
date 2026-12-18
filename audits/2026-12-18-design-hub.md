@@ -8,6 +8,15 @@ Date: 2026-12-18 · Stage: production · Verdict: PASS
 | 1 | 3d691e4 | FAIL | 2 (H-005 visible labels, H-008 contrast) | 7 | 3 |
 | 2 | 6d3f143 | FAIL | 1 (H-008: soft accent buttons, menu labels) | 5 | 3 |
 | 3 | 4daec35 | **PASS** | 0 | 3 | 3 |
+| 4 (redesign) | 4f190f5 | FAIL | 1 (H-008: in Overview's waiting list the phase was shown only by the stepper's colour) | 0 | 4 |
+
+## Since audit 4 (fixed in the next commit, not re-audited)
+- H-008: the waiting list shows the PhaseBadge next to each name again; the stepper is extra.
+- Board cards are h3 under their column's h2.
+- Sidebar counts say what they count ("5 in flight", "4 open").
+- Starter badges are back in the CORE lists.
+- Dropped the blur that used a spacing token as its radius.
+- Audit 4 confirmed text contrast passes on every new element (sidebar, covers, stat tiles, board, Add a tool card), in light and dark.
 
 ## Since audit 3 (fixed in the next commit, not re-audited)
 - H-004: a failed copy now shows a red icon and a visible message, and network failures from the ticket sources say to check the connection or VPN.

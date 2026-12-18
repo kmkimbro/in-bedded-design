@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Avatar, Badge, Box, Callout, Code, Container, Flex, IconButton, Spinner, TabNav, Text, Theme, Tooltip } from "@radix-ui/themes";
+import { Avatar, Badge, Box, Callout, Code, Container, Flex, IconButton, Spinner, TabNav, Text, Theme, Tooltip, VisuallyHidden } from "@radix-ui/themes";
 import { CheckboxIcon, ComponentInstanceIcon, ExclamationTriangleIcon, HomeIcon, LayersIcon, MixIcon, ReaderIcon, ReloadIcon } from "@radix-ui/react-icons";
 import { HubData } from "./components/shared.jsx";
 import { href, timeAgo, useRoute } from "./lib.js";
@@ -11,9 +11,9 @@ import { Core } from "./pages/Core.jsx";
 
 const SECTIONS = [
   { id: "", label: "Overview", icon: HomeIcon },
-  { id: "prototypes", label: "Prototypes", icon: LayersIcon, count: (d) => d.projects.filter((p) => p.phase !== "done").length },
-  { id: "work", label: "Work", icon: CheckboxIcon, count: (d) => d.work.items.length },
-  { id: "tools", label: "Tools", icon: MixIcon, count: (d) => d.tools.length },
+  { id: "prototypes", label: "Prototypes", icon: LayersIcon, countLabel: "in flight", count: (d) => d.projects.filter((p) => p.phase !== "done").length },
+  { id: "work", label: "Work", icon: CheckboxIcon, countLabel: "open", count: (d) => d.work.items.length },
+  { id: "tools", label: "Tools", icon: MixIcon, countLabel: "tools", count: (d) => d.tools.length },
   { id: "core", label: "CORE", icon: ReaderIcon },
 ];
 
@@ -46,8 +46,9 @@ function NavItem({ section, active, counts }) {
           {section.label}
         </Text>
         {counts > 0 && (
-          <Badge ml="auto" size="1" variant="soft" color="gray" highContrast radius="full">
+          <Badge ml="auto" size="1" variant="soft" color="gray" highContrast radius="full" title={`${counts} ${section.countLabel}`}>
             {counts}
+            <VisuallyHidden> {section.countLabel}</VisuallyHidden>
           </Badge>
         )}
       </a>

@@ -1,6 +1,6 @@
 import { Badge, Box, Card, Flex, Grid, Heading, Link, Separator, Text } from "@radix-ui/themes";
 import { ArrowRightIcon, BellIcon, CheckboxIcon, ExclamationTriangleIcon, LayersIcon, MixIcon, ReaderIcon } from "@radix-ui/react-icons";
-import { Command, IconTile, PageHeader, Person, PhaseStepper, useHub } from "../components/shared.jsx";
+import { Command, IconTile, PageHeader, Person, PhaseBadge, PhaseStepper, useHub } from "../components/shared.jsx";
 import { PHASES, PHASE_COLOR, PHASE_LABEL, href, isWaiting, timeAgo } from "../lib.js";
 
 function greeting() {
@@ -180,9 +180,12 @@ export function Overview() {
                 {waiting.map((p, i) => (
                   <Box key={p.slug}>
                     {i > 0 && <Separator size="4" mb="3" />}
-                    <Link href={href("prototypes", p.slug)} highContrast underline="hover" weight="medium" size="2">
-                      {p.name}
-                    </Link>
+                    <Flex align="center" gap="2" wrap="wrap">
+                      <Link href={href("prototypes", p.slug)} highContrast underline="hover" weight="medium" size="2">
+                        {p.name}
+                      </Link>
+                      <PhaseBadge phase={p.phase} />
+                    </Flex>
                     <Text as="p" size="2" color="gray" mt="1">
                       {p.waitingOn}
                     </Text>

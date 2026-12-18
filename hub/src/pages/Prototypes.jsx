@@ -74,7 +74,7 @@ function Cover({ p, tall }) {
   );
 }
 
-function PrototypeCard({ p, compact }) {
+function PrototypeCard({ p, compact, level = "h2" }) {
   return (
     <Card asChild size="2">
       <a href={href("prototypes", p.slug)}>
@@ -83,7 +83,7 @@ function PrototypeCard({ p, compact }) {
             <Cover p={p} />
           </Inset>
           <Box minWidth="0">
-            <Heading as="h2" size="3">
+            <Heading as={level} size="3">
               {p.name}
             </Heading>
             <Text size="1" color="gray">
@@ -129,7 +129,7 @@ function Board({ list }) {
                   Nothing in {PHASE_LABEL[ph]}
                 </Text>
               ) : (
-                inPhase.map((p) => <PrototypeCard key={p.slug} p={p} compact />)
+                inPhase.map((p) => <PrototypeCard key={p.slug} p={p} compact level="h3" />)
               )}
             </Flex>
           );
