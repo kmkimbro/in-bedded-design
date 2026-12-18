@@ -1,0 +1,15 @@
+/* Prototype scaffolding only: a phone-width or desktop-width frame around each concept. Tokens only. */
+.proto-frame {
+  margin: 0 auto;
+  min-height: calc(var(--space-9) * 10);
+  border-radius: var(--radius-5);
+  box-shadow: var(--shadow-4);
+  background-color: var(--color-background);
+  overflow: hidden;
+}
+.proto-frame[data-width="phone"] {
+  max-width: calc(var(--space-9) * 6.5);
+}
+.proto-frame[data-width="desktop"] {
+  max-width: calc(var(--space-9) * 20);
+}

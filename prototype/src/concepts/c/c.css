@@ -1,0 +1,55 @@
+/* Concept C custom CSS. Last resort only, Radix tokens only (core/design-system/README.md step 6). */
+
+/* Prototype-only bar: sits apart from the product UI. */
+.concept-c-protobar {
+  background-color: var(--gray-2);
+}
+
+/* Plain bullet lists for "We read / We never" (Radix Themes has no list component). */
+.concept-c-list {
+  margin: var(--space-1) 0 var(--space-2);
+  padding-inline-start: var(--space-5);
+}
+
+/* Long email addresses wrap on a phone instead of widening the table. */
+.concept-c-break {
+  overflow-wrap: anywhere;
+}
+
+.concept-c-grow {
+  flex-grow: 1;
+}
+
+/* Bulk-action bar keeps its height whether or not actions show, so the table doesn't jump. */
+.concept-c-actionbar {
+  min-height: var(--space-7);
+}
+
+/* A whole Card as one button (Coming up list): full width, left-aligned, keeps Radix's card hover and focus. */
+.concept-c-cardbutton {
+  width: 100%;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* Toast (Radix Primitive, styled with tokens only). */
+.concept-c-toast-viewport {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  margin: 0 auto;
+  padding: var(--space-4);
+  max-width: calc(var(--space-9) * 6.5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  z-index: 1;
+  outline: none;
+}
+.concept-c-toast {
+  background-color: var(--color-panel-solid);
+  border-radius: var(--radius-4);
+  box-shadow: var(--shadow-5);
+  padding: var(--space-3) var(--space-4);
+}
