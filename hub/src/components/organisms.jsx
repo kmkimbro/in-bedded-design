@@ -123,9 +123,9 @@ export function FilterBar({ search, onSearch, searchLabel, searchId, options, ac
 }
 
 /** The search input inside FILTER-BAR. Its visible label sits above the bar. */
-function SearchInput({ id, value, onChange }) {
+function SearchInput({ id, value, onChange, maxWidth = "360px" }) {
   return (
-    <Box flexGrow="1" minWidth="220px" maxWidth="360px">
+    <Box flexGrow="1" minWidth="220px" maxWidth={maxWidth}>
       <TextField.Root id={id} type="search" value={value} onChange={(e) => onChange(e.target.value)}>
         <TextField.Slot>
           <MagnifyingGlassIcon aria-hidden />
@@ -140,15 +140,11 @@ function SearchInput({ id, value, onChange }) {
  */
 export function SearchField({ id, label, value, onChange, maxWidth = "360px" }) {
   return (
-    <Flex direction="column" gap="1" flexGrow="1" minWidth="220px" maxWidth={maxWidth}>
+    <Flex direction="column" gap="1">
       <Text as="label" size="1" color="gray" htmlFor={id}>
         {label}
       </Text>
-      <TextField.Root id={id} type="search" value={value} onChange={(e) => onChange(e.target.value)}>
-        <TextField.Slot>
-          <MagnifyingGlassIcon aria-hidden />
-        </TextField.Slot>
-      </TextField.Root>
+      <SearchInput id={id} value={value} onChange={onChange} maxWidth={maxWidth} />
     </Flex>
   );
 }

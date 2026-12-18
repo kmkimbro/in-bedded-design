@@ -4,15 +4,12 @@
  */
 
 /* Code blocks in rendered CORE files: Radix has Code for inline code but no block. */
-/* Spacing and overflow are Box props; these have no prop. */
+/* Spacing, overflow, size and color are Box and Text props; these have no prop. */
 .hub-pre {
   border-radius: var(--radius-3);
   background-color: var(--gray-a2);
   box-shadow: inset 0 0 0 1px var(--gray-a6);
   font-family: var(--code-font-family);
-  font-size: var(--font-size-1);
-  line-height: var(--line-height-2);
-  color: var(--gray-12);
 }
 
 /* Changing section uses motion.md's page-change pattern: a fade, --duration-4, in-out. */

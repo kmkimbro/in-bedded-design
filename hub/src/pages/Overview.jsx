@@ -1,4 +1,4 @@
-import { Badge, Box, Card, Code, Flex, Grid, Heading, Link, Text } from "@radix-ui/themes";
+import { Badge, Box, Card, Flex, Grid, Heading, Link, Text } from "@radix-ui/themes";
 import { ArrowRightIcon } from "@radix-ui/react-icons";
 import { Command, PageHeader, PhaseBadge, useHub } from "../components/shared.jsx";
 import { PHASES, PHASE_LABEL, href, isWaiting, timeAgo } from "../lib.js";
@@ -61,9 +61,12 @@ export function Overview() {
               <Command>/discovery</Command>
             </Flex>
           ) : active.length === 0 ? (
-            <Text size="2" color="gray">
-              Nothing in flight. {projects.length} {projects.length === 1 ? "prototype is" : "prototypes are"} done.
-            </Text>
+            <Flex direction="column" gap="2" align="start">
+              <Text size="2" color="gray">
+                Nothing in flight. {projects.length} {projects.length === 1 ? "prototype is" : "prototypes are"} done. Start the next one:
+              </Text>
+              <Command>/discovery</Command>
+            </Flex>
           ) : waiting.length === 0 ? (
             <Text size="2" color="gray">
               Nothing is blocked. Every prototype is moving on its own.
@@ -102,9 +105,14 @@ export function Overview() {
             </Link>
           </Flex>
           {work.items.length === 0 ? (
-            <Text size="2" color="gray">
-              {work.errors.length ? "The ticket source didn't load. See Work for why." : "No open tickets or pull requests."}
-            </Text>
+            <Flex direction="column" gap="2" align="start">
+              <Text size="2" color="gray">
+                {work.errors.length ? "The ticket source didn't load." : "No open tickets or pull requests."}
+              </Text>
+              <Link href={href("work")} size="2" underline="always">
+                {work.errors.length ? "See why on Work" : "Go to Work"}
+              </Link>
+            </Flex>
           ) : (
             <Card>
               <Flex direction="column" gap="3">

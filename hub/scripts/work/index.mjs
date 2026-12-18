@@ -26,7 +26,11 @@ export async function loadWork(workConfig, config) {
     try {
       items.push(...(await adapter.load(workConfig[name] || {}, config)));
     } catch (e) {
-      errors.push({ source: name, message: e.message });
+      const network = e instanceof TypeError || /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT/.test(e.message);
+      errors.push({
+        source: name,
+        message: network ? `The network request failed (${e.message}). Check your connection or VPN, then press Refresh.` : e.message,
+      });
     }
   }
   items.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));

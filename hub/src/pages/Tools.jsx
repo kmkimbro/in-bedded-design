@@ -94,9 +94,7 @@ export function Tools() {
                 </a>
               </Button>
             ) : (
-              <Text size="2">
-                Add an entry to <Code highContrast>hub/tools.json</Code>, as described in <Code highContrast>hub/README.md</Code>.
-              </Text>
+              <Command>hub/tools.json</Command>
             )
           }
         />

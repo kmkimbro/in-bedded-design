@@ -19,7 +19,7 @@ import {
   Tooltip,
   VisuallyHidden,
 } from "@radix-ui/themes";
-import { CheckCircledIcon, CheckIcon, CircleIcon, CopyIcon } from "@radix-ui/react-icons";
+import { CheckCircledIcon, CheckIcon, CircleIcon, CopyIcon, CrossCircledIcon } from "@radix-ui/react-icons";
 import { PHASE_COLOR, PHASE_LABEL, SEVERITY_COLOR, cap } from "../lib.js";
 
 export const HubData = createContext(null);
@@ -66,13 +66,19 @@ export function CopyButton({ text, label }) {
     }
   };
   const message = copied ? "Copied" : status === "failed" ? "Couldn't copy. Select the text and copy it." : "";
+  const failed = status === "failed";
   return (
     <>
       <Tooltip content={message || label}>
-        <IconButton size="1" variant="ghost" highContrast color={copied ? "grass" : "gray"} aria-label={label} onClick={copy}>
-          {copied ? <CheckIcon /> : <CopyIcon />}
+        <IconButton size="1" variant="ghost" highContrast color={copied ? "grass" : failed ? "red" : "gray"} aria-label={label} onClick={copy}>
+          {copied ? <CheckIcon /> : failed ? <CrossCircledIcon /> : <CopyIcon />}
         </IconButton>
       </Tooltip>
+      {failed && (
+        <Text size="1" color="red" highContrast>
+          {message}
+        </Text>
+      )}
       <VisuallyHidden aria-live="polite">{message}</VisuallyHidden>
     </>
   );
@@ -154,7 +160,9 @@ export function Markdown({ children, file }) {
     ),
     pre: ({ node }) => (
       <Box asChild m="0" p="3" overflowX="auto" className="hub-pre">
-        <pre>{node?.children?.[0]?.children?.[0]?.value ?? ""}</pre>
+        <Text asChild size="1" color="gray" highContrast>
+          <pre>{node?.children?.[0]?.children?.[0]?.value ?? ""}</pre>
+        </Text>
       </Box>
     ),
     blockquote: ({ children }) => <Blockquote size="2">{children}</Blockquote>,
