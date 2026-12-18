@@ -68,4 +68,4 @@ These are starter values. Change them to your team's.
 
 ## Theme
 
-Set once on `<Theme>` (values in `design_system.theme` in the config): `appearance`, `accentColor`, `grayColor`, `radius`, `scaling`, `panelBackground`. A nested `<Theme>` is allowed only for a section that really is different, such as a dark marketing band, and must be logged in `decisions.md`.
+Your app uses `<Theme accentColor="tomato" grayColor="olive" radius="medium">`, so `--accent-*` is tomato and `--gray-*` is olive. Set once on `<Theme>` (values in `design_system.theme` in the config): `appearance`, `accentColor`, `grayColor`, `radius`, `scaling`, `panelBackground`. A nested `<Theme>` is allowed only for a section that really is different, such as a dark marketing band, and must be logged in `decisions.md`.

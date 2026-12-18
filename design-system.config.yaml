@@ -19,8 +19,8 @@ design_system:
   components_manifest: core/design-system/components.json   # every Radix component agents may use, with parts
   theme:                                      # the props on your app's <Theme>. Agents never override these per screen
     appearance: inherit                       # inherit | light | dark
-    accentColor: indigo                       # any Radix color, e.g. indigo, iris, blue, teal, grass, orange, crimson
-    grayColor: auto                           # auto | gray | mauve | slate | sage | olive | sand
+    accentColor: tomato                       # any Radix color, e.g. indigo, iris, blue, teal, grass, orange, crimson
+    grayColor: olive                          # auto | gray | mauve | slate | sage | olive | sand
     radius: medium                            # none | small | medium | large | full
     scaling: "100%"                           # 90% | 95% | 100% | 105% | 110%
     panelBackground: translucent              # solid | translucent
