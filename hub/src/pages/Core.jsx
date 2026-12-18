@@ -48,13 +48,13 @@ import {
 import { cap, href, matches } from "../lib.js";
 
 const SECTIONS = [
-  { id: "heuristics", label: "Heuristics" },
+  { id: "design-system", label: "Design system" },
   { id: "organisms", label: "Organisms" },
+  { id: "icons", label: "Icons" },
+  { id: "heuristics", label: "Heuristics" },
   { id: "personas", label: "Personas" },
   { id: "journeys", label: "Journeys" },
   { id: "research", label: "Research" },
-  { id: "design-system", label: "Design system" },
-  { id: "icons", label: "Icons" },
   { id: "updates", label: "Roots updates" },
 ];
 
@@ -519,7 +519,7 @@ function DesignSystem({ slug }) {
   );
 }
 
-export function Core({ section = "heuristics", slug }) {
+export function Core({ section = "design-system", slug }) {
   const { core } = useHub();
   const current = SECTIONS.find((s) => s.id === section) || SECTIONS[0];
   const count = (id) =>

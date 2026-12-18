@@ -102,13 +102,13 @@ function Plain({ to, active, icon: Icon, label, count, countLabel }) {
 }
 
 const CORE_SECTIONS = [
-  ["heuristics", "Heuristics"],
+  ["design-system", "Design system"],
   ["organisms", "Organisms"],
+  ["icons", "Icons"],
+  ["heuristics", "Heuristics"],
   ["personas", "Personas"],
   ["journeys", "Journeys"],
   ["research", "Research"],
-  ["design-system", "Design system"],
-  ["icons", "Icons"],
 ];
 
 export function BranchNav({ route = [], data }) {
@@ -121,7 +121,7 @@ export function BranchNav({ route = [], data }) {
   const live = projects.filter((p) => p.phase !== "done").length;
   const core = data?.core;
   const coreCount = (id) => (!core ? 0 : id === "design-system" ? core.designSystem?.components.length : id === "icons" ? 0 : (core[id] || []).length);
-  const coreSub = section === "core" ? sub || "heuristics" : section === "icons" ? "icons" : null;
+  const coreSub = section === "core" ? sub || "design-system" : section === "icons" ? "icons" : null;
   return (
     <Flex direction="column" gap="1">
       <Plain to={href("")} active={section === ""} icon={HomeIcon} label="Overview" />

@@ -80,7 +80,7 @@ export function Overview() {
           label="Roots rules"
           value={rules}
           detail={`${core.heuristics.length} heuristics, ${core.organisms.length} organisms, ${tools.length} tools`}
-          to={href("core")}
+          to={href("core", "heuristics")}
         />
       </Masonry>
 

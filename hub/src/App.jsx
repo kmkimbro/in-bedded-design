@@ -93,7 +93,7 @@ export function App() {
             .flat()
             .find((i) => i?.slug === route[2])?.title
         : null;
-    const coreSection = section === "core" ? (route[1] || "heuristics").replace("-", " ") : null;
+    const coreSection = section === "core" ? (route[1] || "design-system").replace("-", " ") : null;
     const detail =
       section === "prototypes" && route[1]
         ? data?.projects.find((p) => p.slug === route[1])?.name
