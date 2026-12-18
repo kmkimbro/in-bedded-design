@@ -35,11 +35,11 @@ Rules agents follow (these back up H-008 and H-007):
 ## Space
 
 `--space-1` … `--space-9`. Layout props (`p`, `px`, `m`, `gap`) take `"1"` to `"9"`.
-At 100% scaling: 4, 8, 12, 16, 24, 32, 40, 48, 64 px. Changing `<Theme scaling>` scales them all.
+At 100% scaling: 4, 8, 12, 16, 24, 32, 40, 48, 64 px. Your app uses **90%** scaling, so they render at 3.6, 7.2, 10.8, 14.4, 21.6, 28.8, 36, 43.2, 57.6 px. Scaling also shrinks font sizes, line heights and component sizes.
 
 ## Typography
 
-- Size: `--font-size-1` … `--font-size-9` (12 to 60 px at 100%), with matching `--line-height-N` and `--letter-spacing-N`. Use `<Text size="2">` / `<Heading size="6">`.
+- Size: `--font-size-1` … `--font-size-9` (12 to 60 px at 100%, 10.8 to 54 px at your 90%), with matching `--line-height-N` and `--letter-spacing-N`. Use `<Text size="2">` / `<Heading size="6">`.
 - Weight: `--font-weight-light`, `-regular`, `-medium`, `-bold`. Use the `weight` prop.
 - Families: `--default-font-family`, `--heading-font-family`, `--code-font-family`. Set them once in `paths.tokens`.
 
@@ -68,4 +68,4 @@ These are starter values. Change them to your team's.
 
 ## Theme
 
-Your app uses `<Theme accentColor="tomato" grayColor="olive" radius="medium">`, so `--accent-*` is tomato and `--gray-*` is olive. Set once on `<Theme>` (values in `design_system.theme` in the config): `appearance`, `accentColor`, `grayColor`, `radius`, `scaling`, `panelBackground`. A nested `<Theme>` is allowed only for a section that really is different, such as a dark marketing band, and must be logged in `decisions.md`.
+Your app uses `<Theme accentColor="tomato" grayColor="olive" radius="medium" scaling="90%" panelBackground="translucent">`, so `--accent-*` is tomato and `--gray-*` is olive. Set once on `<Theme>` (values in `design_system.theme` in the config): `appearance`, `accentColor`, `grayColor`, `radius`, `scaling`, `panelBackground`. A nested `<Theme>` is allowed only for a section that really is different, such as a dark marketing band, and must be logged in `decisions.md`.
