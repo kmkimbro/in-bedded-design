@@ -3,8 +3,8 @@ id: BULK-ACTION-TABLE
 name: Bulk-action table
 status: active
 starter: true
-last_updated: 2026-12-17
-components: [Table, Checkbox, Toolbar, Button]
+last_updated: 2026-12-18
+components: [Flex, Text, Button, DropdownMenu.Root, AlertDialog.Root, Table.Root, Table.Header, Table.Body, Table.Row, Table.ColumnHeaderCell, Table.Cell, Checkbox, Toast]
 journeys: []
 personas: []
 heuristics: [H-002, H-003, H-007, H-010]
@@ -12,7 +12,7 @@ heuristics: [H-002, H-003, H-007, H-010]
 
 # Bulk-action table
 
-> Starter organism. It shows the format. Replace the component names with your real ones and the rules with yours.
+> Starter organism, built from Radix Themes (and the Toast primitive for Undo). Replace the rules with yours.
 
 ## Purpose
 Lets people select several rows and act on them at once.
@@ -24,8 +24,9 @@ Lets people select several rows and act on them at once.
 - The action only ever applies to one item. Put it in the row.
 
 ## Structure
-1. Toolbar: selection count + bulk actions (Button), appears above the Table
-2. Table: Checkbox in the first column, "select all" Checkbox in the header
+1. Action bar, above the table: `<Flex justify="between" align="center" gap="3">` with the count (`<Text size="2" weight="medium">3 selected</Text>`), one primary `Button`, and a `DropdownMenu.Root` "More" for the rest
+2. `<Table.Root variant="surface">`: a `Checkbox` in the first `Table.ColumnHeaderCell` (select all) and in the first `Table.Cell` of every `Table.Row`
+3. Destructive actions confirm with `AlertDialog.Root`, then show Undo in a `Toast` (Radix Primitive)
 
 ## Rules
 - **BULK-ACTION-TABLE-01** | blocking | Bulk actions appear only when at least one row is selected.
@@ -37,7 +38,7 @@ Lets people select several rows and act on them at once.
 - **BULK-ACTION-TABLE-04** | blocking | Destructive bulk actions name the count in the confirmation and can be undone.
   - check: the confirm button reads like "Archive 12 invoices", and an Undo appears afterwards (H-003).
 - **BULK-ACTION-TABLE-05** | minor | At most one primary bulk action. Others go in a "More" menu after three.
-  - check: count primary Buttons in the toolbar; pass if 1 or fewer.
+  - check: count Buttons with `variant="solid"` (the default) in the action bar; pass if 1 or fewer.
 
 ## Do
 - Keep the selection when people sort or page, and say so.
@@ -57,3 +58,4 @@ Lets people select several rows and act on them at once.
 
 ## Changelog
 - 2026-12-17: Created as a starter example.
+- 2026-12-18: Moved to Radix Themes components.

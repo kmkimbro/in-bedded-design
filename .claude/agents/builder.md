@@ -23,6 +23,8 @@ If you were given a concept letter and direction, build only that concept, at it
 
 ## While you build
 - Compose top-down: organism → components → tokens.
+- Follow the Radix order in `core/design-system/README.md`: a Radix Themes component and its props first, layout (`Flex`, `Grid`, `Box`) and text (`Heading`, `Text`) components instead of CSS, Primitives only for what Themes lacks, custom CSS last and only with Radix tokens.
+- If you compose something Radix doesn't have (e.g. a filter chip), note it as a candidate app component and candidate organism.
 - Tokens only. No hardcoded colors, sizes, spacing, radii, shadows or durations.
 - Never invent or locally copy a component.
 - Follow each organism's Rules and Do/Don't exactly.

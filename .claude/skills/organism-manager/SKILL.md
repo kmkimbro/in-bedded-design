@@ -10,7 +10,7 @@ Organisms are the part of the CORE that changes most, so keep every file consist
 ## Add
 1. Ask for (or take from a candidate organism in a handoff or audit): name, purpose, the components it uses, and when to use it.
 2. Give it an `id` in UPPER-KEBAB (e.g. `FILTER-BAR`). Check it isn't taken.
-3. **Verify every component exists** in `paths.components`, using its real name in code. If one doesn't exist, say so. Don't write it in.
+3. **Verify every component exists** in `core/design-system/components.json` (Radix Themes as `Name` or `Name.Part`, allowed Primitives, app components) or in `paths.components`. If one doesn't exist, say so. Don't write it in. If Radix has no such component, suggest how to compose it from Radix components, and add it to `app_components` once it exists in code.
 4. Write the **Rules**. Each one must pass or fail, so agents can check it:
    `- **<ID>-01** | <blocking, major or minor> | <the rule>`
    `  - check: <how to test it>`

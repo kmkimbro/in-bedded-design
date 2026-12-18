@@ -4,7 +4,7 @@ name: Bulk-action table
 status: active                 # active | candidate | retired
 starter: false                 # true = example content, not a real rule yet
 last_updated: YYYY-MM-DD
-components: [Table, Checkbox, Button, Toolbar]   # real component names from code
+components: [Table.Root, Table.Row, Checkbox, Button, Flex]   # Radix names (Name.Part for parts) or your app components
 journeys: [weekly-reconciliation]                # journey file names (no .md)
 personas: [ops-manager]                          # persona file names (no .md)
 heuristics: [H-003, H-007]                       # heuristics that matter most here
@@ -23,8 +23,8 @@ What this organism is for, in one or two sentences.
 
 ## Structure
 The parts, top to bottom or left to right, using real component names.
-1. Toolbar: selection count + bulk actions (Button)
-2. Table: Checkbox in the first column
+1. `Flex` action bar: selection count (`Text`) + bulk actions (`Button`)
+2. `Table.Root`: `Checkbox` in the first column
 
 ## Rules
 One rule per line, in this exact shape, so agents and the checker can read it:

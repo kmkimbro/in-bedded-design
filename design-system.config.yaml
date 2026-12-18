@@ -3,11 +3,27 @@
 # Every skill and agent reads paths and settings from here.
 
 paths:
-  tokens: src/tokens            # sub-atomics in code: color, typography, spacing, radius, elevation, motion
-  components: src/components    # component library in code (buttons, expanders, sliders...)
+  tokens: src/styles/theme.css  # your app's own token overrides on top of Radix (motion, brand tweaks). Radix's tokens come from the package
+  components: src/components    # your app's own components, built from Radix (checked alongside the Radix list)
   core: core                    # the CORE: what every agent reads and checks itself against
   projects: projects            # one folder per design project (brief, journey map, concepts, audits...)
   project_templates: projects/_templates   # project.md, decisions.md, states.md, concept.md, test files
+
+# The design system library. Sub-atomics and components come from Radix.
+design_system:
+  library: radix-themes                       # https://www.radix-ui.com/themes
+  package: "@radix-ui/themes"                 # styled components + tokens
+  version: "^3.3.0"
+  primitives_package: radix-ui                # unstyled Radix Primitives, only for what Themes doesn't have (Toast, Accordion, Toolbar...)
+  icons_package: "@radix-ui/react-icons"
+  components_manifest: core/design-system/components.json   # every Radix component agents may use, with parts
+  theme:                                      # the props on your app's <Theme>. Agents never override these per screen
+    appearance: inherit                       # inherit | light | dark
+    accentColor: indigo                       # any Radix color, e.g. indigo, iris, blue, teal, grass, orange, crimson
+    grayColor: auto                           # auto | gray | mauve | slate | sage | olive | sand
+    radius: medium                            # none | small | medium | large | full
+    scaling: "100%"                           # 90% | 95% | 100% | 105% | 110%
+    panelBackground: translucent              # solid | translucent
 
 # The CORE. Agents read these fresh for every task. Never rely on memory of them.
 core:

@@ -4,11 +4,13 @@ These rules apply to every session in this repo. They are never skipped.
 Settings (paths, branch names, tools) live in `design-system.config.yaml` — read it before any design work.
 
 ## 1. Always build from production
-- Use ONLY the real tokens (`paths.tokens`) and real components (`paths.components`) from the codebase.
+- The design system is **Radix Themes** (`design_system` in the config, and `core/design-system/README.md`). Follow its order: Radix component + props → layout and text components → a Radix Primitive → an app component → custom CSS with Radix tokens.
+- Use ONLY Radix tokens and components (`core/design-system/tokens.md`, `core/design-system/components.json`), your app's token overrides (`paths.tokens`) and your real app components (`paths.components`).
 - Never hardcode colors, font sizes, spacing, radii, shadows or durations. Always use a token.
 - Never invent a component. If something needed doesn't exist, stop and say so, and suggest what it could be built from.
 - Never copy a component's code to modify it locally. Use it as-is through its props and variants.
-- Before using a component, read its source to confirm its real props and variants. Don't guess.
+- Before using a component, read its source to confirm its real props and variants (for Radix: its docs or `node_modules/@radix-ui/themes/src/components/<name>.props.tsx`). Don't guess.
+- Use each Radix color step only for its job (backgrounds 1-2, components 3-5, borders 6-8, solids 9-10, text 11-12). Never override the `<Theme>` props per screen without a logged decision.
 
 ## 2. Always work on a new branch
 - Before changing ANY file, create a new branch from `git.base_branch`, named as in the config

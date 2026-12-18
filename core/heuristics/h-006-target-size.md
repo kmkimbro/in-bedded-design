@@ -18,7 +18,7 @@ source: "WCAG 2.2 2.5.8 (target size, minimum)"
 Every clickable or tappable target is at least 24 by 24 CSS pixels, or has enough spacing that a 24 px circle around it touches no other target.
 
 ## How to check
-1. Measure icon buttons, chips, close buttons and inline links in the prototype.
+1. Measure icon buttons, chips, close buttons and inline links in the prototype. With Radix, `IconButton` and `Button` at `size="1"` are 24 px tall, which only just passes: look for anything smaller, such as icons used as buttons without an `IconButton`, or custom CSS that shrinks a control.
 2. Check spacing between small targets that sit next to each other.
 
 ## Pass

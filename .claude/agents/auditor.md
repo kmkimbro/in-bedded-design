@@ -39,8 +39,8 @@ For each applicable heuristic and each organism rule, follow its **How to check*
 Also say how you checked: **code** (you read the code), **UI** (you saw it running) or **inferred** (reasoned from the code without running it). Inferred results are guesses: say so.
 
 Then the design system checks (always, unless the target is a named flow with no code):
-- **Tokens**: any hardcoded color, font size, spacing, radius, shadow or duration → blocking.
-- **Components**: every component exists in `paths.components` and is used with its real props. Invented or locally copied components → blocking.
+- **Tokens**: any hardcoded color, font size, spacing, radius, shadow or duration → blocking. With Radix, also: CSS where a prop would do (spacing, size, color, variant) → major; a color step used for the wrong job (see `core/design-system/tokens.md`) → major; overriding Radix internals (`.rt-*` classes) or `<Theme>` props per screen without a logged decision → blocking.
+- **Components**: every component is in `core/design-system/components.json` (Radix Themes, allowed Primitives, app components) or `paths.components`, and is used with its real props. Invented or locally copied components → blocking. A Primitive used where a Themes component exists → major.
 - **Stage**:
   - production: every state in `stages.production.require_states` that applies is present, `stages.production.accessibility` is met, and nothing is labelled NOT IN SYSTEM.
   - exploration: variations are really different from each other, and every NOT IN SYSTEM element is labelled.
