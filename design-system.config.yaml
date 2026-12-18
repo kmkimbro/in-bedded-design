@@ -105,3 +105,17 @@ pipeline:
     learn: true                 # propose updates back to the CORE at the end of every project
   notify:
     slack_channel: ""           # e.g. "#design-reviews". Gates are also posted here when the Slack connector is set up
+
+# The design hub (hub/): one internal site with every prototype, the work in flight,
+# internal tools and the CORE. Run it with `cd hub && npm install && npm run dev`.
+hub:
+  title: Design hub
+  work:
+    sources: [github]           # where tickets and PRs come from: github | linear (list both to merge them)
+    github:
+      repos:                    # open issues and PRs from these repos
+        - kmkimbro/in-bedded-design
+        - kmkimbro/icon-restyler
+    linear:
+      team: ""                  # Linear team key. Blank = tickets.default_team. Needs LINEAR_API_KEY
+  tools: hub/tools.json         # the internal tools registry (people launch them, agents call them)

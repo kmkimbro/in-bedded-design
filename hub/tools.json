@@ -1,0 +1,22 @@
+{
+  "note": "Internal tools. The hub lists them for people; agents find them here and call them through `node hub/scripts/tool.mjs`. See hub/README.md → Adding a tool.",
+  "tools": [
+    {
+      "id": "icon-restyler",
+      "name": "Icon Restyler",
+      "description": "Compare and restyle 36 common UI icons across nine open-source libraries (Lucide, Feather, Tabler, Heroicons, Iconoir, Phosphor, Bootstrap, Remix, Material Symbols), then export a set.",
+      "repo": "kmkimbro/icon-restyler",
+      "url": "",
+      "run": "git clone https://github.com/kmkimbro/icon-restyler && cd icon-restyler && python3 -m http.server 8000",
+      "local_url": "http://localhost:8000",
+      "tags": ["icons", "exploration"],
+      "agent": {
+        "summary": "Get an SVG for an icon Radix Icons doesn't have, in a chosen library and style. Exploration only: label it NOT IN SYSTEM, because Radix Icons is the only icon library in production.",
+        "commands": [
+          { "usage": "node hub/scripts/tool.mjs icon-restyler list", "does": "Lists libraries, icon names and styles." },
+          { "usage": "node hub/scripts/tool.mjs icon-restyler svg <icon> [--library lucide] [--style outline] [--size 15]", "does": "Prints one icon as an SVG that uses currentColor." }
+        ]
+      }
+    }
+  ]
+}

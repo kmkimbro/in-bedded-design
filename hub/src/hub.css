@@ -1,0 +1,40 @@
+/*
+ * The hub's only custom CSS. Radix tokens only (CLAUDE.md §1, step 6 in core/design-system/README.md).
+ * Everything else is Radix Themes components and props.
+ */
+
+/* Code blocks in rendered CORE files: Radix has Code for inline code but no block. */
+.hub-pre {
+  margin: 0;
+  padding: var(--space-3);
+  overflow-x: auto;
+  border-radius: var(--radius-3);
+  background-color: var(--gray-a2);
+  box-shadow: inset 0 0 0 1px var(--gray-a5);
+  font-family: var(--code-font-family);
+  font-size: var(--font-size-1);
+  line-height: var(--line-height-2);
+  color: var(--gray-12);
+}
+
+/* Lists in rendered markdown keep their markers inside Radix's reset. */
+.hub-list {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+/* Cards that open something: show the focus ring on the whole card. */
+.hub-card-link:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: 2px;
+}
+
+/* Page content enters with the CORE's rise pattern (motion.css), only on navigation. */
+.hub-page {
+  animation: motion-rise-in var(--duration-3) var(--ease-out);
+}
+
+/* Long commands and branch names wrap instead of pushing the layout sideways. */
+.hub-break {
+  word-break: break-all;
+}

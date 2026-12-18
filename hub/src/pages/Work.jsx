@@ -1,0 +1,171 @@
+import { useMemo } from "react";
+import { Badge, Button, Callout, Code, Flex, Link, Table, Text } from "@radix-ui/themes";
+import { CheckCircledIcon, ExclamationTriangleIcon } from "@radix-ui/react-icons";
+import { EmptyState, FilterBar, applyFilters } from "../components/organisms.jsx";
+import { ExternalLink, useHub } from "../components/shared.jsx";
+import { href, matches, timeAgo, useSessionState } from "../lib.js";
+
+const KIND_LABEL = { pr: "Pull request", issue: "Issue", ticket: "Ticket" };
+const SOURCE_LABEL = { github: "GitHub", linear: "Linear" };
+const sourceName = (s) => SOURCE_LABEL[s] || s;
+const SORTS = [
+  { value: "updated", label: "Recently updated" },
+  { value: "key", label: "Number" },
+];
+
+export function Work() {
+  const { work, projects, ticketsTool } = useHub();
+  const [search, setSearch] = useSessionState("hub.work.search", "");
+  const [active, setActive] = useSessionState("hub.work.filters", []);
+  const [sort, setSort] = useSessionState("hub.work.sort", "updated");
+
+  const options = useMemo(() => {
+    const kinds = [...new Set(work.items.map((i) => i.kind))];
+    const repos = [...new Set(work.items.map((i) => i.repo))];
+    return [
+      ...kinds.map((k) => ({ group: "Type", value: k, label: KIND_LABEL[k] || k })),
+      ...(repos.length > 1 ? repos.map((r) => ({ group: "Repo", value: r, label: r.split("/").pop() })) : []),
+      { group: "Status", value: "draft", label: "Drafts" },
+      { group: "Status", value: "linked", label: "Linked to a prototype" },
+    ];
+  }, [work.items]);
+
+  const list = applyFilters(
+    work.items.filter((i) => matches(search, i.title, i.key, i.repo, i.branch, i.author, ...(i.labels || []))),
+    active,
+    (i, group) =>
+      group === "Type" ? [i.kind] : group === "Repo" ? [i.repo] : [i.draft ? "draft" : "", i.project ? "linked" : ""],
+  ).sort((a, b) => (sort === "key" ? a.key.localeCompare(b.key, undefined, { numeric: true }) : (b.updatedAt || "").localeCompare(a.updatedAt || "")));
+
+  const projectName = (slug) => projects.find((p) => p.slug === slug)?.name || slug;
+
+  return (
+    <Flex direction="column" gap="4">
+      {work.errors.map((e) => (
+        <Callout.Root key={e.source} color="red">
+          <Callout.Icon>
+            <ExclamationTriangleIcon />
+          </Callout.Icon>
+          <Callout.Text>
+            {sourceName(e.source)} didn't load: {e.message}
+          </Callout.Text>
+        </Callout.Root>
+      ))}
+
+      {ticketsTool && !work.sources.includes(ticketsTool) && (
+        <Callout.Root color="gray" variant="surface">
+          <Callout.Text>
+            Your pipeline files tickets in {sourceName(ticketsTool)}, and this list shows {work.sources.map(sourceName).join(" and ")}. To include
+            them, add <Code>{ticketsTool}</Code> to <Code>hub.work.sources</Code> in <Code>design-system.config.yaml</Code>.
+          </Callout.Text>
+        </Callout.Root>
+      )}
+
+      {work.items.length === 0 && !work.errors.length ? (
+        <EmptyState
+          icon={<CheckCircledIcon width="32" height="32" />}
+          title="No open work"
+          why={`There are no open tickets or pull requests in ${work.sources.map(sourceName).join(" or ")}.`}
+          action={
+            <Button asChild variant="soft">
+              <a href={href("prototypes")}>See prototypes</a>
+            </Button>
+          }
+        />
+      ) : work.items.length > 0 ? (
+        <>
+          <FilterBar
+            search={search}
+            onSearch={setSearch}
+            searchLabel="Search work by title, number, repo or label"
+            options={options}
+            active={active}
+            onActive={setActive}
+            sort={sort}
+            onSort={setSort}
+            sortOptions={SORTS}
+          />
+          {list.length === 0 ? (
+            <EmptyState
+              title="No work matches"
+              why="Your search or filters don't match any open ticket or pull request."
+              action={
+                <Button
+                  variant="soft"
+                  onClick={() => {
+                    setSearch("");
+                    setActive([]);
+                  }}
+                >
+                  Clear filters
+                </Button>
+              }
+            />
+          ) : (
+            <Table.Root variant="surface">
+              <Table.Header>
+                <Table.Row>
+                  <Table.ColumnHeaderCell>Title</Table.ColumnHeaderCell>
+                  <Table.ColumnHeaderCell>Type</Table.ColumnHeaderCell>
+                  <Table.ColumnHeaderCell>Prototype</Table.ColumnHeaderCell>
+                  <Table.ColumnHeaderCell>Updated</Table.ColumnHeaderCell>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {list.map((i) => (
+                  <Table.Row key={i.url}>
+                    <Table.RowHeaderCell>
+                      <Flex direction="column" gap="1">
+                        <ExternalLink href={i.url} weight="medium">
+                          {i.title}
+                        </ExternalLink>
+                        <Text size="1" color="gray">
+                          {i.key}
+                          {i.branch ? ` · ${i.branch}` : ""}
+                          {i.base && i.base !== "main" ? ` → ${i.base}` : ""}
+                        </Text>
+                      </Flex>
+                    </Table.RowHeaderCell>
+                    <Table.Cell>
+                      <Flex gap="1" wrap="wrap">
+                        <Badge variant="soft" color={i.kind === "pr" ? "blue" : "gray"}>
+                          {KIND_LABEL[i.kind] || i.kind}
+                        </Badge>
+                        {i.draft && (
+                          <Badge variant="outline" color="gray">
+                            Draft
+                          </Badge>
+                        )}
+                        {i.kind === "ticket" && i.state && (
+                          <Badge variant="outline" color="gray">
+                            {i.state}
+                          </Badge>
+                        )}
+                      </Flex>
+                    </Table.Cell>
+                    <Table.Cell>
+                      {i.project ? (
+                        <Link href={href("prototypes", i.project)} size="2">
+                          {projectName(i.project)}
+                        </Link>
+                      ) : (
+                        <Text size="2" color="gray">
+                          None
+                        </Text>
+                      )}
+                    </Table.Cell>
+                    <Table.Cell>
+                      <Text size="2" color="gray">
+                        {timeAgo(i.updatedAt)}
+                      </Text>
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
+          )}
+        </>
+      ) : null}
+    </Flex>
+  );
+}

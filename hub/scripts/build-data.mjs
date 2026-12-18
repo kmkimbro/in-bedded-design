@@ -1,0 +1,310 @@
+#!/usr/bin/env node
+// Builds the hub's data: one JSON file with every prototype, the work in flight,
+// the internal tools and the CORE, read from this repo and from the ticket source.
+//
+//   node hub/scripts/build-data.mjs                     prints it (agents can read this)
+//   node hub/scripts/build-data.mjs --out data.json     writes it to a file
+//   node hub/scripts/build-data.mjs --no-work           skips the ticket source (offline)
+//
+// The dev server calls buildHubData() on every page load, so the hub is always live
+// while it runs. A production build bakes a snapshot in.
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+import YAML from "yaml";
+import { loadWork } from "./work/index.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+export const REPO_ROOT = path.resolve(HERE, "..", "..");
+
+const rel = (p) => path.relative(REPO_ROOT, p).split(path.sep).join("/");
+const read = (p) => (fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null);
+const isDir = (p) => fs.existsSync(p) && fs.statSync(p).isDirectory();
+const listMd = (dir) =>
+  isDir(dir)
+    ? fs.readdirSync(dir).filter((f) => f.endsWith(".md") && !f.startsWith(".")).sort().map((f) => path.join(dir, f))
+    : [];
+
+// ---------- markdown helpers ----------
+
+export function splitFrontmatter(text) {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text || "");
+  if (!m) return { data: {}, body: text || "" };
+  let data = {};
+  try {
+    data = YAML.parse(m[1]) || {};
+  } catch {
+    data = { _frontmatter_error: true };
+  }
+  return { data, body: text.slice(m[0].length) };
+}
+
+function section(body, heading) {
+  const re = new RegExp(`^##\\s+${heading}\\s*$([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))`, "mi");
+  const m = re.exec(body);
+  return m ? m[1].trim() : "";
+}
+
+function firstHeading(body) {
+  const m = /^#\s+(.+)$/m.exec(body);
+  return m ? m[1].trim() : "";
+}
+
+function links(text) {
+  const out = [];
+  const seen = new Set();
+  for (const m of (text || "").matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g)) {
+    if (!seen.has(m[2])) out.push({ label: m[1], url: m[2] }), seen.add(m[2]);
+  }
+  for (const m of (text || "").matchAll(/(?<![(\[])(https?:\/\/[^\s)|>]+)/g)) {
+    if (!seen.has(m[1])) out.push({ label: m[1], url: m[1] }), seen.add(m[1]);
+  }
+  return out;
+}
+
+// ---------- config ----------
+
+export function loadConfig() {
+  const text = read(path.join(REPO_ROOT, "design-system.config.yaml"));
+  return text ? YAML.parse(text) : {};
+}
+
+// ---------- prototypes (projects) ----------
+
+const PHASES = ["discovery", "exploration", "test", "refinement", "delivery", "done"];
+
+function parseDecisions(text) {
+  if (!text) return [];
+  const body = text.replace(/<!--[\s\S]*?-->/g, "");
+  const out = [];
+  for (const m of body.matchAll(/^##\s+(.+)$([\s\S]*?)(?=^##\s|(?![\s\S]))/gm)) {
+    const [date, phase, ...rest] = m[1].split("·").map((s) => s.trim());
+    const field = (name) => {
+      const f = new RegExp(`\\*\\*${name}:\\*\\*\\s*(.+)`, "i").exec(m[2]);
+      return f ? f[1].trim() : "";
+    };
+    out.push({
+      date: date || "",
+      phase: (phase || "").toLowerCase(),
+      title: rest.join(" · ") || m[1].trim(),
+      decided: field("Decided"),
+      why: field("Why"),
+      rejected: field("Rejected"),
+      exceptions: field("Rule exceptions"),
+      by: field("By"),
+    });
+  }
+  return out;
+}
+
+function loadProject(dir, projectsRoot) {
+  const projectFile = path.join(dir, "project.md");
+  const text = read(projectFile);
+  if (!text) return null;
+  const { data, body } = splitFrontmatter(text);
+  const slug = data.slug && !/^YYYY/.test(data.slug) ? data.slug : path.basename(dir);
+  const testPlan = read(path.join(dir, "tests", "plan.md"));
+  const concepts = listMd(path.join(dir, "concepts"))
+    .filter((f) => /\/[a-z]\.md$/.test(f))
+    .map((f) => {
+      const c = splitFrontmatter(read(f));
+      return {
+        concept: c.data.concept || path.basename(f, ".md"),
+        name: c.data.name || firstHeading(c.body),
+        direction: c.data.direction || "",
+        route: c.data.route || "",
+        status: c.data.status || "draft",
+        file: rel(f),
+      };
+    });
+  const sessionsDir = path.join(dir, "tests", "sessions");
+  const audits = listMd(path.join(dir, "audits")).map((f) => {
+    const t = read(f);
+    const verdict = /\b(PASS|FAIL)\b/.exec(t || "");
+    return { file: rel(f), name: path.basename(f, ".md"), verdict: verdict ? verdict[1] : "" };
+  });
+  const gates = data.gates && typeof data.gates === "object" ? data.gates : {};
+  const phase = PHASES.includes(String(data.phase)) ? String(data.phase) : "discovery";
+  const clean = (v) => (v && !/^""$/.test(v) ? String(v) : "");
+  return {
+    slug,
+    name: data.name && !/^Short name/.test(data.name) ? data.name : firstHeading(body) || slug,
+    ticket: data.ticket && data.ticket !== "none" ? String(data.ticket) : "",
+    phase,
+    phaseIndex: PHASES.indexOf(phase),
+    mode: data.mode || "auto",
+    branch: clean(data.branch),
+    devUrl: clean(data.dev_url),
+    pr: clean(data.pr),
+    created: data.created ? String(data.created) : "",
+    gates,
+    now: section(body, "Now"),
+    waitingOn: section(body, "Waiting on"),
+    history: section(body, "History"),
+    concepts,
+    testLinks: links(testPlan),
+    testSessions: isDir(sessionsDir) ? listMd(sessionsDir).length : 0,
+    audits,
+    decisions: parseDecisions(read(path.join(dir, "decisions.md"))),
+    folder: rel(dir),
+    sample: dir.startsWith(projectsRoot) ? false : true,
+  };
+}
+
+export function loadProjects(config, { extraRoots = [] } = {}) {
+  const roots = [path.join(REPO_ROOT, config.paths?.projects || "projects"), ...extraRoots];
+  const out = [];
+  for (const root of roots) {
+    if (!isDir(root)) continue;
+    for (const name of fs.readdirSync(root).sort()) {
+      if (name.startsWith("_") || name.startsWith(".")) continue;
+      const dir = path.join(root, name);
+      if (!isDir(dir)) continue;
+      const p = loadProject(dir, roots[0]);
+      if (p) out.push(p);
+    }
+  }
+  return out;
+}
+
+// ---------- the CORE ----------
+
+function loadMdCollection(dir, map) {
+  return listMd(dir).map((f) => {
+    const { data, body } = splitFrontmatter(read(f));
+    return { file: rel(f), slug: path.basename(f, ".md"), data, body, ...map(data, body, f) };
+  });
+}
+
+function organismRules(body) {
+  const rules = [];
+  for (const m of body.matchAll(/^-\s+\*\*([A-Z0-9-]+-\d+)\*\*\s*\|\s*(\w+)\s*\|\s*(.+)$/gm)) {
+    rules.push({ id: m[1], severity: m[2], text: m[3].trim() });
+  }
+  return rules;
+}
+
+export function loadCore(config) {
+  const c = config.core || {};
+  const p = (key, fallback) => path.join(REPO_ROOT, c[key] || fallback);
+  const designSystem = p("design_system", "core/design-system");
+  const componentsFile = path.join(REPO_ROOT, config.design_system?.components_manifest || "core/design-system/components.json");
+  let components = { components: [], primitives: [], app_components: [] };
+  try {
+    components = JSON.parse(read(componentsFile) || "{}");
+  } catch {}
+
+  return {
+    heuristics: loadMdCollection(p("heuristics", "core/heuristics"), (d, b) => ({
+      id: d.id || "",
+      title: d.title || firstHeading(b),
+      severity: d.severity || "",
+      category: d.category || "",
+      status: d.status || "active",
+      starter: d.starter === true,
+    })),
+    organisms: loadMdCollection(p("organisms", "core/ux-library/organisms"), (d, b) => ({
+      id: d.id || "",
+      title: d.name || firstHeading(b),
+      status: d.status || "active",
+      starter: d.starter === true,
+      components: d.components || [],
+      heuristics: d.heuristics || [],
+      rules: organismRules(b),
+    })),
+    personas: loadMdCollection(p("personas", "core/vault/personas"), (d, b) => ({
+      title: d.name || firstHeading(b),
+      confidence: d.confidence || "",
+      starter: d.starter === true,
+    })),
+    journeys: loadMdCollection(p("journeys", "core/vault/journeys"), (d, b) => ({
+      title: d.name || firstHeading(b),
+      type: d.type || "journey",
+      confidence: d.confidence || "",
+      starter: d.starter === true,
+    })),
+    research: loadMdCollection(p("research", "core/vault/research"), (d, b) => ({
+      title: d.finding || firstHeading(b),
+      date: d.date ? String(d.date) : "",
+      confidence: d.confidence || "",
+      sources: d.sources || [],
+    })),
+    designSystem: {
+      docs: listMd(designSystem).map((f) => ({ file: rel(f), slug: path.basename(f, ".md"), title: firstHeading(read(f)) || path.basename(f, ".md"), body: read(f) })),
+      components: components.components || [],
+      primitives: components.primitives || [],
+      appComponents: components.app_components || [],
+      version: components.version || "",
+    },
+  };
+}
+
+// ---------- tools ----------
+
+export function loadTools() {
+  const file = path.join(REPO_ROOT, "hub", "tools.json");
+  try {
+    return JSON.parse(read(file) || "{}").tools || [];
+  } catch (e) {
+    return [{ id: "error", name: "tools.json could not be read", description: String(e.message) }];
+  }
+}
+
+// ---------- everything ----------
+
+function repoInfo(config) {
+  let url = "";
+  try {
+    url = execFileSync("git", ["-C", REPO_ROOT, "remote", "get-url", "origin"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {}
+  const m = /github\.com[/:]([^/]+\/[^/.]+?)(?:\.git)?$/.exec(url);
+  const slug = m ? m[1] : "";
+  return { slug, url: slug ? `https://github.com/${slug}` : "", branch: config.git?.base_branch || "main" };
+}
+
+export async function buildHubData({ work = true, extraProjectRoots = [] } = {}) {
+  const config = loadConfig();
+  const hub = config.hub || {};
+  const projects = loadProjects(config, { extraRoots: extraProjectRoots });
+  const workData = work ? await loadWork(hub.work || {}, config) : { sources: [], items: [], errors: [], skipped: true };
+
+  // Link work to prototypes by ticket id or branch.
+  for (const item of workData.items) {
+    const match = projects.find(
+      (p) => (p.ticket && (item.key === p.ticket || (item.title || "").includes(p.ticket))) || (p.branch && item.branch === p.branch) || (p.pr && item.url === p.pr),
+    );
+    if (match) item.project = match.slug;
+  }
+
+  return {
+    generatedAt: new Date().toISOString(),
+    title: hub.title || "Design hub",
+    repo: repoInfo(config),
+    theme: config.design_system?.theme || {},
+    gates: config.pipeline?.gates || [],
+    ticketsTool: config.tickets?.tool || "",
+    projects,
+    work: workData,
+    tools: loadTools(),
+    core: loadCore(config),
+  };
+}
+
+// ---------- CLI ----------
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  const outIndex = args.indexOf("--out");
+  const data = await buildHubData({ work: !args.includes("--no-work") });
+  const json = JSON.stringify(data, null, 2);
+  if (outIndex === -1) process.stdout.write(json + "\n");
+  else {
+    const out = path.resolve(args[outIndex + 1]);
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, json + "\n");
+    console.error(`Wrote ${out}: ${data.projects.length} prototypes, ${data.work.items.length} work items, ${data.tools.length} tools.`);
+  }
+  for (const e of data.work.errors) console.error(`Work source ${e.source}: ${e.message}`);
+}

@@ -48,3 +48,8 @@ The CORE (`core/`, see `core/README.md`) is what every agent builds from and che
 - `/discovery <ticket, research file or problem>` starts a new project. Everything after that runs on its own.
 - `/pm` shows where a project is and continues it. `/explore`, `/test`, `/refine`, `/deliver` jump to or redo a phase.
 - `/audit` checks anything (a branch, files, a prototype, a flow in the product) against the CORE.
+
+## Internal tools and the design hub
+- The design hub (`hub/`, see `hub/README.md`) shows every prototype, the work in flight, internal tools and the CORE. Keep `project.md` and `decisions.md` current and it stays current.
+- Internal tools are listed in `hub/tools.json`. Run `node hub/scripts/tool.mjs` to see them and how to call them. Use one when it does the job better than building by hand (for example, Icon Restyler for an icon Radix Icons doesn't have, in exploration only, labelled NOT IN SYSTEM).
+- `node hub/scripts/build-data.mjs` prints the hub's data as JSON, to answer questions like "what's waiting on me?".
