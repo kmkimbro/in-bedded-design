@@ -293,3 +293,79 @@ export function Person({ name, src, size = "1" }) {
 
 /** Focus a field after the control that had focus goes away (H-007). */
 export const focusById = (id) => requestAnimationFrame(() => document.getElementById(id)?.focus());
+
+/**
+ * A pin: an image-first card, Pinterest style. The media sits on a tonal tile (gray, or the accent when
+ * it needs attention), with badges laid over its top corners; the words sit underneath, on the page.
+ * Use inside <Masonry>. Composed from Radix layout and text; the tile and hover are tokens in hub.css.
+ */
+export function Pin({ href: to, external, media, overlay, corner, title, level = "h3", meta, children, accent = false, tone, label }) {
+  const LinkTag = to ? "a" : "div";
+  const linkProps = to ? { href: to, ...(external ? { target: "_blank", rel: "noreferrer" } : {}) } : {};
+  return (
+    <Box className="hub-pin">
+      <LinkTag {...linkProps} className="hub-pin-link" aria-label={label}>
+        <Box position="relative" className="hub-pin-media" data-accent-color={accent ? undefined : "gray"} data-tone={tone}>
+          {media}
+          {(overlay || corner) && (
+            <Flex position="absolute" top="0" left="0" right="0" p="3" gap="1" justify="between" align="start" className="hub-pin-overlay">
+              <Flex gap="1" wrap="wrap">
+                {overlay}
+              </Flex>
+              <Flex gap="1">{corner}</Flex>
+            </Flex>
+          )}
+        </Box>
+        <Flex direction="column" gap="1" pt="3" px="1">
+          <Heading as={level} size="3" weight="bold" className="hub-pin-title">
+            {title}
+          </Heading>
+          {meta && (
+            <Text size="1" color="gray">
+              {meta}
+            </Text>
+          )}
+        </Flex>
+      </LinkTag>
+      {children && (
+        <Flex direction="column" gap="2" pt="2" px="1">
+          {children}
+        </Flex>
+      )}
+    </Box>
+  );
+}
+
+/** Masonry columns for pins: each column at least `min` wide, cards keep their own height. */
+export function Masonry({ children, min = "240px" }) {
+  return (
+    <Box className="hub-masonry" style={{ "--hub-masonry-min": min }}>
+      {children}
+    </Box>
+  );
+}
+
+/** Big type on a tile, for pins that have no picture (a ticket number, a rule id). `height` varies the rhythm of the masonry. */
+export function PinGlyph({ big, small, icon, tall = false, height }) {
+  return (
+    <Flex direction="column" justify="end" p="4" pt="8" minHeight={height || (tall ? "220px" : "160px")}>
+      <Flex align="end" justify="between" gap="3">
+        <Box minWidth="0">
+          <Text as="div" size="8" weight="bold" className="hub-pin-glyph">
+            {big}
+          </Text>
+          {small && (
+            <Text as="div" size="2" className="hub-pin-glyph-small">
+              {small}
+            </Text>
+          )}
+        </Box>
+        {icon && (
+          <Text className="hub-pin-glyph-icon" aria-hidden>
+            {icon}
+          </Text>
+        )}
+      </Flex>
+    </Flex>
+  );
+}

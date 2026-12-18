@@ -33,7 +33,20 @@ import {
   TargetIcon,
 } from "@radix-ui/react-icons";
 import { EmptyState, FilterBar, applyFilters } from "../components/organisms.jsx";
-import { Command, ExternalLink, IconTile, Markdown, PageHeader, PhaseBadge, PhaseStepper, focusById, useHub } from "../components/shared.jsx";
+import {
+  Command,
+  ExternalLink,
+  IconTile,
+  Markdown,
+  Masonry,
+  PageHeader,
+  PhaseBadge,
+  PhaseStepper,
+  Pin,
+  PinGlyph,
+  focusById,
+  useHub,
+} from "../components/shared.jsx";
 import { PHASES, PHASE_LABEL, cap, href, isWaiting, matches, useSessionState } from "../lib.js";
 
 const SORTS = [
@@ -79,48 +92,58 @@ function Cover({ p, tall }) {
   );
 }
 
-function PrototypeCard({ p, compact, level = "h2" }) {
+/** A prototype as a pin: its screen on a tile, phase over the top, name and progress underneath. */
+export function PrototypeCard({ p, level = "h2" }) {
+  const waiting = isWaiting(p);
   return (
-    <Card asChild size="2">
-      <a href={href("prototypes", p.slug)}>
-        <Flex direction="column" gap="3" height="100%">
-          <Inset side="top" pb="current">
-            <Cover p={p} />
-          </Inset>
-          <Box minWidth="0">
-            <Heading as={level} size="3">
-              {p.name}
-            </Heading>
-            <Text size="1" color="gray">
-              {[p.ticket, p.created].filter(Boolean).join(" · ") || p.slug}
-            </Text>
+    <Pin
+      href={href("prototypes", p.slug)}
+      level={level}
+      accent={waiting}
+      media={
+        p.cover ? (
+          <Box className="hub-pin-shot">
+            <img src={p.cover} alt="" />
           </Box>
-          {!compact && <Text size="2">{p.now || "No status written yet."}</Text>}
-          {isWaiting(p) && (
-            <Callout.Root size="1" variant="soft" highContrast>
-              <Callout.Text>{p.waitingOn}</Callout.Text>
-            </Callout.Root>
-          )}
-          <Box mt="auto">
-            <PhaseStepper phase={p.phase} />
-          </Box>
-          <Text size="1" color="gray">
-            {p.concepts.length} concepts · {p.testSessions} sessions · {p.decisions.length} decisions
-          </Text>
-        </Flex>
-      </a>
-    </Card>
+        ) : (
+          <PinGlyph icon={<LayersIcon />} big={p.ticket || PHASE_LABEL[p.phase]} small={`${p.concepts.length} concepts`} />
+        )
+      }
+      overlay={<PhaseBadge phase={p.phase} />}
+      corner={
+        waiting ? (
+          <Badge variant="solid" highContrast>
+            Needs you
+          </Badge>
+        ) : (
+          p.sample && (
+            <Badge variant="soft" color="gray" highContrast>
+              Sample
+            </Badge>
+          )
+        )
+      }
+      title={p.name}
+      meta={[p.ticket, `${p.concepts.length} concepts`, `${p.testSessions} sessions`].filter(Boolean).join(" · ")}
+    >
+      {waiting && (
+        <Text size="2">
+          <Strong>Waiting on:</Strong> {p.waitingOn}
+        </Text>
+      )}
+      <PhaseStepper phase={p.phase} />
+    </Pin>
   );
 }
 
 function Board({ list }) {
   return (
     <ScrollArea type="auto" scrollbars="horizontal">
-      <Grid columns="repeat(5, minmax(220px, 1fr))" gap="3" pb="3">
+      <Grid columns="repeat(5, minmax(220px, 1fr))" gap="5" pb="3">
         {PHASES.slice(0, 5).map((ph) => {
           const inPhase = list.filter((p) => p.phase === ph);
           return (
-            <Flex key={ph} direction="column" gap="3" p="3" className="hub-column">
+            <Flex key={ph} direction="column" gap="4">
               <Flex align="center" justify="between">
                 <Heading as="h2" size="2">
                   {PHASE_LABEL[ph]}
@@ -134,7 +157,7 @@ function Board({ list }) {
                   Nothing in {PHASE_LABEL[ph]}
                 </Text>
               ) : (
-                inPhase.map((p) => <PrototypeCard key={p.slug} p={p} compact level="h3" />)
+                inPhase.map((p) => <PrototypeCard key={p.slug} p={p} level="h3" />)
               )}
             </Flex>
           );
@@ -149,7 +172,7 @@ export function Prototypes() {
   const [search, setSearch] = useSessionState("hub.prototypes.search", "");
   const [active, setActive] = useSessionState("hub.prototypes.filters", []);
   const [sort, setSort] = useSessionState("hub.prototypes.sort", "phase");
-  const [view, setView] = useSessionState("hub.prototypes.view", "board");
+  const [view, setView] = useSessionState("hub.prototypes.view2", "pins");
 
   const options = useMemo(
     () => [
@@ -173,8 +196,8 @@ export function Prototypes() {
       actions={
         projects.length > 0 && (
           <SegmentedControl.Root value={view} onValueChange={setView} aria-label="View">
-            <SegmentedControl.Item value="board">Board</SegmentedControl.Item>
-            <SegmentedControl.Item value="grid">Grid</SegmentedControl.Item>
+            <SegmentedControl.Item value="pins">Pins</SegmentedControl.Item>
+            <SegmentedControl.Item value="board">By phase</SegmentedControl.Item>
           </SegmentedControl.Root>
         )
       }
@@ -211,9 +234,9 @@ export function Prototypes() {
         options={options}
         active={active}
         onActive={setActive}
-        sort={view === "grid" ? sort : undefined}
+        sort={view === "pins" ? sort : undefined}
         onSort={setSort}
-        sortOptions={view === "grid" ? SORTS : undefined}
+        sortOptions={view === "pins" ? SORTS : undefined}
       />
       {list.length === 0 ? (
         <EmptyState
@@ -237,11 +260,11 @@ export function Prototypes() {
       ) : view === "board" ? (
         <Board list={list} />
       ) : (
-        <Grid columns={{ initial: "1", sm: "2", lg: "3" }} gap="4">
+        <Masonry min="260px">
           {list.map((p) => (
             <PrototypeCard key={p.slug} p={p} />
           ))}
-        </Grid>
+        </Masonry>
       )}
     </Flex>
   );

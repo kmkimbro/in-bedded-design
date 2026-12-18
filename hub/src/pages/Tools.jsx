@@ -11,7 +11,7 @@ import {
   TokensIcon,
 } from "@radix-ui/react-icons";
 import { EmptyState } from "../components/organisms.jsx";
-import { Command, ExternalLink, PageHeader, useHub } from "../components/shared.jsx";
+import { Command, ExternalLink, Masonry, PageHeader, Pin, PinGlyph, useHub } from "../components/shared.jsx";
 import { href } from "../lib.js";
 
 const TOOL_ICONS = { icons: ComponentInstanceIcon, color: ColorWheelIcon, tokens: TokensIcon, text: TextIcon, image: ImageIcon };
@@ -20,53 +20,48 @@ function ToolCard({ tool }) {
   const openUrl = tool.url || tool.local_url;
   const Icon = TOOL_ICONS[tool.icon] || MixIcon;
   return (
-    <Card size="3">
-      <Flex direction="column" gap="4">
-        <Inset side="top" pb="current">
-          <Flex align="end" justify="between" p="5" height="calc(var(--space-9) * 2)" className="hub-cover">
-            <Avatar size="5" variant="soft" highContrast fallback={<Icon />} aria-hidden />
-            <Flex gap="1" wrap="wrap" justify="end">
-              {(tool.tags || []).map((t) => (
-                <Badge key={t} variant="surface" color="gray" highContrast>
-                  {t}
-                </Badge>
-              ))}
-            </Flex>
-          </Flex>
-        </Inset>
-
-        <Flex justify="between" align="start" gap="3" wrap="wrap">
-          <Box>
-            <Heading as="h2" size="5">
-              {tool.name}
-            </Heading>
-            {tool.repo && (
-              <Text size="1" color="gray">
-                {tool.repo}
-              </Text>
-            )}
+    <Pin
+      href={tool.embed?.route ? href(tool.embed.route) : openUrl || undefined}
+      external={!tool.embed?.route && !!openUrl}
+      level="h2"
+      media={
+        tool.cover ? (
+          <Box className="hub-pin-shot">
+            <img src={tool.cover} alt="" />
           </Box>
-          <Flex gap="2">
-            {tool.embed?.route && (
-              <Button asChild variant="soft" highContrast>
-                <a href={href(tool.embed.route)}>Open in the hub</a>
-              </Button>
-            )}
-            {openUrl && !tool.embed && (
-              <Button asChild variant="soft" highContrast>
-                <a href={openUrl} target="_blank" rel="noreferrer">
-                  {tool.url ? "Open" : "Open locally"} <ExternalLinkIcon aria-hidden />
-                </a>
-              </Button>
-            )}
-            {tool.repo && (
-              <Button asChild variant="outline" highContrast color="gray">
-                <a href={`https://github.com/${tool.repo}`} target="_blank" rel="noreferrer">
-                  <GitHubLogoIcon aria-hidden /> Repo
-                </a>
-              </Button>
-            )}
-          </Flex>
+        ) : (
+          <PinGlyph icon={<Icon />} big={tool.name} tall />
+        )
+      }
+      overlay={(tool.tags || []).map((t) => (
+        <Badge key={t} variant="soft" color="gray" highContrast>
+          {t}
+        </Badge>
+      ))}
+      title={tool.name}
+      meta={tool.repo}
+    >
+      <Flex direction="column" gap="4">
+        <Flex gap="2" wrap="wrap">
+          {tool.embed?.route && (
+            <Button asChild variant="soft" highContrast>
+              <a href={href(tool.embed.route)}>Open in the hub</a>
+            </Button>
+          )}
+          {openUrl && !tool.embed && (
+            <Button asChild variant="soft" highContrast>
+              <a href={openUrl} target="_blank" rel="noreferrer">
+                {tool.url ? "Open" : "Open locally"} <ExternalLinkIcon aria-hidden />
+              </a>
+            </Button>
+          )}
+          {tool.repo && (
+            <Button asChild variant="outline" highContrast color="gray">
+              <a href={`https://github.com/${tool.repo}`} target="_blank" rel="noreferrer">
+                <GitHubLogoIcon aria-hidden /> Repo
+              </a>
+            </Button>
+          )}
         </Flex>
 
         <Text size="3">{tool.description}</Text>
@@ -113,7 +108,7 @@ function ToolCard({ tool }) {
           </Box>
         </Tabs.Root>
       </Flex>
-    </Card>
+    </Pin>
   );
 }
 
@@ -140,11 +135,11 @@ export function Tools() {
           }
         />
       ) : (
-        <Grid columns={{ initial: "1", md: "2" }} gap="4">
+        <Masonry min="340px">
           {tools.map((t) => (
             <ToolCard key={t.id} tool={t} />
           ))}
-          <Box className="hub-add-card" p="5">
+          <Box className="hub-add-card" p="5" mt="0">
             <Flex direction="column" align="center" justify="center" gap="3" height="100%" py="8">
               <Avatar size="4" variant="soft" color="gray" highContrast fallback={<PlusIcon />} aria-hidden />
               <Heading as="h2" size="4">
@@ -165,7 +160,7 @@ export function Tools() {
               )}
             </Flex>
           </Box>
-        </Grid>
+        </Masonry>
       )}
     </Flex>
   );

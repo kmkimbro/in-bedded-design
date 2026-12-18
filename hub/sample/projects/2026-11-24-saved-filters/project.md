@@ -1,6 +1,7 @@
 ---
 name: Saved filters (sample)
 slug: 2026-11-24-saved-filters
+cover: cover.jpg
 ticket: DES-120
 phase: delivery
 mode: auto

@@ -1,6 +1,7 @@
 ---
 name: Team permissions (sample)
 slug: 2026-12-02-team-permissions
+cover: cover.jpg
 ticket: DES-133
 phase: refinement
 mode: auto

@@ -1,6 +1,7 @@
 ---
 name: Onboarding checklist (sample)
 slug: 2026-12-15-onboarding-checklist
+cover: cover.jpg
 ticket: DES-151
 phase: discovery
 mode: auto

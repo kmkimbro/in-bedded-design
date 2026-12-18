@@ -17,7 +17,7 @@ const [toolId, command, ...rest] = process.argv.slice(2);
 const flags = {};
 const positional = [];
 for (let i = 0; i < rest.length; i++) {
-  if (rest[i].startsWith("--")) flags[rest[i].slice(2)] = rest[i + 1], i++;
+  if (rest[i].startsWith("--")) ((flags[rest[i].slice(2)] = rest[i + 1]), i++);
   else positional.push(rest[i]);
 }
 
@@ -75,9 +75,10 @@ async function iconData() {
 
 function toSvg(library, style, [viewBox, body], size) {
   const inner = body.replaceAll('="CC"', '="currentColor"').replaceAll(' data-t="1"', ' opacity="0.2"');
-  const stroke = STROKED.has(library) && style === "outline"
-    ? ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
-    : ' fill="currentColor"';
+  const stroke =
+    STROKED.has(library) && style === "outline"
+      ? ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
+      : ' fill="currentColor"';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${viewBox}"${stroke} aria-hidden="true">${inner}</svg>`;
 }
 

@@ -1,9 +1,9 @@
 import { useMemo } from "react";
-import { Badge, Button, Callout, Code, Flex, Link, Table, Text } from "@radix-ui/themes";
-import { CheckCircledIcon, ExclamationTriangleIcon } from "@radix-ui/react-icons";
+import { Badge, Box, Button, Callout, Code, Flex, Link, SegmentedControl, Table, Text } from "@radix-ui/themes";
+import { CheckCircledIcon, CheckboxIcon, CommitIcon, ExclamationTriangleIcon } from "@radix-ui/react-icons";
 import { EmptyState, FilterBar, applyFilters } from "../components/organisms.jsx";
-import { Command, ExternalLink, PageHeader, Person, focusById, useHub } from "../components/shared.jsx";
-import { href, matches, timeAgo, useSessionState } from "../lib.js";
+import { Command, ExternalLink, Masonry, PageHeader, Person, Pin, PinGlyph, focusById, useHub } from "../components/shared.jsx";
+import { href, isWaiting, matches, timeAgo, useSessionState } from "../lib.js";
 
 const KIND_LABEL = { pr: "Pull request", issue: "Issue", ticket: "Ticket" };
 const SOURCE_LABEL = { github: "GitHub", linear: "Linear" };
@@ -13,11 +13,66 @@ const SORTS = [
   { value: "key", label: "Number" },
 ];
 
+/** A ticket or pull request as a pin: its prototype's screen when it has one, else its number, big. */
+export function WorkPin({ item: i, level = "h2", latest = false }) {
+  const { projects } = useHub();
+  const project = i.project ? projects.find((p) => p.slug === i.project) : null;
+  const number = i.key.split("#").pop();
+  // The most recently updated item gets the ink tile. Heights vary with the number, for the masonry's rhythm.
+  const height = ["160px", "200px", "240px"][Number(number) % 3 || 0];
+  return (
+    <Pin
+      href={i.url}
+      external
+      level={level}
+      accent={!!project && isWaiting(project)}
+      tone={!project?.cover && latest && !(project && isWaiting(project)) ? "ink" : undefined}
+      media={
+        project?.cover ? (
+          <Box className="hub-pin-shot">
+            <img src={project.cover} alt="" />
+          </Box>
+        ) : (
+          <PinGlyph
+            icon={i.kind === "pr" ? <CommitIcon /> : <CheckboxIcon />}
+            big={i.key.includes("#") ? `#${number}` : i.key}
+            small={i.repo?.split("/").pop()}
+            height={height}
+          />
+        )
+      }
+      overlay={
+        <Badge variant="soft" color="gray" highContrast>
+          {i.draft ? "Draft PR" : i.kind === "pr" ? "PR" : KIND_LABEL[i.kind] || i.kind}
+        </Badge>
+      }
+      title={i.title}
+      meta={`${i.key} · updated ${timeAgo(i.updatedAt)}`}
+    >
+      {i.excerpt && (
+        <Text size="2" color="gray">
+          {i.excerpt}
+        </Text>
+      )}
+      <Flex align="center" gap="2" wrap="wrap">
+        <Person name={i.author} src={i.authorAvatar} size="1" />
+        <Text size="1">{i.author}</Text>
+        {project && (
+          <Link href={href("prototypes", project.slug)} size="1" weight="medium">
+            {project.name}
+          </Link>
+        )}
+      </Flex>
+    </Pin>
+  );
+}
+
 export function Work() {
   const { work, projects, ticketsTool, repo } = useHub();
   const [search, setSearch] = useSessionState("hub.work.search", "");
   const [active, setActive] = useSessionState("hub.work.filters", []);
   const [sort, setSort] = useSessionState("hub.work.sort", "updated");
+  const [view, setView] = useSessionState("hub.work.view", "pins");
 
   const options = useMemo(() => {
     const kinds = [...new Set(work.items.map((i) => i.kind))];
@@ -36,11 +91,24 @@ export function Work() {
     (i, group) => (group === "Type" ? [i.kind] : group === "Repo" ? [i.repo] : [i.draft ? "draft" : "", i.project ? "linked" : ""]),
   ).sort((a, b) => (sort === "key" ? a.key.localeCompare(b.key, undefined, { numeric: true }) : (b.updatedAt || "").localeCompare(a.updatedAt || "")));
 
+  const newest = work.items.reduce((a, b) => ((b.updatedAt || "") > (a?.updatedAt || "") ? b : a), null);
   const projectName = (slug) => projects.find((p) => p.slug === slug)?.name || slug;
 
   return (
     <Flex direction="column" gap="4">
-      <PageHeader title="Work">Open tickets and pull requests, and the prototype each belongs to.</PageHeader>
+      <PageHeader
+        title="Work"
+        actions={
+          work.items.length > 0 && (
+            <SegmentedControl.Root value={view} onValueChange={setView} aria-label="View">
+              <SegmentedControl.Item value="pins">Pins</SegmentedControl.Item>
+              <SegmentedControl.Item value="list">List</SegmentedControl.Item>
+            </SegmentedControl.Root>
+          )
+        }
+      >
+        Open tickets and pull requests, and the prototype each belongs to.
+      </PageHeader>
       {work.errors.map((e) => (
         <Callout.Root key={e.source} highContrast>
           <Callout.Icon>
@@ -110,6 +178,12 @@ export function Work() {
                 </Button>
               }
             />
+          ) : view === "pins" ? (
+            <Masonry min="260px">
+              {list.map((i) => (
+                <WorkPin key={i.url} item={i} latest={i === newest} />
+              ))}
+            </Masonry>
           ) : (
             <Table.Root variant="surface" size="3">
               <Table.Header>

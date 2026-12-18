@@ -24,7 +24,11 @@ const read = (p) => (fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null);
 const isDir = (p) => fs.existsSync(p) && fs.statSync(p).isDirectory();
 const listMd = (dir) =>
   isDir(dir)
-    ? fs.readdirSync(dir).filter((f) => f.endsWith(".md") && !f.startsWith(".")).sort().map((f) => path.join(dir, f))
+    ? fs
+        .readdirSync(dir)
+        .filter((f) => f.endsWith(".md") && !f.startsWith("."))
+        .sort()
+        .map((f) => path.join(dir, f))
     : [];
 
 // ---------- markdown helpers ----------
@@ -56,10 +60,10 @@ function links(text) {
   const out = [];
   const seen = new Set();
   for (const m of (text || "").matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g)) {
-    if (!seen.has(m[2])) out.push({ label: m[1], url: m[2] }), seen.add(m[2]);
+    if (!seen.has(m[2])) (out.push({ label: m[1], url: m[2] }), seen.add(m[2]));
   }
   for (const m of (text || "").matchAll(/(?<![(\[])(https?:\/\/[^\s)|>]+)/g)) {
-    if (!seen.has(m[1])) out.push({ label: m[1], url: m[1] }), seen.add(m[1]);
+    if (!seen.has(m[1])) (out.push({ label: m[1], url: m[1] }), seen.add(m[1]));
   }
   return out;
 }
@@ -72,6 +76,16 @@ export function loadConfig() {
 }
 
 // ---------- prototypes (projects) ----------
+
+// project.md "cover:" is a URL, or an image file in the project folder (cover.jpg), inlined so the hub needs no file server.
+const IMAGE_TYPES = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
+function coverOf(dir, value) {
+  if (!value || /^(https?:|data:)/.test(value)) return value;
+  const file = path.join(dir, value);
+  const type = IMAGE_TYPES[path.extname(file).toLowerCase()];
+  if (!type || !fs.existsSync(file)) return "";
+  return `data:${type};base64,${fs.readFileSync(file).toString("base64")}`;
+}
 
 const PHASES = ["discovery", "exploration", "test", "refinement", "delivery", "done"];
 
@@ -137,7 +151,7 @@ function loadProject(dir, projectsRoot) {
     mode: data.mode || "auto",
     branch: clean(data.branch),
     devUrl: clean(data.dev_url),
-    cover: clean(data.cover),
+    cover: coverOf(dir, clean(data.cover)),
     pr: clean(data.pr),
     created: data.created ? String(data.created) : "",
     gates,
@@ -233,7 +247,12 @@ export function loadCore(config) {
       sources: d.sources || [],
     })),
     designSystem: {
-      docs: listMd(designSystem).map((f) => ({ file: rel(f), slug: path.basename(f, ".md"), title: firstHeading(read(f)) || path.basename(f, ".md"), body: read(f) })),
+      docs: listMd(designSystem).map((f) => ({
+        file: rel(f),
+        slug: path.basename(f, ".md"),
+        title: firstHeading(read(f)) || path.basename(f, ".md"),
+        body: read(f),
+      })),
       components: components.components || [],
       primitives: components.primitives || [],
       appComponents: components.app_components || [],
@@ -274,7 +293,8 @@ export async function buildHubData({ work = true, extraProjectRoots = [] } = {})
   // Link work to prototypes by ticket id or branch.
   for (const item of workData.items) {
     const match = projects.find(
-      (p) => (p.ticket && (item.key === p.ticket || (item.title || "").includes(p.ticket))) || (p.branch && item.branch === p.branch) || (p.pr && item.url === p.pr),
+      (p) =>
+        (p.ticket && (item.key === p.ticket || (item.title || "").includes(p.ticket))) || (p.branch && item.branch === p.branch) || (p.pr && item.url === p.pr),
     );
     if (match) item.project = match.slug;
   }

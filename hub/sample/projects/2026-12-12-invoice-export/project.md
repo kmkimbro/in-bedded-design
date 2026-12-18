@@ -1,6 +1,7 @@
 ---
 name: Invoice export (sample)
 slug: 2026-12-12-invoice-export
+cover: cover.jpg
 ticket: DES-147
 phase: exploration
 mode: auto

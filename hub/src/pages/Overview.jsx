@@ -1,93 +1,50 @@
-import { Badge, Box, Card, Flex, Grid, Heading, Link, Separator, Text } from "@radix-ui/themes";
-import { ArrowRightIcon, BellIcon, CheckboxIcon, ExclamationTriangleIcon, LayersIcon, MixIcon, ReaderIcon } from "@radix-ui/react-icons";
-import { Command, IconTile, PageHeader, Person, PhaseBadge, PhaseStepper, useHub } from "../components/shared.jsx";
-import { PHASES, PHASE_LABEL, href, isWaiting, timeAgo } from "../lib.js";
+import { Badge, Box, Flex, Grid, Heading, Link, Text } from "@radix-ui/themes";
+import { ArrowRightIcon, LayersIcon } from "@radix-ui/react-icons";
+import { EmptyState } from "../components/organisms.jsx";
+import { Command, Masonry, PageHeader, useHub } from "../components/shared.jsx";
+import { href, isWaiting } from "../lib.js";
+import { PrototypeCard } from "./Prototypes.jsx";
+import { WorkPin } from "./Work.jsx";
 
 function greeting() {
   const h = new Date().getHours();
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
-function Stat({ label, value, detail, to, icon }) {
+/** A big-number tile. The one that needs you is inverted, its number in the accent. */
+function Tile({ label, value, detail, to, accent }) {
   return (
-    <Card asChild size="2">
+    <Flex asChild direction="column" justify="between" gap="5" p="5" minHeight="160px" className="hub-tile" data-accent={accent || undefined}>
       <a href={to}>
-        <Flex direction="column" gap="3">
-          <Flex justify="between" align="start">
-            <IconTile icon={icon} />
-            <Text color="gray" aria-hidden>
-              <ArrowRightIcon />
-            </Text>
-          </Flex>
-          <Box>
-            <Text as="p" size="8" weight="bold">
-              {value}
-            </Text>
-            <Text as="p" size="2" weight="medium">
-              {label}
-            </Text>
-            <Text as="p" size="1" color="gray">
-              {detail}
-            </Text>
-          </Box>
+        <Flex justify="between" align="start" gap="3">
+          <Text size="2" weight="medium">
+            {label}
+          </Text>
+          <ArrowRightIcon aria-hidden />
         </Flex>
+        <Box>
+          <Text as="div" size="9" weight="bold" className="hub-tile-number">
+            {value}
+          </Text>
+          <Text as="div" size="2" className="hub-pin-glyph-small">
+            {detail}
+          </Text>
+        </Box>
       </a>
-    </Card>
+    </Flex>
   );
 }
 
-/** Every prototype in flight, in a column for its phase. */
-function PipelineBoard({ projects }) {
+function SectionHead({ title, to, link }) {
   return (
-    <Card size="3">
-      <Flex direction="column" gap="4">
-        <Flex justify="between" align="center">
-          <Heading as="h2" size="4">
-            Pipeline
-          </Heading>
-          <Link href={href("prototypes")} size="2">
-            All prototypes <ArrowRightIcon aria-hidden />
-          </Link>
-        </Flex>
-        <Grid columns={{ initial: "1", sm: "5" }} gap="3">
-          {PHASES.slice(0, 5).map((ph) => {
-            const inPhase = projects.filter((p) => p.phase === ph);
-            return (
-              <Flex key={ph} direction="column" gap="2">
-                <Flex align="center" gap="2">
-                  <Badge variant="soft" radius="full" color="gray" highContrast>
-                    {inPhase.length}
-                  </Badge>
-                  <Text size="2" weight="medium">
-                    {PHASE_LABEL[ph]}
-                  </Text>
-                </Flex>
-                {inPhase.length === 0 ? (
-                  <Text size="1" color="gray">
-                    Nothing here
-                  </Text>
-                ) : (
-                  inPhase.map((p) => (
-                    <Card key={p.slug} asChild variant="surface" size="1">
-                      <a href={href("prototypes", p.slug)}>
-                        <Flex direction="column" gap="1">
-                          <Text size="2" weight="medium">
-                            {p.name}
-                          </Text>
-                          <Text size="1" color="gray">
-                            {p.ticket || p.created}
-                          </Text>
-                        </Flex>
-                      </a>
-                    </Card>
-                  ))
-                )}
-              </Flex>
-            );
-          })}
-        </Grid>
-      </Flex>
-    </Card>
+    <Flex justify="between" align="baseline" gap="3">
+      <Heading as="h2" size="6">
+        {title}
+      </Heading>
+      <Link href={to} size="2" weight="medium">
+        {link} <ArrowRightIcon aria-hidden />
+      </Link>
+    </Flex>
   );
 }
 
@@ -98,156 +55,74 @@ export function Overview() {
   const prs = work.items.filter((i) => i.kind === "pr").length;
   const rules = core.heuristics.length + core.organisms.reduce((n, o) => n + o.rules.length, 0);
   const sample = projects.some((p) => p.sample);
+  // Waiting first, then furthest along.
+  const feed = [...active].sort((a, b) => Number(isWaiting(b)) - Number(isWaiting(a)) || b.phaseIndex - a.phaseIndex);
 
   return (
-    <Flex direction="column" gap="6">
+    <Flex direction="column" gap="7">
       <PageHeader eyebrow={greeting()} title="Design hub">
         {waiting.length
           ? `${waiting.length} ${waiting.length === 1 ? "prototype is" : "prototypes are"} waiting on someone. Everything else is moving on its own.`
           : "Everything the design team has in flight, in one place."}
       </PageHeader>
 
-      {sample && (
-        <Flex align="center" gap="2">
-          <Badge color="gray" variant="outline" highContrast>
-            Sample
-          </Badge>
-          <Text size="2" color="gray">
-            Projects marked Sample are made up, to show how the hub looks with work in it.
-          </Text>
-        </Flex>
-      )}
-
       <Grid columns={{ initial: "1", xs: "2", lg: "4" }} gap="4">
-        <Stat
-          label="Prototypes in flight"
-          value={active.length}
-          detail={waiting.length ? `${waiting.length} waiting on someone` : projects.length ? "All moving" : "None yet"}
+        <Tile
+          label="Waiting on you"
+          value={waiting.length}
+          detail={waiting.length ? "Prototypes stopped at a gate" : "Nothing is blocked"}
           to={href("prototypes")}
-          icon={<LayersIcon />}
+          accent={waiting.length > 0}
         />
-        <Stat
-          label="Open work"
-          value={work.items.length}
-          detail={`${prs} pull requests, ${work.items.length - prs} tickets`}
-          to={href("work")}
-          icon={<CheckboxIcon />}
-        />
-        <Stat label="Internal tools" value={tools.length} detail="For people and agents" to={href("tools")} icon={<MixIcon />} />
-        <Stat
+        <Tile label="In flight" value={active.length} detail="Prototypes in the pipeline" to={href("prototypes")} />
+        <Tile label="Open work" value={work.items.length} detail={`${prs} pull requests, ${work.items.length - prs} tickets`} to={href("work")} />
+        <Tile
           label="CORE rules"
           value={rules}
-          detail={`${core.heuristics.length} heuristics, ${core.organisms.length} organisms`}
+          detail={`${core.heuristics.length} heuristics, ${core.organisms.length} organisms, ${tools.length} tools`}
           to={href("core")}
-          icon={<ReaderIcon />}
         />
       </Grid>
 
-      {active.length > 0 && <PipelineBoard projects={active} />}
-
-      <Grid columns={{ initial: "1", md: "2" }} gap="4">
-        <Card size="3">
-          <Flex direction="column" gap="4">
-            <Flex align="center" gap="3">
-              <IconTile icon={<BellIcon />} accent size="2" />
-              <Heading as="h2" size="4">
-                Waiting on someone
-              </Heading>
-            </Flex>
-            {projects.length === 0 ? (
-              <Flex direction="column" gap="2" align="start">
-                <Text size="2" color="gray">
-                  No prototypes yet, so nothing is waiting. Start one in Claude Code:
-                </Text>
-                <Command>/discovery</Command>
-              </Flex>
-            ) : active.length === 0 ? (
-              <Flex direction="column" gap="2" align="start">
-                <Text size="2" color="gray">
-                  Nothing in flight. {projects.length} {projects.length === 1 ? "prototype is" : "prototypes are"} done. Start the next one:
-                </Text>
-                <Command>/discovery</Command>
-              </Flex>
-            ) : waiting.length === 0 ? (
-              <Text size="2" color="gray">
-                Nothing is blocked. Every prototype is moving on its own.
-              </Text>
-            ) : (
-              <Flex direction="column" gap="3">
-                {waiting.map((p, i) => (
-                  <Box key={p.slug}>
-                    {i > 0 && <Separator size="4" mb="3" />}
-                    <Flex align="center" gap="2" wrap="wrap">
-                      <Link href={href("prototypes", p.slug)} highContrast underline="hover" weight="medium" size="2">
-                        {p.name}
-                      </Link>
-                      <PhaseBadge phase={p.phase} />
-                    </Flex>
-                    <Text as="p" size="2" color="gray" mt="1">
-                      {p.waitingOn}
-                    </Text>
-                    <Box mt="2" maxWidth="280px">
-                      <PhaseStepper phase={p.phase} />
-                    </Box>
-                  </Box>
-                ))}
-              </Flex>
-            )}
+      <Flex direction="column" gap="4">
+        <SectionHead title="In flight" to={href("prototypes")} link="All prototypes" />
+        {sample && (
+          <Flex align="center" gap="2">
+            <Badge color="gray" variant="soft" highContrast>
+              Sample
+            </Badge>
+            <Text size="2" color="gray">
+              Projects marked Sample are made up, to show how the hub looks with work in it.
+            </Text>
           </Flex>
-        </Card>
+        )}
+        {feed.length === 0 ? (
+          <EmptyState
+            level="h3"
+            icon={<LayersIcon />}
+            title="No prototypes yet"
+            why="Every design project the pipeline runs shows up here. Start one in Claude Code."
+            action={<Command>/discovery &lt;ticket, research file or problem&gt;</Command>}
+          />
+        ) : (
+          <Masonry min="260px">
+            {feed.map((p) => (
+              <PrototypeCard key={p.slug} p={p} level="h3" />
+            ))}
+          </Masonry>
+        )}
+      </Flex>
 
-        <Card size="3">
-          <Flex direction="column" gap="4">
-            <Flex align="center" justify="between" gap="3">
-              <Flex align="center" gap="3">
-                <IconTile icon={<CheckboxIcon />} size="2" />
-                <Heading as="h2" size="4">
-                  Recent activity
-                </Heading>
-              </Flex>
-              <Link href={href("work")} size="2">
-                All work <ArrowRightIcon aria-hidden />
-              </Link>
-            </Flex>
-            {work.items.length === 0 ? (
-              <Flex direction="column" gap="2" align="start">
-                <Flex align="center" gap="2">
-                  {work.errors.length > 0 && (
-                    <Text aria-hidden>
-                      <ExclamationTriangleIcon />
-                    </Text>
-                  )}
-                  <Text size="2" color="gray">
-                    {work.errors.length ? "The ticket source didn't load." : "No open tickets or pull requests."}
-                  </Text>
-                </Flex>
-                <Link href={href("work")} size="2" underline="always">
-                  {work.errors.length ? "See why on Work" : "Go to Work"}
-                </Link>
-              </Flex>
-            ) : (
-              <Flex direction="column" gap="3">
-                {work.items.slice(0, 5).map((i) => (
-                  <Flex key={i.url} align="center" gap="3">
-                    <Person name={i.author} src={i.authorAvatar} size="2" />
-                    <Box minWidth="0" flexGrow="1">
-                      <Link href={i.url} target="_blank" rel="noreferrer" size="2" weight="medium" highContrast underline="hover">
-                        {i.title}
-                      </Link>
-                      <Text as="div" size="1" color="gray">
-                        {i.key} · {i.author} · {timeAgo(i.updatedAt)}
-                      </Text>
-                    </Box>
-                    <Badge variant="soft" color="gray" highContrast>
-                      {i.kind === "pr" ? (i.draft ? "Draft PR" : "PR") : i.kind === "issue" ? "Issue" : i.state}
-                    </Badge>
-                  </Flex>
-                ))}
-              </Flex>
-            )}
-          </Flex>
-        </Card>
-      </Grid>
+      {work.items.length > 0 && (
+        <Flex direction="column" gap="4">
+          <SectionHead title="Latest work" to={href("work")} link="All work" />
+          <Masonry min="260px">
+            {work.items.slice(0, 4).map((i) => (
+              <WorkPin key={i.url} item={i} level="h3" latest={i === work.items[0]} />
+            ))}
+          </Masonry>
+        </Flex>
+      )}
     </Flex>
   );
 }

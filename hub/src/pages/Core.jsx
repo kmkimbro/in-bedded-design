@@ -1,9 +1,23 @@
 import { useState } from "react";
 import { Badge, Box, Button, Card, Code, DataList, Flex, Grid, Heading, Inset, Link, SegmentedControl, TabNav, Text } from "@radix-ui/themes";
 import { PREVIEWS } from "../components/ComponentPreviews.jsx";
-import { ReaderIcon } from "@radix-ui/react-icons";
-import { EmptyState, SearchField } from "../components/organisms.jsx";
-import { Command, ExternalLink, Frontmatter, Markdown, PageHeader, SeverityBadge, StarterBadge, focusById, useHub } from "../components/shared.jsx";
+import { ArrowLeftIcon, ArrowRightIcon, ComponentInstanceIcon, MagnifyingGlassIcon, PersonIcon, ReaderIcon } from "@radix-ui/react-icons";
+import { BulkEdit } from "../covers/SampleScreens.jsx";
+import { EmptyState, FilterBar, SearchField } from "../components/organisms.jsx";
+import {
+  Command,
+  ExternalLink,
+  Frontmatter,
+  Markdown,
+  Masonry,
+  PageHeader,
+  Pin,
+  PinGlyph,
+  SeverityBadge,
+  StarterBadge,
+  focusById,
+  useHub,
+} from "../components/shared.jsx";
 import { cap, href, matches } from "../lib.js";
 
 const SECTIONS = [
@@ -24,6 +38,63 @@ const ADD_COMMAND = {
 };
 
 const NOUN = { heuristics: "heuristics", organisms: "organisms", personas: "personas", journeys: "journeys", research: "research findings" };
+
+const SECTION_ICONS = {
+  heuristics: <ReaderIcon />,
+  organisms: <ComponentInstanceIcon />,
+  personas: <PersonIcon />,
+  journeys: <ArrowRightIcon />,
+  research: <MagnifyingGlassIcon />,
+};
+
+const initials = (t = "") =>
+  t
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
+
+/** The first paragraph of a CORE file, as plain text, cut to about two lines. */
+function summary(body = "") {
+  const para = body
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .find((p) => p && !/^(#|\||-|\*|>|```|<)/.test(p));
+  const text = (para || "")
+    .replace(/[`*_]/g, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\s+/g, " ");
+  return text.length > 150 ? text.slice(0, 147).replace(/\s\S*$/, "") + "…" : text;
+}
+
+// Organisms render live, small, on their pins. Sample content only.
+const noop = () => {};
+const ORGANISM_PREVIEWS = {
+  "FILTER-BAR": () => (
+    <FilterBar
+      search="invoice"
+      onSearch={noop}
+      searchId="pin-filter-search"
+      searchLabel="Search invoices"
+      options={[{ group: "Status", value: "overdue", label: "Overdue" }]}
+      active={["Status:overdue"]}
+      onActive={noop}
+    />
+  ),
+  "EMPTY-STATE": () => (
+    <EmptyState
+      level="h4"
+      title="No invoices yet"
+      why="Invoices you send show up here, with their status."
+      action={
+        <Button variant="soft" highContrast>
+          New invoice
+        </Button>
+      }
+    />
+  ),
+  "BULK-ACTION-TABLE": BulkEdit,
+};
 
 function itemMeta(section, item) {
   if (section === "heuristics") return [item.id, <SeverityBadge key="s" severity={item.severity} />];
@@ -58,7 +129,7 @@ function Collection({ section, slug }) {
   const [query, setQuery] = useState("");
   const items = core[section] || [];
   const list = items.filter((i) => matches(query, i.title, i.id, i.slug, i.body));
-  const selected = items.find((i) => i.slug === slug) || list[0];
+  const selected = items.find((i) => i.slug === slug);
 
   if (items.length === 0) {
     return (
@@ -71,57 +142,13 @@ function Collection({ section, slug }) {
     );
   }
 
-  return (
-    <Grid columns={{ initial: "1", md: "320px 1fr" }} gap="5" align="start">
-      <Flex direction="column" gap="2">
-        <SearchField id="core-search" label={`Search ${NOUN[section]} by title, id or text`} value={query} onChange={setQuery} maxWidth="none" />
-        {list.length === 0 ? (
-          <EmptyState
-            title="Nothing matches"
-            why="Your search doesn't match any file."
-            action={
-              <Button
-                variant="soft"
-                highContrast
-                onClick={() => {
-                  setQuery("");
-                  focusById("core-search");
-                }}
-              >
-                Clear search
-              </Button>
-            }
-          />
-        ) : (
-          list.map((i) => {
-            const [meta, badge] = itemMeta(section, i);
-            const isSelected = selected?.slug === i.slug;
-            return (
-              <Card key={i.slug} asChild variant={isSelected ? "surface" : "ghost"}>
-                <a href={href("core", section, i.slug)} aria-current={isSelected ? "page" : undefined}>
-                  <Flex direction="column" gap="1">
-                    <Text size="2" weight={isSelected ? "bold" : "medium"}>
-                      {i.title}
-                    </Text>
-                    <Flex align="center" gap="2" wrap="wrap">
-                      {meta && (
-                        <Text size="1" color="gray">
-                          {meta}
-                        </Text>
-                      )}
-                      {badge}
-                      <StarterBadge starter={i.starter} />
-                    </Flex>
-                  </Flex>
-                </a>
-              </Card>
-            );
-          })
-        )}
-      </Flex>
-
-      {selected && (
-        <Card size="3">
+  if (selected) {
+    return (
+      <Flex direction="column" gap="4">
+        <Link href={href("core", section)} size="2" weight="medium">
+          <ArrowLeftIcon aria-hidden /> All {NOUN[section]}
+        </Link>
+        <Card size="4">
           <Flex direction="column" gap="4">
             <Flex justify="between" align="start" gap="3" wrap="wrap">
               <Flex align="center" gap="2" wrap="wrap">
@@ -148,8 +175,70 @@ function Collection({ section, slug }) {
             <Markdown file={selected.file}>{selected.body}</Markdown>
           </Flex>
         </Card>
+      </Flex>
+    );
+  }
+
+  return (
+    <Flex direction="column" gap="5">
+      <SearchField id="core-search" label={`Search ${NOUN[section]} by title, id or text`} value={query} onChange={setQuery} />
+      {list.length === 0 ? (
+        <EmptyState
+          title="Nothing matches"
+          why="Your search doesn't match any file."
+          action={
+            <Button
+              variant="soft"
+              highContrast
+              onClick={() => {
+                setQuery("");
+                focusById("core-search");
+              }}
+            >
+              Clear search
+            </Button>
+          }
+        />
+      ) : (
+        <Masonry min="250px">
+          {list.map((i) => {
+            const [meta] = itemMeta(section, i);
+            const Live = section === "organisms" ? ORGANISM_PREVIEWS[i.id] : null;
+            return (
+              <Pin
+                key={i.slug}
+                href={href("core", section, i.slug)}
+                accent={i.severity === "blocking"}
+                media={
+                  Live ? (
+                    <Box p="4" pt="8" aria-hidden>
+                      <Box className="hub-pin-live">
+                        <Live />
+                      </Box>
+                    </Box>
+                  ) : (
+                    <PinGlyph
+                      icon={SECTION_ICONS[section]}
+                      big={i.id || initials(i.title)}
+                      small={cap(i.category || i.type || "")}
+                      tall={i.severity === "blocking"}
+                    />
+                  )
+                }
+                overlay={<SeverityBadge severity={i.severity} />}
+                corner={<StarterBadge starter={i.starter} />}
+                title={i.title}
+                meta={[meta, section === "organisms" && `${i.rules.length} rules`].filter(Boolean).join(" · ")}
+              >
+                <Text size="2" color="gray">
+                  {summary(i.body)}
+                </Text>
+              </Pin>
+            );
+          })}
+        </Masonry>
       )}
-    </Grid>
+    </Flex>
   );
 }
 
@@ -228,41 +317,33 @@ function DesignSystem({ slug }) {
               }
             />
           ) : (
-            <Grid columns={{ initial: "1", sm: "2", lg: "3" }} gap="4">
+            <Masonry min="260px">
               {components.map((c) => {
                 const Preview = PREVIEWS[c.name];
                 return (
-                  <Card key={c.name} size="2">
-                    <Flex direction="column" gap="3" height="100%">
-                      <Inset side="top" pb="current">
-                        <Flex align="center" justify="center" p="4" className="hub-stage">
-                          {Preview ? (
-                            <Preview />
-                          ) : (
-                            <Text size="1" color="gray">
-                              No preview
-                            </Text>
-                          )}
-                        </Flex>
-                      </Inset>
-                      <Flex align="start" justify="between" gap="3">
-                        <Box minWidth="0">
-                          <Heading as="h3" size="3">
-                            {c.name}
-                          </Heading>
-                          <Text as="p" size="1" color="gray">
-                            {(c.parts || []).length ? (c.parts || []).join(", ") : "Single component"}
+                  <Pin
+                    key={c.name}
+                    media={
+                      <Flex align="center" justify="center" p="5" minHeight="160px">
+                        {Preview ? (
+                          <Preview />
+                        ) : (
+                          <Text size="1" color="gray">
+                            No preview
                           </Text>
-                        </Box>
-                        <ExternalLink href={c.docs} size="2" aria-label={`${c.name} docs`}>
-                          Docs
-                        </ExternalLink>
+                        )}
                       </Flex>
-                    </Flex>
-                  </Card>
+                    }
+                    title={c.name}
+                    meta={(c.parts || []).length ? (c.parts || []).join(", ") : "Single component"}
+                  >
+                    <ExternalLink href={c.docs} size="2" aria-label={`${c.name} docs`}>
+                      Docs
+                    </ExternalLink>
+                  </Pin>
                 );
               })}
-            </Grid>
+            </Masonry>
           )}
           <Text size="1" color="gray">
             Radix Themes {ds.version}, from <Code highContrast>core/design-system/components.json</Code>. {ds.primitives.length} primitives and{" "}

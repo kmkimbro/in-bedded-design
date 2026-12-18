@@ -26,6 +26,20 @@ async function api(pathname) {
   throw new Error(`Couldn't reach GitHub (${cli.error}). Run \`gh auth login\` or set GITHUB_TOKEN.`);
 }
 
+// The first words of a description, as plain text, for the hub's cards.
+function excerpt(body) {
+  const text = String(body || "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .split("\n")
+    .filter((l) => !/^\s*(_Requested by|🤖|https?:\/\/\S+$|#+\s)/.test(l))
+    .join(" ")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[`*_>#|]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length > 220 ? text.slice(0, 217).replace(/\s\S*$/, "") + "…" : text;
+}
+
 export async function load(options) {
   const repos = options.repos || [];
   if (!repos.length) throw new Error("No repos listed in hub.work.github.repos.");
@@ -53,6 +67,7 @@ export async function load(options) {
         assignees: (i.assignees || []).map((a) => a.login),
         labels: (i.labels || []).map((l) => (typeof l === "string" ? l : l.name)),
         updatedAt: i.updated_at,
+        excerpt: excerpt(i.body),
       });
     }
   }

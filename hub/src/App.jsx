@@ -21,6 +21,7 @@ import { Work } from "./pages/Work.jsx";
 import { Tools } from "./pages/Tools.jsx";
 import { Core } from "./pages/Core.jsx";
 import { EmbeddedTool } from "./pages/EmbeddedTool.jsx";
+import { CoverScreen } from "./covers/SampleScreens.jsx";
 
 const SECTIONS = [
   { id: "", label: "Overview", icon: HomeIcon },
@@ -156,6 +157,15 @@ export function App() {
       </IconButton>
     </Tooltip>
   );
+
+  // Cover screens for capture-covers.mjs: one screen, no shell, always light.
+  if (section === "cover") {
+    return (
+      <Theme {...THEME} appearance="light">
+        <CoverScreen slug={route[1]} />
+      </Theme>
+    );
+  }
 
   return (
     <Theme {...THEME}>

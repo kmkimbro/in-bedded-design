@@ -1,5 +1,5 @@
 {
-  "note": "Internal tools. The hub lists them for people; agents find them here and call them through `node hub/scripts/tool.mjs`. See hub/README.md → Adding a tool. Optional: embed ({route, label, files}) runs the tool inside the hub at #/<route>, copied in by `node hub/scripts/sync-tools.mjs`; icon (icons | color | tokens | text | image) sets its card icon. Cards use the theme accent and gray only.",
+  "note": "Internal tools. The hub lists them for people; agents find them here and call them through `node hub/scripts/tool.mjs`. See hub/README.md → Adding a tool. Optional: embed ({route, label, files}) runs the tool inside the hub at #/<route>, copied in by `node hub/scripts/sync-tools.mjs`; cover (an image under hub/public/, e.g. covers/<id>.jpg) is its card picture; icon (icons | color | tokens | text | image) sets its card icon. Cards use the theme accent and gray only.",
   "tools": [
     {
       "id": "icon-restyler",
@@ -34,7 +34,8 @@
           "index.html",
           "icons.json"
         ]
-      }
+      },
+      "cover": "covers/icon-restyler.jpg"
     }
   ]
 }

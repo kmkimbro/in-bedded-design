@@ -1,6 +1,7 @@
 ---
 name: Bulk-edit invoices (sample)
 slug: 2026-12-10-bulk-edit-invoices
+cover: cover.jpg
 ticket: DES-142
 phase: test
 mode: auto
