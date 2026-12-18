@@ -9,7 +9,6 @@ import {
   Dialog,
   Flex,
   Heading,
-  Link,
   Select,
   Separator,
   Text,
@@ -40,7 +39,7 @@ const META = {
 const providerLabel = (kind, value) => META[kind].providers.find((p) => p.value === value)?.label;
 
 /** Stage 5 (and stage 4 for this concept): connect where the clients already are. */
-export function Connect({ connections, setConnections, role, lookback, setLookback, onScan, onBack, showToast }) {
+export function Connect({ connections, setConnections, role, lookback, setLookback, onScan, onBack, onManual, showToast }) {
   const [signIn, setSignIn] = useState(null); // kind being connected: the mock sign-in dialog
 
   const set = (kind, patch) => setConnections((c) => ({ ...c, [kind]: { ...c[kind], ...patch } }));
@@ -197,15 +196,25 @@ export function Connect({ connections, setConnections, role, lookback, setLookba
             You'll check every client before it's added.
           </Text>
         )}
-        <Text size="2" color="gray">
-          Rather type them in?{" "}
-          <Link asChild size="2">
-            <button type="button" onClick={() => showToast("Prototype: adding clients by hand isn't part of this concept (see Concept A).", null)}>
-              Add clients by hand
-            </button>
-          </Link>
-        </Text>
       </Flex>
+
+      {/* Critique C-2: saying no to inbox access is a real route that still fills the client list. A visible
+          secondary button (soft, so "Find my clients" stays the one solid primary, H-010), not a link with a toast. */}
+      <Card variant="surface">
+        <Flex direction="column" gap="2">
+          <Text size="2" weight="medium">
+            Rather not connect anything?
+          </Text>
+          <Text size="2" color="gray">
+            Paste or type your clients instead. Nothing is read, and you can connect later.
+          </Text>
+          <Box>
+            <Button size="3" variant="soft" color="gray" onClick={onManual}>
+              Add clients without connecting
+            </Button>
+          </Box>
+        </Flex>
+      </Card>
 
       <MockSignIn
         kind={signIn}
@@ -332,7 +341,8 @@ function ConnectionCard({ kind, conn, onProvider, onConnect, onCancel, onDisconn
             </Callout.Icon>
             <Callout.Text>
               You didn't allow access in {service}, so we can't look for clients there. To try again, choose Connect and
-              select "Allow read-only access". Or skip it and connect only your {kind === "email" ? "gallery tool" : "email"}.
+              select "Allow read-only access". Or skip it: connect only your {kind === "email" ? "gallery tool" : "email"}, or add
+              clients without connecting (below).
             </Callout.Text>
           </Callout.Root>
         )}

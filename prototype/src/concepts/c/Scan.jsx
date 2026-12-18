@@ -9,7 +9,7 @@ const EMAIL_TOTAL = 3128;
 const GALLERY_TOTAL = 42;
 
 /** The scan: progress with live counts per source (H-002). Variants: run, error (stops partway), none (found nobody). */
-export function Scan({ variant, lookback, connections, onReview, onRetry, onBackToConnect }) {
+export function Scan({ variant, lookback, connections, total, emailTotal, galleryTotal, onReview, onRetry, onBackToConnect }) {
   const [pct, setPct] = useState(0);
   const stopAt = variant === "error" ? 58 : 100;
 
@@ -28,9 +28,9 @@ export function Scan({ variant, lookback, connections, onReview, onRetry, onBack
   const none = variant === "none";
   const emailPct = Math.min(100, pct);
   const galleryPct = Math.min(100, pct * 1.8);
-  const emailFound = none ? 0 : Math.round((Math.min(emailPct, 100) / 100) * 9);
-  const galleryFound = none ? 0 : Math.round((Math.min(galleryPct, 100) / 100) * 8);
-  const found = none ? 0 : Math.round((pct / 100) * 14);
+  const emailFound = none ? 0 : Math.round((Math.min(emailPct, 100) / 100) * emailTotal);
+  const galleryFound = none ? 0 : Math.round((Math.min(galleryPct, 100) / 100) * galleryTotal);
+  const found = none ? 0 : Math.round((pct / 100) * total); // total comes from the test inbox picked in the prototype bar
   const done = pct >= 100;
   const failed = variant === "error" && pct >= stopAt;
 

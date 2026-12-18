@@ -177,4 +177,98 @@ export const FOUND = [
   },
 ];
 
-export const SOURCE_LABEL = { email: "Email", gallery: "Gallery tool", both: "Email and gallery tool" };
+// Critique C-1: a NOISY test inbox, selectable in the prototype bar, so review faces real mess and the test can tell
+// "confirm" apart from "fix". The tidy set above is 10 of 14 right. This adds print labs, suppliers, newsletters, a
+// venue, a past client with no future job, and one person under two addresses. Some noise is flagged "Check this";
+// some is deliberately marked "Looks right" (marked WRONG ON PURPOSE below), because a real scanner will miss some.
+// All invented: there's no research on what photographers' inboxes actually contain.
+export const NOISE = [
+  {
+    id: "brightwater",
+    name: "Brightwater Print Lab",
+    email: "orders@brightwaterprints.example",
+    source: "email",
+    job: { type: "Session", date: "2027-01-08", label: "Fri 8 Jan 2027" },
+    confidence: "high", // WRONG ON PURPOSE: a print order's ready date read as a booking
+    evidence: "Email 15 Dec: \"Your order #4471 will be ready for collection on Friday 8 January.\"",
+  },
+  {
+    id: "folio",
+    name: "Folio Albums",
+    email: "hello@folioalbums.example",
+    source: "email",
+    job: null,
+    confidence: "check",
+    reason: "Might be a supplier, not a client: these look like album proofs",
+    evidence: "Email 4 Dec: \"Your album proof for the Patel wedding is ready to approve.\"",
+  },
+  {
+    id: "lensrent",
+    name: "Lens Rental Co",
+    email: "bookings@lensrental.example",
+    source: "email",
+    job: null,
+    confidence: "high", // WRONG ON PURPOSE: a gear rental "booking" read as a client
+    note: "Wrote about a booking on 10 Dec",
+    evidence: "Email 10 Dec: \"Your booking for the 85mm f/1.4 is confirmed.\"",
+  },
+  {
+    id: "newsletter",
+    name: "Shoot & Share Weekly",
+    email: "news@shootandshare.example",
+    source: "email",
+    job: null,
+    confidence: "check",
+    reason: "Looks like a newsletter, not a person",
+    evidence: "Email 14 Dec: \"5 ways to book more mini sessions this spring\"",
+  },
+  {
+    id: "hollins",
+    name: "Hollins Barn Events",
+    email: "events@hollinsbarn.example",
+    source: "email",
+    job: { type: "Wedding", date: "2027-03-06", label: "Sat 6 Mar 2027" },
+    confidence: "high", // WRONG ON PURPOSE: the venue's newsletter mentions Priya & Sam's date, so the job is duplicated
+    evidence: "Email 1 Dec: \"Our 2027 season opens with a wedding on 6 March. Supplier parking is at the rear.\"",
+  },
+  {
+    id: "hannah2",
+    name: "Hannah L.",
+    email: "hannah@leefamily.example",
+    source: "email",
+    job: null,
+    confidence: "high", // WRONG ON PURPOSE: same person as Hannah Lee, from her personal address, not joined
+    note: "Asked about engagement shoots in October",
+    evidence: "Email 12 Oct from hannah@leefamily.example: \"Hi, it's Hannah. Do you do engagement shoots in spring?\"",
+  },
+  {
+    id: "moreno",
+    name: "Chris Moreno",
+    email: "chris.moreno@example.com",
+    source: "email",
+    job: null,
+    confidence: "high",
+    note: "Past client. Paid for a portrait session in Jul 2026",
+    evidence: "Email 22 Jul: \"Invoice paid, thanks so much for the portraits!\"",
+  },
+  {
+    id: "jamie",
+    name: "jamie_k",
+    email: "no-reply@instagram.example",
+    source: "email",
+    job: null,
+    confidence: "check",
+    reason: "Only a username from an Instagram notification. We couldn't find a name or email",
+    evidence: "Email 13 Dec from Instagram: \"jamie_k sent you a message.\"",
+  },
+];
+
+export const FOUND_NOISY = [...FOUND, ...NOISE];
+
+// Which test inbox the prototype uses (prototype-only control).
+export const INBOXES = {
+  tidy: { label: "Tidy inbox", rows: FOUND },
+  noisy: { label: "Noisy inbox", rows: FOUND_NOISY },
+};
+
+export const SOURCE_LABEL = { email: "Email", gallery: "Gallery tool", both: "Email and gallery tool", manual: "Added by you" };

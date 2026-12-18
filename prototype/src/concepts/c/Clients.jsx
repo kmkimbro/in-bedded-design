@@ -28,6 +28,16 @@ export function Clients({ state, clients, connections, onRetry, onRemoveAll, onO
   const noJob = clients.filter((c) => !c.job);
   const emailName = EMAIL_PROVIDERS.find((p) => p.value === connections.email.provider)?.label;
   const galleryName = GALLERY_PROVIDERS.find((p) => p.value === connections.gallery.provider)?.label;
+  // Where these clients came from, in words. Clients can now come from connected tools, by hand (the decline path,
+  // critique C-2), or both.
+  const fromEmail = clients.some((c) => c.source === "email" || c.source === "both");
+  const fromGallery = clients.some((c) => c.source === "gallery" || c.source === "both");
+  const byHand = clients.some((c) => c.source === "manual");
+  const fromParts = [fromEmail && emailName, fromGallery && galleryName].filter(Boolean);
+  const fromText = [fromParts.length ? `from ${fromParts.join(" and ")}` : "", byHand ? "that you added" : ""]
+    .filter(Boolean)
+    .join(" and ");
+  const emailOn = connections.email.status === "connected";
 
   if (state === "loading")
     return (
@@ -80,10 +90,10 @@ export function Clients({ state, clients, connections, onRetry, onRemoveAll, onO
           <CheckCircledIcon />
         </Callout.Icon>
         <Callout.Text>
-          Added {clients.length} clients{withJobs.length > 0 ? ` and ${withJobs.length} upcoming jobs` : ""} from {emailName} and {galleryName}.
+          Added {clients.length} clients{withJobs.length > 0 ? ` and ${withJobs.length} upcoming jobs` : ""} {fromText}.
         </Callout.Text>
         <Box>
-          <UndoAll count={clients.length} jobs={withJobs.length} onConfirm={onRemoveAll} />
+          <UndoAll count={clients.length} jobs={withJobs.length} fromText={fromText} touchesTools={fromParts.length > 0} onConfirm={onRemoveAll} />
         </Box>
       </Callout.Root>
 
@@ -124,8 +134,9 @@ export function Clients({ state, clients, connections, onRetry, onRemoveAll, onO
               No upcoming jobs yet
             </Heading>
             <Text size="2" color="gray" align="center">
-              We found your clients, but nothing in your email or galleries looked like a booked date. Add your next
-              job so it's here when you need it.
+              {fromParts.length
+                ? "We found your clients, but nothing in your email or galleries looked like a booked date. Add your next job so it's here when you need it."
+                : "Your clients are in, but none of them has a shoot date yet. Add your next job so it's here when you need it."}
             </Text>
             <Button size="3" onClick={onAddJob}>
               Add your next job
@@ -187,6 +198,7 @@ export function Clients({ state, clients, connections, onRetry, onRemoveAll, onO
       )}
 
       {/* Stage 7 nudge, opt-in (trust): keep finding new inquiries. */}
+      {emailOn ? (
       <Card>
         <Flex direction="column" gap="2">
           <Text as="label" size="2">
@@ -202,11 +214,17 @@ export function Clients({ state, clients, connections, onRetry, onRemoveAll, onO
           </Text>
         </Flex>
       </Card>
+      ) : (
+        // Declined or skipped email: no nudge to connect, just say it's still possible (critique C-2: no is a real path).
+        <Text size="2" color="gray">
+          Your email isn't connected. That's fine: add new clients by hand as they come in, or connect it later.
+        </Text>
+      )}
     </Flex>
   );
 }
 
-function UndoAll({ count, jobs, onConfirm }) {
+function UndoAll({ count, jobs, fromText, touchesTools, onConfirm }) {
   return (
     <AlertDialog.Root>
       <AlertDialog.Trigger>
@@ -217,8 +235,8 @@ function UndoAll({ count, jobs, onConfirm }) {
       <AlertDialog.Content maxWidth="calc(var(--space-9) * 6)" className="motion-scale">
         <AlertDialog.Title>Remove the {count} clients we added?</AlertDialog.Title>
         <AlertDialog.Description size="2">
-          This removes {count} clients{jobs > 0 ? ` and ${jobs} upcoming jobs` : ""} added from your email and gallery tool. Your email and
-          galleries aren't changed.
+          This removes the {count} clients{jobs > 0 ? ` and ${jobs} upcoming jobs` : ""} {fromText}.
+          {touchesTools ? " Your email and galleries aren't changed." : ""}
         </AlertDialog.Description>
         <Flex gap="3" mt="4" justify="end" wrap="wrap">
           <AlertDialog.Cancel>
@@ -263,7 +281,7 @@ export function JobDetail({ client, onBack }) {
           </DataList.Value>
         </DataList.Item>
         <DataList.Item>
-          <DataList.Label>Found in</DataList.Label>
+          <DataList.Label>{client.source === "manual" ? "Added" : "Found in"}</DataList.Label>
           <DataList.Value>{SOURCE_LABEL[client.source]}</DataList.Value>
         </DataList.Item>
         <DataList.Item>

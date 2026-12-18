@@ -1,16 +1,23 @@
 import { forwardRef, useCallback, useState } from "react";
 import { Badge, Box, Button, Container, Flex, Select, Text } from "@radix-ui/themes";
 import { Toast } from "radix-ui";
-import { FOUND } from "./data.js";
+import { INBOXES } from "./data.js";
 import { Home } from "./Home.jsx";
 import { Connect } from "./Connect.jsx";
 import { Scan } from "./Scan.jsx";
 import { Review } from "./Review.jsx";
 import { Clients, JobDetail } from "./Clients.jsx";
+import { AddByHand } from "./AddByHand.jsx";
 import "./c.css";
 
+/**
+ * How long the Undo toast stays on screen (critique C-3). A display time, not a motion duration, so it isn't one of
+ * motion.css's --duration-* tokens. TOKEN GAP: the CORE has no token for "how long a message with Undo stays";
+ * named here once instead of a raw number, and logged for the CORE to adopt a shared value (B's toast should use it too).
+ */
+export const UNDO_TOAST_DURATION_MS = 8000;
 
-const freshRows = () => FOUND.map((r) => ({ ...r, included: true, checked: false }));
+const freshRows = (inbox = "tidy") => INBOXES[inbox].rows.map((r) => ({ ...r, included: true, checked: false }));
 
 const NO_CONNECTIONS = {
   email: { provider: "gmail", status: "idle" },
@@ -36,14 +43,18 @@ const PRESETS = {
   "scan-none": { label: "Scan: found nobody (empty)" },
   "review-default": { label: "Review found clients (row 17)" },
   "review-partial": { label: "Review: adding fails for 2 (row 24)" },
+  "manual-empty": { label: "Add without connecting: blank (decline path)" },
+  "manual-filled": { label: "Add without connecting: pasted list" },
+  "clients-manual": { label: "Clients added by hand (decline path)" },
   "clients-success": { label: "Clients and next job (rows 23, 42)" },
   "clients-loading": { label: "Clients: loading (row 43)" },
   "clients-nojobs": { label: "Clients: no upcoming jobs (row 44)" },
   "clients-error": { label: "Clients: didn't load (row 46)" },
 };
 
-// Toast display time (8000 below) is how long Undo stays reachable, not an animation duration.
 export function ConceptC() {
+  const [inbox, setInbox] = useState("tidy"); // prototype-only test set: tidy | noisy (critique C-1)
+  const [pasted, setPasted] = useState("");
   const [screen, setScreen] = useState("home");
   const [homeState, setHomeState] = useState("empty");
   const [connections, setConnections] = useState(NO_CONNECTIONS);
@@ -51,7 +62,7 @@ export function ConceptC() {
   const [lookback, setLookback] = useState("12");
   const [scanVariant, setScanVariant] = useState("run");
   const [scanKey, setScanKey] = useState(0);
-  const [rows, setRows] = useState(freshRows);
+  const [rows, setRows] = useState(() => freshRows("tidy"));
   const [failNext, setFailNext] = useState(false);
   const [clientsState, setClientsState] = useState("ok");
   const [addedIds, setAddedIds] = useState([]);
@@ -74,6 +85,11 @@ export function ConceptC() {
     const [s, v] = key.split("-");
     setRole("owner");
     setFailNext(false);
+    if (s === "manual") {
+      setConnections(NO_CONNECTIONS);
+      setPasted(v === "filled" ? "Hannah Lee, hannah.lee@example.com\nAlvarez family <marisol.alvarez@example.com>\nGrace O'Neill\nhello@printlab.example" : "");
+      go("manual");
+    }
     if (s === "home") {
       setConnections(NO_CONNECTIONS);
       setHomeState(v);
@@ -101,13 +117,25 @@ export function ConceptC() {
     }
     if (s === "review") {
       setConnections(BOTH_CONNECTED);
-      setRows(freshRows());
+      setRows(freshRows(inbox));
       setFailNext(v === "partial");
       go("review");
     }
+    if (s === "clients" && v === "manual") {
+      setConnections({
+        email: { provider: "gmail", status: "denied" },
+        gallery: { provider: "pixieset", status: "idle" },
+      });
+      addManual([
+        { name: "Hannah Lee", email: "hannah.lee@example.com" },
+        { name: "Alvarez family", email: "marisol.alvarez@example.com" },
+        { name: "Grace O'Neill", email: "" },
+      ]);
+      return;
+    }
     if (s === "clients") {
       setConnections(BOTH_CONNECTED);
-      const r = freshRows();
+      const r = freshRows(inbox);
       setRows(r);
       setAddedIds(v === "nojobs" ? r.filter((x) => !x.job).map((x) => x.id) : r.map((x) => x.id));
       setClientsState(v === "success" || v === "nojobs" ? "ok" : v);
@@ -118,14 +146,43 @@ export function ConceptC() {
   const startScan = () => {
     setScanVariant("run");
     setScanKey((k) => k + 1);
-    setRows(freshRows());
+    setRows(freshRows(inbox));
     go("scan");
   };
+
+  // The decline path (critique C-2): people typed or pasted by hand go straight into the client list.
+  const addManual = (people) => {
+    const r = people.map((p, i) => ({
+      id: `manual-${i}`,
+      name: p.name,
+      email: p.email,
+      source: "manual",
+      job: null,
+      confidence: "high",
+      note: p.email || "Added by you. No email yet",
+      evidence: "Added by you",
+      included: true,
+      checked: true,
+    }));
+    setRows(r);
+    setAddedIds(r.map((x) => x.id));
+    setClientsState("ok");
+    go("clients");
+  };
+
+  const pickInbox = (v) => {
+    setInbox(v);
+    setRows(freshRows(v));
+    if (screen === "review") go("review");
+    if (screen === "clients" && rows.every((x) => x.source !== "manual")) setAddedIds(freshRows(v).map((x) => x.id));
+  };
+
+  const inboxRows = INBOXES[inbox].rows;
 
   const added = rows.filter((r) => addedIds.includes(r.id));
 
   return (
-    <Toast.Provider swipeDirection="down" duration={8000}>
+    <Toast.Provider swipeDirection="down" duration={UNDO_TOAST_DURATION_MS}>
       <Box className="concept-c">
         {/* Prototype-only control: jump to any state. Not product UI. */}
         <Flex align="center" gap="2" px="4" py="2" wrap="wrap" className="concept-c-protobar">
@@ -141,6 +198,19 @@ export function ConceptC() {
               {Object.entries(PRESETS).map(([k, p]) => (
                 <Select.Item key={k} value={k}>
                   {p.label}
+                </Select.Item>
+              ))}
+            </Select.Content>
+          </Select.Root>
+          <Text as="label" size="1" color="gray" id="c-test-inbox">
+            Test inbox
+          </Text>
+          <Select.Root value={inbox} onValueChange={pickInbox} size="1">
+            <Select.Trigger aria-labelledby="c-test-inbox" variant="soft" color="gray" />
+            <Select.Content>
+              {Object.entries(INBOXES).map(([k, x]) => (
+                <Select.Item key={k} value={k}>
+                  {x.label} ({x.rows.length} people)
                 </Select.Item>
               ))}
             </Select.Content>
@@ -167,8 +237,12 @@ export function ConceptC() {
               setLookback={setLookback}
               onScan={startScan}
               onBack={() => go("home")}
+              onManual={() => go("manual")}
               showToast={showToast}
             />
+          )}
+          {screen === "manual" && (
+            <AddByHand text={pasted} setText={setPasted} onAdd={addManual} onBack={() => go("connect")} />
           )}
           {screen === "scan" && (
             <Scan
@@ -176,9 +250,12 @@ export function ConceptC() {
               variant={scanVariant}
               lookback={lookback}
               connections={connections}
+              total={inboxRows.length}
+              emailTotal={inboxRows.filter((x) => x.source !== "gallery").length}
+              galleryTotal={inboxRows.filter((x) => x.source !== "email").length}
               onReview={(found) => {
                 // Stopped early: only the people found so far go to review.
-                if (found < FOUND.length) setRows(freshRows().slice(0, found));
+                if (found < inboxRows.length) setRows(freshRows(inbox).slice(0, found));
                 go("review");
               }}
               onRetry={() => {
@@ -215,7 +292,8 @@ export function ConceptC() {
                 setAddedIds([]);
                 setHomeState("empty");
                 go("home");
-                setTimeout(() => showToast(`Removed ${prev.length} clients added from your email and gallery tool.`, () => {
+                const byHand = rows.some((x) => prev.includes(x.id) && x.source === "manual");
+                setTimeout(() => showToast(`Removed ${prev.length} clients${byHand ? " you added" : " added from your email and gallery tool"}.`, () => {
                   setAddedIds(prev);
                   go("clients");
                 }));
