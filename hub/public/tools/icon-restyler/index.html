@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Icon Restyler</title>
+<!-- Radix Themes supplies every colour, radius, shadow, font and space token below (same theme as the design hub). -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@radix-ui/themes@3.3.0/styles.css">
+<style>
+/* Built on Radix Themes 3.3 (accent tomato, gray olive, radius medium), the same design system as the design hub.
+   Colours, radii, shadows, type and motion come from Radix tokens. The icon paper (--cv) is the user's own choice of background.
+   Light or dark follows the paper: Night switches the app to Radix's dark theme. */
+.radix-themes{--paper:var(--color-background);--ink:var(--gray-12);--mute:var(--gray-11);--card:var(--color-panel-solid);--line:var(--gray-a6);--plane:var(--gray-a3);--pill:var(--radius-3);--soft:var(--accent-a3);--softInk:var(--accent-12)}
+body.dark-theme .ed{background:var(--gray-1);box-shadow:var(--shadow-4)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--cv,var(--paper));color:var(--ink);font-family:var(--default-font-family);font-size:var(--font-size-2);line-height:var(--line-height-2);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus-8);outline-offset:2px}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--cv);color:var(--cvInk)}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));z-index:5;color:var(--ink)}
+.grow{flex:1}
+.pill{height:var(--space-7);border-radius:var(--pill);border:0;box-shadow:inset 0 0 0 1px var(--gray-a7);background:var(--color-surface);color:var(--ink);padding:0 var(--space-3);font:inherit;font-size:var(--font-size-2)}
+select.pill{appearance:none;-webkit-appearance:none;padding-right:34px;font-weight:var(--font-weight-medium);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;max-width:52vw}
+input.pill{width:150px}input.name{font-weight:600;flex:1 1 0;width:0;max-width:280px;padding:0 12px}
+.tl,.tr{display:flex;align-items:center;gap:8px;min-width:0}.tr{justify-content:flex-end}
+.seg{display:inline-flex;align-items:center;padding:2px;gap:2px;flex:none}
+.seg.pill{background:var(--gray-a3);box-shadow:none}
+.seg button{border:0;background:none;border-radius:calc(var(--pill) - 2px);padding:0 var(--space-3);height:calc(var(--space-7) - 4px);color:var(--ink);font-size:var(--font-size-2)}
+.seg button[aria-pressed=true]{background:var(--color-panel-solid);box-shadow:0 0 0 1px var(--gray-a4),var(--shadow-1);font-weight:var(--font-weight-medium)}
+.ib{width:var(--space-7);height:var(--space-7);flex:none;border-radius:var(--pill);border:0;background:var(--gray-a3);display:grid;place-items:center;color:var(--gray-12);padding:0}
+.ib:hover{background:var(--gray-a4)}
+.ib svg{width:15px;height:15px}
+.save{height:var(--space-7);border-radius:var(--pill);border:0;background:var(--soft);color:var(--softInk);padding:0 var(--space-4);font-weight:var(--font-weight-medium)}
+.stage{flex:1;position:relative;overflow:auto;padding:6px max(14px,3vw) 190px}
+.grid{max-width:1080px;margin:8px auto 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--sz)*1px + 44px),1fr));gap:2px}
+.cell{border:0;background:none;border-radius:var(--radius-4);padding:16px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;color:inherit}
+.cell:hover{background:var(--gray-a3)}
+.cell[aria-current=true]{background:var(--accent-a3);box-shadow:inset 0 0 0 1px var(--accent-a6)}
+.cell .tag{font-style:normal;font-size:var(--font-size-1);font-weight:var(--font-weight-medium);line-height:1;padding:3px 7px;margin-top:-4px;border-radius:var(--radius-2);background:var(--gray-a3);color:var(--gray-11);white-space:nowrap}
+.cell span{font-size:var(--font-size-1);color:var(--gray-11);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cell svg,.cmp svg,.pv svg,.vb svg,.dpv svg,.act svg{display:block;overflow:visible}
+.tilt .cell svg,.tilt .cmp svg{transform:perspective(var(--per)) rotateY(var(--ty)) rotateX(calc(var(--ty)*.5))}
+.cmpgrid{max-width:1080px;margin:8px auto 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.cmp{border-radius:var(--radius-4);padding:var(--space-5) var(--space-3) var(--space-4);display:flex;flex-direction:column;align-items:center;gap:var(--space-2);text-align:center;background:var(--color-panel-solid);box-shadow:0 0 0 1px var(--gray-a5)}
+.cmp b{font-weight:var(--font-weight-bold);font-size:var(--font-size-2);color:var(--gray-12)}.cmp small{color:var(--gray-11);font-size:var(--font-size-1)}
+.cmp button{font-size:var(--font-size-1);height:var(--space-6);padding:0 var(--space-3);border:0;box-shadow:inset 0 0 0 1px var(--gray-a8);border-radius:var(--radius-2);background:none;color:var(--gray-12)}
+.empty{max-width:420px;margin:12vh auto 0;text-align:center}
+.empty h2{font-weight:var(--font-weight-bold);font-size:var(--font-size-6);margin:0 0 var(--space-2);color:var(--gray-12)}
+.empty p{color:var(--gray-11);margin:0 0 var(--space-4)}
+.empty button{height:var(--space-8);border-radius:var(--pill);border:0;background:var(--soft);color:var(--softInk);padding:0 var(--space-5);font-weight:var(--font-weight-medium)}
+/* draw */
+.drawwrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 12px 120px;gap:10px}
+.drow,.ed{width:min(100%,calc(100dvh - 250px),680px)}
+.dact{display:flex;align-items:center;gap:2px;padding:4px;border-radius:var(--radius-4);background:var(--card);border:0;box-shadow:var(--shadow-3);max-width:100%;overflow-x:auto;scrollbar-width:none;flex:none}
+.dact::-webkit-scrollbar{display:none}
+.dact button{width:var(--space-7);height:var(--space-7);flex:none;border:0;border-radius:var(--radius-2);background:none;color:var(--ink);display:grid;place-items:center;padding:0}
+.dact button svg{width:15px;height:15px}
+.dact button:hover:not(:disabled){background:var(--plane)}
+.dact button:disabled{opacity:.28;cursor:default}
+.dact .dsep{width:1px;height:20px;background:var(--line);margin:0 3px;flex:none}
+.dcount{font-size:13px;font-weight:600;color:var(--mute);padding:0 4px 0 8px;white-space:nowrap}.dcount:empty{display:none}
+.drow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.drow .tx{font-size:12.5px;opacity:.7;line-height:1.35}
+.dpv{display:flex;gap:12px;align-items:flex-end;flex:none;padding:8px 12px;border-radius:var(--radius-3);background:var(--gray-a3)}
+.ed{position:relative;aspect-ratio:1;background:var(--color-panel-solid);border-radius:var(--radius-5);box-shadow:var(--shadow-4);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.ed svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.ed svg.selmode{cursor:default}.ed .vis{pointer-events:none}.ed .shp{cursor:move}.ed .shp:hover{stroke:var(--accent-a5)}.ed .anc,.ed .hnd{cursor:grab}.ed svg *{user-select:none;-webkit-user-select:none}
+/* tray */
+.tray{position:fixed;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);border-radius:var(--radius-6) var(--radius-6) 0 0;box-shadow:var(--shadow-5);z-index:6;display:flex;flex-direction:column;padding:0 0 env(safe-area-inset-bottom);max-height:88dvh}
+.handle{border:0;background:none;padding:10px 0 4px;width:100%;display:grid;place-items:center;cursor:grab;flex:none}
+.handle span{width:var(--space-8);height:4px;border-radius:var(--radius-thumb);background:var(--gray-a6)}
+.trow{display:flex;align-items:center;gap:4px;padding:2px 14px 12px;overflow-x:auto;scrollbar-width:none;justify-content:safe center;flex:none}
+.trow::-webkit-scrollbar{display:none}
+.tsec{display:flex;align-items:center;gap:4px;flex:none}
+.tool{width:56px;height:56px;border-radius:var(--radius-3);border:0;background:none;color:var(--gray-11);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex:none;font-size:var(--font-size-1);padding:0}
+.tool svg{width:15px;height:15px}
+.tool[aria-pressed=true]{background:var(--accent-a3);color:var(--accent-12)}
+.tool:hover{background:var(--gray-a3);color:var(--gray-12)}
+.trow #openSheet{position:sticky;right:-14px;background:var(--card);box-shadow:-12px 0 12px -4px var(--card)}
+.dv{width:1px;height:var(--space-7);background:var(--gray-a6);margin:0 8px;flex:none}
+.sw{width:30px;height:30px;border-radius:50%;border:0;flex:none;box-shadow:inset 0 0 0 1px var(--gray-a6);margin:0 3px;padding:0}
+.sw[aria-pressed=true]{outline:2px solid var(--accent-9);outline-offset:2px}
+.swc{position:relative;background:conic-gradient(#e5484d,#f0b429,#46a758,#3e8fd8,#8e4ec6,#e5484d)}
+.swc input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.tgt{position:relative;width:44px;height:44px;border:0;background:none;flex:none;padding:0;margin-right:2px}
+.tgt i{position:absolute;width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 2px var(--card),inset 0 0 0 1px #8885}
+.tgt i:first-child{left:4px;top:4px;z-index:2}.tgt i:last-child{right:4px;bottom:4px}
+.tgt[data-t=c2] i:first-child{z-index:1}.tgt[data-t=c2] i:last-child{z-index:2}
+.vb{width:56px;height:60px;border-radius:var(--radius-3);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--gray-11);font-size:var(--font-size-1);flex:none;padding:0}
+.vb .chip{width:34px;height:34px;border-radius:var(--radius-2);box-shadow:inset 0 0 0 1px var(--gray-a5);background:var(--cv);display:grid;place-items:center}
+.vb[aria-pressed=true]{background:var(--accent-a3);color:var(--accent-12)}
+/* floating action pill */
+.act{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 112px);background:var(--card);color:var(--ink);border:0;border-radius:var(--radius-4);padding:6px 6px 6px 12px;display:flex;align-items:center;gap:6px;box-shadow:var(--shadow-4);max-width:calc(100vw - 16px);overflow-x:auto;white-space:nowrap;z-index:6;scrollbar-width:none;font-size:var(--font-size-2)}
+.act .nm{font-weight:var(--font-weight-bold);margin-right:4px}
+.act button{height:var(--space-6);border-radius:var(--radius-2);padding:0 var(--space-3);border:0;box-shadow:inset 0 0 0 1px var(--gray-a8);background:none;color:var(--gray-12);font-size:var(--font-size-2);flex:none}
+.act button.pri{background:var(--soft);color:var(--softInk);box-shadow:none;font-weight:var(--font-weight-medium)}
+/* sheet */
+.sheet{display:flex;flex-direction:column;border-top:1px solid var(--line);min-height:0;flex:1;color:var(--ink);overflow:hidden;transition:max-height 300ms cubic-bezier(.2,.8,.2,1);max-height:62dvh}
+.sheet[data-open=false]{max-height:0;border-top:0}
+.sheet .body{max-width:760px;width:100%;margin:0 auto}
+.sheet .shead{max-width:760px;width:100%;margin:0 auto}
+.sheet .ib{background:transparent;color:var(--ink)}
+.sheet .cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.sheet .cards.c3,.sheet .cards.c4{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+.sheet input[type=color]{background:none}
+.shead{display:flex;align-items:center;gap:4px;padding:10px 10px 0 14px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.tabs button{border:0;background:none;padding:10px var(--space-2) 12px;font-size:var(--font-size-2);border-bottom:2px solid transparent;color:var(--gray-11);white-space:nowrap}
+.tabs button:hover{color:var(--gray-12)}
+.tabs button[aria-selected=true]{color:var(--gray-12);border-bottom-color:var(--accent-indicator);font-weight:var(--font-weight-medium)}
+.body{padding:16px 18px 28px;display:flex;flex-direction:column;gap:20px;overflow:auto;flex:1}
+.grab{display:none}
+.hint{color:var(--gray-11);font-size:var(--font-size-1);margin:-10px 0 0}
+.lbl{font-size:var(--font-size-2);font-weight:var(--font-weight-medium);margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.lbl output,.lbl .lnk{font-weight:var(--font-weight-regular);color:var(--gray-11);font-variant-numeric:tabular-nums}
+.lnk{border:0;background:none;padding:0;text-decoration:underline;font-size:var(--font-size-1);color:var(--accent-11)!important}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.cards.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{border:0;box-shadow:0 0 0 1px var(--gray-a5);background:var(--card);border-radius:var(--radius-4);padding:var(--space-2);text-align:left;display:flex;flex-direction:column;gap:7px}
+.card:hover{box-shadow:0 0 0 1px var(--gray-a7)}
+.card[aria-pressed=true]{background:var(--accent-a2);box-shadow:0 0 0 2px var(--accent-9)}
+.card .pv{display:flex;gap:8px;align-items:center;justify-content:center;min-height:52px;background:var(--gray-a2);color:var(--gray-12);border-radius:var(--radius-2);padding:8px}
+.card b{font-size:var(--font-size-2);font-weight:var(--font-weight-medium);line-height:1.2}.card small{color:var(--gray-11);font-size:var(--font-size-1);line-height:1.35}
+.cards.c3 .card,.cards.c4 .card{align-items:center;text-align:center;padding:8px}
+input[type=range]{width:100%;accent-color:var(--accent-9);height:28px;margin:0}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.colors label{display:flex;align-items:center;gap:10px;font-size:var(--font-size-2);border:0;box-shadow:inset 0 0 0 1px var(--gray-a7);border-radius:var(--radius-3);padding:6px 8px}
+input[type=color]{width:34px;height:30px;border:0;padding:0;background:none}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:var(--font-size-2)}
+.chk input{width:16px;height:16px;margin-top:2px;accent-color:var(--accent-9)}
+.chk small{display:block;color:var(--gray-11);font-size:var(--font-size-1)}
+details{font-size:var(--font-size-2)}summary{cursor:pointer;font-weight:var(--font-weight-medium);min-height:32px}
+textarea{width:100%;font-family:var(--code-font-family);font-size:var(--font-size-1);line-height:1.45;background:var(--color-surface);color:var(--gray-12);border:0;box-shadow:inset 0 0 0 1px var(--gray-a7);border-radius:var(--radius-3);padding:10px;min-height:170px;margin:8px 0}
+.err{color:var(--accent-11);font-size:var(--font-size-1)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-size:var(--font-size-2);height:var(--space-7);padding:0 var(--space-3);border:0;box-shadow:inset 0 0 0 1px var(--gray-a8);background:none;color:var(--gray-12);border-radius:var(--radius-3)}
+.btn:hover{background:var(--gray-a2)}
+.btn.pri{background:var(--soft);color:var(--softInk);box-shadow:none;font-weight:var(--font-weight-medium)}
+/* menu */
+.menu{position:fixed;top:60px;right:14px;z-index:9;background:var(--card);color:var(--ink);border:0;border-radius:var(--radius-4);box-shadow:var(--shadow-5);padding:var(--space-2);min-width:230px;display:flex;flex-direction:column}
+.menu button,.menu label{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:0 var(--space-3);border-radius:var(--radius-2);font-size:var(--font-size-2);min-height:var(--space-7)}
+.menu button:hover,.menu label:hover{background:var(--accent-9);color:var(--accent-contrast)}
+.menu hr{border:0;border-top:1px solid var(--gray-a6);margin:6px 4px}
+.menu .mh{font-size:var(--font-size-1);color:var(--gray-11);padding:6px 12px 2px}
+.menu .seg{margin:4px 8px 6px;background:var(--gray-a3);border-radius:var(--pill)}
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 170px);left:50%;transform:translateX(-50%);background:var(--gray-12);color:var(--gray-1);padding:10px 16px;border-radius:var(--radius-3);font-size:var(--font-size-2);opacity:0;pointer-events:none;transition:opacity 200ms;z-index:10}
+.toast.on{opacity:1}
+@media(max-width:700px){
+  .sheet{max-height:66dvh}
+  .shead{padding-top:4px}
+  .hide-s{display:none}
+  .save{padding:0 14px}.top{gap:6px;grid-template-columns:auto minmax(0,1fr) auto}#mode{order:-1}.tl,.tr{gap:6px}.app[data-mode=draw] #paper{display:none}
+  .seg button{padding:0 var(--space-2)}
+  select.pill{max-width:38vw}
+  .sw{width:28px;height:28px;margin:0 2px}
+  .stage{padding-bottom:190px}
+  .drawwrap{padding-bottom:116px}
+  .drow,.ed{width:min(100%,calc(100dvh - 250px))}
+  .dact{gap:0;padding:3px}.dcount{display:none}.dact button{width:32px;height:32px}.dact .dsep{margin:0 2px}
+  .tool,.vb{width:48px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="radix-themes" data-accent-color="tomato" data-gray-color="olive" data-radius="medium" data-scaling="90%" data-has-background="false">
+<div class="app" id="app">
+  <header class="top">
+    <div class="tl"><select class="pill" id="lib" aria-label="Library"></select>
+    <input class="pill name" id="dname" placeholder="Untitled icon" maxlength="40" aria-label="Icon name" hidden>
+    <input class="pill hide-s" type="search" id="q" placeholder="Find" aria-label="Find an icon">
+    </div>
+    <div class="seg pill" id="mode" role="group" aria-label="Mode"><button type="button" data-v="grid">Icons</button><button type="button" data-v="draw">Draw</button></div>
+    <div class="tr"><button class="ib" id="paper" type="button" aria-label="Switch light or dark" title="Light or dark"></button>
+    <button class="ib" id="undo" type="button" aria-label="Undo" title="Undo"><svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M4.85355 2.14645C5.04882 2.34171 5.04882 2.65829 4.85355 2.85355L3.70711 4H9C11.4853 4 13.5 6.01472 13.5 8.5C13.5 10.9853 11.4853 13 9 13H5C4.72386 13 4.5 12.7761 4.5 12.5C4.5 12.2239 4.72386 12 5 12H9C10.933 12 12.5 10.433 12.5 8.5C12.5 6.567 10.933 5 9 5H3.70711L4.85355 6.14645C5.04882 6.34171 5.04882 6.65829 4.85355 6.85355C4.65829 7.04882 4.34171 7.04882 4.14645 6.85355L2.14645 4.85355C1.95118 4.65829 1.95118 4.34171 2.14645 4.14645L4.14645 2.14645C4.34171 1.95118 4.65829 1.95118 4.85355 2.14645Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg></button>
+    <button class="ib" id="more" type="button" aria-label="More" title="More" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M3.625 7.5C3.625 8.12132 3.12132 8.625 2.5 8.625C1.87868 8.625 1.375 8.12132 1.375 7.5C1.375 6.87868 1.87868 6.375 2.5 6.375C3.12132 6.375 3.625 6.87868 3.625 7.5ZM8.625 7.5C8.625 8.12132 8.12132 8.625 7.5 8.625C6.87868 8.625 6.375 8.12132 6.375 7.5C6.375 6.87868 6.87868 6.375 7.5 6.375C8.12132 6.375 8.625 6.87868 8.625 7.5ZM12.5 8.625C13.1213 8.625 13.625 8.12132 13.625 7.5C13.625 6.87868 13.1213 6.375 12.5 6.375C11.8787 6.375 11.375 6.87868 11.375 7.5C11.375 8.12132 11.8787 8.625 12.5 8.625Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg></button>
+    <button class="save" id="dsave" type="button" hidden>Save</button></div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div id="canvas"><p class="empty" id="loading">Loading icons…</p></div>
+    <div class="drawwrap" id="draw" hidden>
+      <div class="drow" hidden><div class="tx"><div id="dtip"></div><div id="dsrc" hidden></div></div><div class="dpv" id="dpv"></div></div>
+      <div class="dact" id="dact" role="toolbar" aria-label="Shape actions">
+        <span class="dcount" id="dcount" aria-live="polite"></span>
+        <button type="button" data-a="all" title="Select all" aria-label="Select all"><svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M5.5 2L4.87935 2C4.47687 1.99999 4.14469 1.99999 3.87409 2.0221C3.59304 2.04506 3.33469 2.09434 3.09202 2.21799C2.7157 2.40973 2.40973 2.7157 2.21799 3.09202C2.09434 3.33469 2.04506 3.59304 2.0221 3.87409C1.99999 4.14468 1.99999 4.47686 2 4.87933V4.87935V5.5C2 5.77614 2.22386 6 2.5 6C2.77614 6 3 5.77614 3 5.5V4.9C3 4.47171 3.00039 4.18056 3.01878 3.95552C3.03669 3.73631 3.06915 3.62421 3.10899 3.54601C3.20487 3.35785 3.35785 3.20487 3.54601 3.10899C3.62421 3.06915 3.73631 3.03669 3.95552 3.01878C4.18056 3.00039 4.47171 3 4.9 3H5.5C5.77614 3 6 2.77614 6 2.5C6 2.22386 5.77614 2 5.5 2ZM13 9.5C13 9.22386 12.7761 9 12.5 9C12.2239 9 12 9.22386 12 9.5V10.1C12 10.5283 11.9996 10.8194 11.9812 11.0445C11.9633 11.2637 11.9309 11.3758 11.891 11.454C11.7951 11.6422 11.6422 11.7951 11.454 11.891C11.3758 11.9309 11.2637 11.9633 11.0445 11.9812C10.8194 11.9996 10.5283 12 10.1 12H9.5C9.22386 12 9 12.2239 9 12.5C9 12.7761 9.22386 13 9.5 13H10.1206C10.5231 13 10.8553 13 11.1259 12.9779C11.407 12.9549 11.6653 12.9057 11.908 12.782C12.2843 12.5903 12.5903 12.2843 12.782 11.908C12.9057 11.6653 12.9549 11.407 12.9779 11.1259C13 10.8553 13 10.5232 13 10.1207V10.1207V10.1207V10.1206V9.5ZM2.5 9C2.77614 9 3 9.22386 3 9.5V10.1C3 10.5283 3.00039 10.8194 3.01878 11.0445C3.03669 11.2637 3.06915 11.3758 3.10899 11.454C3.20487 11.6422 3.35785 11.7951 3.54601 11.891C3.62421 11.9309 3.73631 11.9633 3.95552 11.9812C4.18056 11.9996 4.47171 12 4.9 12H5.5C5.77614 12 6 12.2239 6 12.5C6 12.7761 5.77614 13 5.5 13H4.87935C4.47687 13 4.14469 13 3.87409 12.9779C3.59304 12.9549 3.33469 12.9057 3.09202 12.782C2.7157 12.5903 2.40973 12.2843 2.21799 11.908C2.09434 11.6653 2.04506 11.407 2.0221 11.1259C1.99999 10.8553 1.99999 10.5231 2 10.1207V10.1206V10.1V9.5C2 9.22386 2.22386 9 2.5 9ZM10.1 3C10.5283 3 10.8194 3.00039 11.0445 3.01878C11.2637 3.03669 11.3758 3.06915 11.454 3.10899C11.6422 3.20487 11.7951 3.35785 11.891 3.54601C11.9309 3.62421 11.9633 3.73631 11.9812 3.95552C11.9996 4.18056 12 4.47171 12 4.9V5.5C12 5.77614 12.2239 6 12.5 6C12.7761 6 13 5.77614 13 5.5V4.87935V4.87934C13 4.47686 13 4.14468 12.9779 3.87409C12.9549 3.59304 12.9057 3.33469 12.782 3.09202C12.5903 2.7157 12.2843 2.40973 11.908 2.21799C11.6653 2.09434 11.407 2.04506 11.1259 2.0221C10.8553 1.99999 10.5231 1.99999 10.1206 2L10.1 2H9.5C9.22386 2 9 2.22386 9 2.5C9 2.77614 9.22386 3 9.5 3H10.1Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg></button>
+        <span class="dsep"></span>
+        <button type="button" data-a="union" title="Union: merge into one shape" aria-label="Union"><svg viewBox="0 0 24 24"><path d="M3.5 3.5h11v6h6v11h-11v-6h-6z" fill="currentColor"/></svg></button>
+        <button type="button" data-a="subtract" title="Subtract: cut the top shapes out of the bottom one" aria-label="Subtract"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3.5 3.5h11v6h-5v5h-6z" fill="currentColor" stroke="none"/><rect x="9.5" y="9.5" width="11" height="11" stroke-dasharray="2 1.6"/></svg></button>
+        <button type="button" data-a="intersect" title="Intersect: keep only the overlap" aria-label="Intersect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="3.5" width="11" height="11" stroke-dasharray="2 1.6"/><rect x="9.5" y="9.5" width="11" height="11" stroke-dasharray="2 1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="currentColor" stroke="none"/></svg></button>
+        <button type="button" data-a="exclude" title="Exclude: remove the overlap" aria-label="Exclude"><svg viewBox="0 0 24 24"><path d="M3.5 3.5h11v6h-5v5h-6zM14.5 9.5h6v11h-11v-6h5z" fill="currentColor"/><rect x="9.5" y="9.5" width="5" height="5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        <span class="dsep"></span>
+        <button type="button" data-a="join" title="Join lines, or close one line into a shape" aria-label="Join"><svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M8.51194 3.00541C9.18829 2.54594 10.0435 2.53694 10.6788 2.95419C10.8231 3.04893 10.9771 3.1993 11.389 3.61119C11.8009 4.02307 11.9513 4.17714 12.046 4.32141C12.4633 4.95675 12.4543 5.81192 11.9948 6.48827C11.8899 6.64264 11.7276 6.80811 11.3006 7.23511L10.6819 7.85383C10.4867 8.04909 10.4867 8.36567 10.6819 8.56093C10.8772 8.7562 11.1938 8.7562 11.389 8.56093L12.0077 7.94221L12.0507 7.89929C12.4203 7.52976 12.6568 7.2933 12.822 7.0502C13.4972 6.05623 13.5321 4.76252 12.8819 3.77248C12.7233 3.53102 12.4922 3.30001 12.1408 2.94871L12.0961 2.90408L12.0515 2.85942C11.7002 2.508 11.4692 2.27689 11.2277 2.11832C10.2377 1.46813 8.94398 1.50299 7.95001 2.17822C7.70691 2.34336 7.47044 2.57991 7.1009 2.94955L7.058 2.99247L6.43928 3.61119C6.24401 3.80645 6.24401 4.12303 6.43928 4.31829C6.63454 4.51355 6.95112 4.51355 7.14638 4.31829L7.7651 3.69957C8.1921 3.27257 8.35757 3.11027 8.51194 3.00541ZM4.31796 7.14672C4.51322 6.95146 4.51322 6.63487 4.31796 6.43961C4.12269 6.24435 3.80611 6.24435 3.61085 6.43961L2.99213 7.05833L2.94922 7.10124C2.57957 7.47077 2.34303 7.70724 2.17788 7.95035C1.50265 8.94432 1.4678 10.238 2.11799 11.2281C2.27656 11.4695 2.50766 11.7005 2.8591 12.0518L2.90374 12.0965L2.94837 12.1411C3.29967 12.4925 3.53068 12.7237 3.77214 12.8822C4.76219 13.5324 6.05589 13.4976 7.04986 12.8223C7.29296 12.6572 7.52943 12.4206 7.89896 12.051L7.89897 12.051L7.94188 12.0081L8.5606 11.3894C8.75586 11.1941 8.75586 10.8775 8.5606 10.6823C8.36533 10.487 8.04875 10.487 7.85349 10.6823L7.23477 11.301C6.80777 11.728 6.6423 11.8903 6.48794 11.9951C5.81158 12.4546 4.95642 12.4636 4.32107 12.0464C4.17681 11.9516 4.02274 11.8012 3.61085 11.3894C3.19896 10.9775 3.0486 10.8234 2.95385 10.6791C2.53661 10.0438 2.54561 9.18863 3.00507 8.51227C3.10993 8.35791 3.27224 8.19244 3.69924 7.76544L4.31796 7.14672ZM9.62172 6.08558C9.81698 5.89032 9.81698 5.57373 9.62172 5.37847C9.42646 5.18321 9.10988 5.18321 8.91461 5.37847L5.37908 8.91401C5.18382 9.10927 5.18382 9.42585 5.37908 9.62111C5.57434 9.81637 5.89092 9.81637 6.08619 9.62111L9.62172 6.08558Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg></button>
+        <button type="button" data-a="dup" title="Duplicate" aria-label="Duplicate"><svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M1 9.50006C1 10.3285 1.67157 11.0001 2.5 11.0001H4L4 10.0001H2.5C2.22386 10.0001 2 9.7762 2 9.50006L2 2.50006C2 2.22392 2.22386 2.00006 2.5 2.00006L9.5 2.00006C9.77614 2.00006 10 2.22392 10 2.50006V4.00002H5.5C4.67158 4.00002 4 4.67159 4 5.50002V12.5C4 13.3284 4.67158 14 5.5 14H12.5C13.3284 14 14 13.3284 14 12.5V5.50002C14 4.67159 13.3284 4.00002 12.5 4.00002H11V2.50006C11 1.67163 10.3284 1.00006 9.5 1.00006H2.5C1.67157 1.00006 1 1.67163 1 2.50006V9.50006ZM5 5.50002C5 5.22388 5.22386 5.00002 5.5 5.00002H12.5C12.7761 5.00002 13 5.22388 13 5.50002V12.5C13 12.7762 12.7761 13 12.5 13H5.5C5.22386 13 5 12.7762 5 12.5V5.50002Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg></button>
+        <button type="button" data-a="fliph" title="Flip across" aria-label="Flip horizontally"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 6 3 18h6z" fill="currentColor"/><path d="m15 6 6 12h-6z"/></svg></button>
+        <button type="button" data-a="flipv" title="Flip up and down" aria-label="Flip vertically"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 12h18" stroke-dasharray="2 2"/><path d="M6 9 18 3v6z" fill="currentColor"/><path d="m6 15 12 6v-6z"/></svg></button>
+        <button type="button" data-a="delete" title="Delete" aria-label="Delete"><svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M5.5 1C5.22386 1 5 1.22386 5 1.5C5 1.77614 5.22386 2 5.5 2H9.5C9.77614 2 10 1.77614 10 1.5C10 1.22386 9.77614 1 9.5 1H5.5ZM3 3.5C3 3.22386 3.22386 3 3.5 3H5H10H11.5C11.7761 3 12 3.22386 12 3.5C12 3.77614 11.7761 4 11.5 4H11V12C11 12.5523 10.5523 13 10 13H5C4.44772 13 4 12.5523 4 12V4L3.5 4C3.22386 4 3 3.77614 3 3.5ZM5 4H10V12H5V4Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg></button>
+      </div>
+      <div class="ed" id="ed"><svg id="edsvg" viewBox="-2 -2 28 28" aria-label="Drawing board, 24 by 24 grid"></svg></div>
+    </div>
+  </main>
+</div>
+
+<div class="act" id="sel" hidden></div>
+
+<nav class="tray" id="tray" aria-label="Tools">
+  <button type="button" class="handle" id="handle" aria-label="Expand drawer"><span></span></button>
+  <div class="trow">
+  <div class="tsec" id="vars" role="group" aria-label="Variant"></div>
+  <div class="tsec" id="tools" role="group" aria-label="Drawing tools" hidden>
+    <button type="button" class="tool" data-tool="pen"><svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M11.8536 1.14645C11.6583 0.951184 11.3417 0.951184 11.1465 1.14645L3.71455 8.57836C3.62459 8.66832 3.55263 8.77461 3.50251 8.89155L2.04044 12.303C1.9599 12.491 2.00189 12.709 2.14646 12.8536C2.29103 12.9981 2.50905 13.0401 2.69697 12.9596L6.10847 11.4975C6.2254 11.4474 6.3317 11.3754 6.42166 11.2855L13.8536 3.85355C14.0488 3.65829 14.0488 3.34171 13.8536 3.14645L11.8536 1.14645ZM4.42166 9.28547L11.5 2.20711L12.7929 3.5L5.71455 10.5784L4.21924 11.2192L3.78081 10.7808L4.42166 9.28547Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>Pen</button>
+    <button type="button" class="tool" data-tool="select"><svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M3.29227 0.048984C3.47033 -0.032338 3.67946 -0.00228214 3.8274 0.125891L12.8587 7.95026C13.0134 8.08432 13.0708 8.29916 13.0035 8.49251C12.9362 8.68586 12.7578 8.81866 12.5533 8.82768L9.21887 8.97474L11.1504 13.2187C11.2648 13.47 11.1538 13.7664 10.9026 13.8808L8.75024 14.8613C8.499 14.9758 8.20255 14.8649 8.08802 14.6137L6.15339 10.3703L3.86279 12.7855C3.72196 12.934 3.50487 12.9817 3.31479 12.9059C3.1247 12.8301 3 12.6461 3 12.4414V0.503792C3 0.308048 3.11422 0.130306 3.29227 0.048984ZM4 1.59852V11.1877L5.93799 9.14425C6.05238 9.02363 6.21924 8.96776 6.38319 8.99516C6.54715 9.02256 6.68677 9.12965 6.75573 9.2809L8.79056 13.7441L10.0332 13.178L8.00195 8.71497C7.93313 8.56376 7.94391 8.38824 8.03072 8.24659C8.11753 8.10494 8.26903 8.01566 8.435 8.00834L11.2549 7.88397L4 1.59852Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>Select</button>
+    <button type="button" class="tool" data-tool="line"><svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M4.10876 14L9.46582 1H10.8178L5.46074 14H4.10876Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>Line</button>
+    <button type="button" class="tool" data-tool="circle"><svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M0.877075 7.49991C0.877075 3.84222 3.84222 0.877075 7.49991 0.877075C11.1576 0.877075 14.1227 3.84222 14.1227 7.49991C14.1227 11.1576 11.1576 14.1227 7.49991 14.1227C3.84222 14.1227 0.877075 11.1576 0.877075 7.49991ZM7.49991 1.82708C4.36689 1.82708 1.82708 4.36689 1.82708 7.49991C1.82708 10.6329 4.36689 13.1727 7.49991 13.1727C10.6329 13.1727 13.1727 10.6329 13.1727 7.49991C13.1727 4.36689 10.6329 1.82708 7.49991 1.82708Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>Circle</button>
+    <button type="button" class="tool" data-tool="rect"><svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M1 1H1.5H13.5H14V1.5V13.5V14H13.5H1.5H1V13.5V1.5V1ZM2 2V13H13V2H2Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>Square</button>
+  </div>
+  <div class="dv" id="dv1" hidden></div>
+  <div class="tsec" id="dkind" role="group" aria-label="Drawn as" hidden>
+    <button type="button" class="tool" data-v="s"><svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M1.5 3C1.22386 3 1 3.22386 1 3.5C1 3.77614 1.22386 4 1.5 4H13.5C13.7761 4 14 3.77614 14 3.5C14 3.22386 13.7761 3 13.5 3H1.5ZM1 7.5C1 7.22386 1.22386 7 1.5 7H3.5C3.77614 7 4 7.22386 4 7.5C4 7.77614 3.77614 8 3.5 8H1.5C1.22386 8 1 7.77614 1 7.5ZM1 11.5C1 11.2239 1.22386 11 1.5 11C1.77614 11 2 11.2239 2 11.5C2 11.7761 1.77614 12 1.5 12C1.22386 12 1 11.7761 1 11.5ZM3 11.5C3 11.2239 3.22386 11 3.5 11C3.77614 11 4 11.2239 4 11.5C4 11.7761 3.77614 12 3.5 12C3.22386 12 3 11.7761 3 11.5ZM5.5 11C5.22386 11 5 11.2239 5 11.5C5 11.7761 5.22386 12 5.5 12C5.77614 12 6 11.7761 6 11.5C6 11.2239 5.77614 11 5.5 11ZM7 11.5C7 11.2239 7.22386 11 7.5 11C7.77614 11 8 11.2239 8 11.5C8 11.7761 7.77614 12 7.5 12C7.22386 12 7 11.7761 7 11.5ZM9.5 11C9.22386 11 9 11.2239 9 11.5C9 11.7761 9.22386 12 9.5 12C9.77614 12 10 11.7761 10 11.5C10 11.2239 9.77614 11 9.5 11ZM11 11.5C11 11.2239 11.2239 11 11.5 11C11.7761 11 12 11.2239 12 11.5C12 11.7761 11.7761 12 11.5 12C11.2239 12 11 11.7761 11 11.5ZM13.5 11C13.2239 11 13 11.2239 13 11.5C13 11.7761 13.2239 12 13.5 12C13.7761 12 14 11.7761 14 11.5C14 11.2239 13.7761 11 13.5 11ZM6.5 7C6.22386 7 6 7.22386 6 7.5C6 7.77614 6.22386 8 6.5 8H8.5C8.77614 8 9 7.77614 9 7.5C9 7.22386 8.77614 7 8.5 7H6.5ZM11 7.5C11 7.22386 11.2239 7 11.5 7H13.5C13.7761 7 14 7.22386 14 7.5C14 7.77614 13.7761 8 13.5 8H11.5C11.2239 8 11 7.77614 11 7.5Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>Lines</button>
+    <button type="button" class="tool" data-v="f"><svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path opacity=".05" d="M6.78296 13.376C8.73904 9.95284 8.73904 5.04719 6.78296 1.62405L7.21708 1.37598C9.261 4.95283 9.261 10.0472 7.21708 13.624L6.78296 13.376Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path><path opacity=".1" d="M7.28204 13.4775C9.23929 9.99523 9.23929 5.00475 7.28204 1.52248L7.71791 1.2775C9.76067 4.9119 9.76067 10.0881 7.71791 13.7225L7.28204 13.4775Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path><path opacity=".15" d="M7.82098 13.5064C9.72502 9.99523 9.72636 5.01411 7.82492 1.50084L8.26465 1.26285C10.2465 4.92466 10.2451 10.085 8.26052 13.7448L7.82098 13.5064Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path><path opacity=".2" d="M8.41284 13.429C10.1952 9.92842 10.1957 5.07537 8.41435 1.57402L8.85999 1.34729C10.7139 4.99113 10.7133 10.0128 8.85841 13.6559L8.41284 13.429Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path><path opacity=".25" d="M9.02441 13.2956C10.6567 9.8379 10.6586 5.17715 9.03005 1.71656L9.48245 1.50366C11.1745 5.09919 11.1726 9.91629 9.47657 13.5091L9.02441 13.2956Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path><path opacity=".3" d="M9.66809 13.0655C11.1097 9.69572 11.1107 5.3121 9.67088 1.94095L10.1307 1.74457C11.6241 5.24121 11.6231 9.76683 10.1278 13.2622L9.66809 13.0655Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path><path opacity=".35" d="M10.331 12.7456C11.5551 9.52073 11.5564 5.49103 10.3347 2.26444L10.8024 2.0874C12.0672 5.42815 12.0659 9.58394 10.7985 12.9231L10.331 12.7456Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path><path opacity=".4" d="M11.0155 12.2986C11.9938 9.29744 11.9948 5.71296 11.0184 2.71067L11.4939 2.55603C12.503 5.6589 12.502 9.35178 11.4909 12.4535L11.0155 12.2986Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path><path opacity=".45" d="M11.7214 11.668C12.4254 9.01303 12.4262 5.99691 11.7237 3.34116L12.2071 3.21329C12.9318 5.95292 12.931 9.05728 12.2047 11.7961L11.7214 11.668Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path><path opacity=".5" d="M12.4432 10.752C12.8524 8.63762 12.8523 6.36089 12.4429 4.2466L12.9338 4.15155C13.3553 6.32861 13.3554 8.66985 12.9341 10.847L12.4432 10.752Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path><path d="M0.877075 7.49988C0.877075 3.84219 3.84222 0.877045 7.49991 0.877045C11.1576 0.877045 14.1227 3.84219 14.1227 7.49988C14.1227 11.1575 11.1576 14.1227 7.49991 14.1227C3.84222 14.1227 0.877075 11.1575 0.877075 7.49988ZM7.49991 1.82704C4.36689 1.82704 1.82708 4.36686 1.82708 7.49988C1.82708 10.6329 4.36689 13.1727 7.49991 13.1727C10.6329 13.1727 13.1727 10.6329 13.1727 7.49988C13.1727 4.36686 10.6329 1.82704 7.49991 1.82704Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>Filled</button>
+  </div>
+  <div class="dv"></div>
+  <div class="tsec" id="swatches" role="group" aria-label="Colours"></div>
+  <div class="dv"></div>
+  <button type="button" class="tool" id="openSheet" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M5.5 3C4.67157 3 4 3.67157 4 4.5C4 5.32843 4.67157 6 5.5 6C6.32843 6 7 5.32843 7 4.5C7 3.67157 6.32843 3 5.5 3ZM3 5C3.01671 5 3.03323 4.99918 3.04952 4.99758C3.28022 6.1399 4.28967 7 5.5 7C6.71033 7 7.71978 6.1399 7.95048 4.99758C7.96677 4.99918 7.98329 5 8 5H13.5C13.7761 5 14 4.77614 14 4.5C14 4.22386 13.7761 4 13.5 4H8C7.98329 4 7.96677 4.00082 7.95048 4.00242C7.71978 2.86009 6.71033 2 5.5 2C4.28967 2 3.28022 2.86009 3.04952 4.00242C3.03323 4.00082 3.01671 4 3 4H1.5C1.22386 4 1 4.22386 1 4.5C1 4.77614 1.22386 5 1.5 5H3ZM11.9505 10.9976C11.7198 12.1399 10.7103 13 9.5 13C8.28967 13 7.28022 12.1399 7.04952 10.9976C7.03323 10.9992 7.01671 11 7 11H1.5C1.22386 11 1 10.7761 1 10.5C1 10.2239 1.22386 10 1.5 10H7C7.01671 10 7.03323 10.0008 7.04952 10.0024C7.28022 8.8601 8.28967 8 9.5 8C10.7103 8 11.7198 8.8601 11.9505 10.0024C11.9668 10.0008 11.9833 10 12 10H13.5C13.7761 10 14 10.2239 14 10.5C14 10.7761 13.7761 11 13.5 11H12C11.9833 11 11.9668 10.9992 11.9505 10.9976ZM8 10.5C8 9.67157 8.67157 9 9.5 9C10.3284 9 11 9.67157 11 10.5C11 11.3284 10.3284 12 9.5 12C8.67157 12 8 11.3284 8 10.5Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>Style</button>
+</div>
+  <section class="sheet" id="sheet" data-open="false" aria-label="Style settings">
+  <div class="shead">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-t="system">Looks</button>
+      <button type="button" role="tab" data-t="adjust">Adjust</button>
+      <button type="button" role="tab" data-t="shape">Shape</button>
+      <button type="button" role="tab" data-t="style">Style</button>
+    </div>
+    <button class="ib" id="closeSheet" type="button" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M11.7816 4.03157C12.0062 3.80702 12.0062 3.44295 11.7816 3.2184C11.5571 2.99385 11.193 2.99385 10.9685 3.2184L7.50005 6.68682L4.03164 3.2184C3.80708 2.99385 3.44301 2.99385 3.21846 3.2184C2.99391 3.44295 2.99391 3.80702 3.21846 4.03157L6.68688 7.49999L3.21846 10.9684C2.99391 11.193 2.99391 11.557 3.21846 11.7816C3.44301 12.0061 3.80708 12.0061 4.03164 11.7816L7.50005 8.31316L10.9685 11.7816C11.193 12.0061 11.5571 12.0061 11.7816 11.7816C12.0062 11.557 12.0062 11.193 11.7816 10.9684L8.31322 7.49999L11.7816 4.03157Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg></button>
+  </div>
+  <div class="body" data-p="system">
+    <p class="hint" style="margin:0">Ready-made looks. The other tabs fine-tune them.</p>
+    <div class="cards" id="presets"></div>
+    <details><summary>Tokens for developers</summary>
+      <textarea id="tokens" spellcheck="false" aria-label="Design tokens as JSON"></textarea>
+      <div class="err" id="tokerr"></div>
+      <div class="row"><button class="btn pri" id="tokapply" type="button">Apply tokens</button><button class="btn" id="tokcopy" type="button">Copy JSON</button><button class="btn" id="csscopy" type="button">Copy CSS variables</button></div>
+    </details>
+  </div>
+  <div class="body" data-p="adjust" hidden>
+    <div><div class="lbl"><label for="size">Size</label><output data-o="size"></output></div><input type="range" id="size" min="16" max="96" step="1"></div>
+    <div><div class="lbl"><label for="weight">Line weight</label><span><output data-o="weight"></output> <button type="button" class="lnk" id="libw">use library's own</button></span></div><input type="range" id="weight" min="0.5" max="4" step="0.05"></div>
+    <div class="colors"><label><input type="color" id="c1"> Main</label><label><input type="color" id="c2"> Accent</label></div>
+    <p class="hint">The accent colours duotone, offset and gradient styles.</p>
+    <div><div class="lbl"><label for="rot">Rotate</label><output data-o="rot"></output></div><input type="range" id="rot" min="-45" max="45" step="1"></div>
+    <div><div class="lbl"><label for="skew">Slant</label><output data-o="skew"></output></div><input type="range" id="skew" min="-25" max="25" step="1"></div>
+    <div><div class="lbl"><label for="tilt">3D tilt</label><output data-o="tilt"></output></div><input type="range" id="tilt" min="-50" max="50" step="1"></div>
+    <label class="chk"><input type="checkbox" id="flip"> Mirror horizontally</label>
+  </div>
+  <div class="body" data-p="shape" hidden>
+    <div><div class="lbl">Corners</div><div class="cards c3" id="corners"></div></div>
+    <div><div class="lbl"><label for="soft">Soften</label><output data-o="soft"></output></div><input type="range" id="soft" min="0" max="1" step="0.05"></div>
+    <div><div class="lbl">Background shape</div><div class="cards c4" id="conts"></div></div>
+    <div id="contopts" style="display:flex;flex-direction:column;gap:18px">
+      <div id="crrow"><div class="lbl"><label for="cr">Background radius</label><output data-o="cr"></output></div><input type="range" id="cr" min="0" max="50" step="1"></div>
+      <div><div class="lbl"><label for="pad">Padding</label><output data-o="pad"></output></div><input type="range" id="pad" min="0.05" max="0.6" step="0.01"></div>
+      <div class="colors"><label><input type="color" id="cc"> Background</label><span></span></div>
+      <div><div class="lbl"><label for="co">Background opacity</label><output data-o="co"></output></div><input type="range" id="co" min="0" max="1" step="0.05"></div>
+    </div>
+  </div>
+  <div class="body" data-p="style" hidden>
+    <div><div class="lbl">Variant</div><div class="cards c4" id="styles"></div></div>
+    <div id="tonerow"><div class="lbl"><label for="tone">Accent strength</label><output data-o="tone"></output></div><input type="range" id="tone" min="0.1" max="1" step="0.05"></div>
+    <div><div class="lbl">Colour</div><div class="cards" id="paints"></div></div>
+    <label class="chk"><input type="checkbox" id="native"><span>Prefer the library's own versions<small>Phosphor's weights and duotone, Material's rounded and sharp shapes, and solid sets are used when they exist.</small></span></label>
+    <button class="btn" id="reset" type="button" style="align-self:flex-start">Reset every setting</button>
+  </div>
+</section>
+</nav>
+
+
+
+<div class="menu" id="menu" hidden>
+  <div data-for="grid">
+    <div class="mh">Paper</div>
+    <div class="seg" id="cvs" role="group" aria-label="Paper"><button type="button" data-v="#f4f3ef">Warm</button><button type="button" data-v="#ffffff">White</button><button type="button" data-v="#161616">Night</button></div>
+    <hr>
+    <button type="button" id="mcompare">Compare this icon in every library</button>
+    <button type="button" id="mreset">Reset every setting</button>
+  </div>
+  <div data-for="draw">
+    <button type="button" id="dnew">New blank icon</button>
+    <button type="button" id="dcopy">Copy styled SVG</button>
+    <button type="button" id="dcopyraw">Copy plain SVG</button>
+    <hr>
+    <label><input type="checkbox" id="snap" checked style="width:16px;height:16px;accent-color:var(--accent-9)"> Snap to half grid</label>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const LIBS=[
+ {id:'radix',name:'Radix Icons',repo:'radix-ui/icons',lic:'MIT',ver:'1.3.2',count:'330+',vars:'Outline, a few filled',kind:'f',base:1},
+ {id:'lucide',name:'Lucide',repo:'lucide-icons/lucide',lic:'ISC',ver:'1.88.0',count:'2,100+',vars:'Outline',kind:'s',base:2},
+ {id:'tabler',name:'Tabler Icons',repo:'tabler/tabler-icons',lic:'MIT',ver:'3.55.0',count:'5,500+',vars:'Outline, filled',kind:'s',base:2},
+ {id:'phosphor',name:'Phosphor',repo:'phosphor-icons/core',lic:'MIT',ver:'2.1.1',count:'1,500+',vars:'Thin, light, regular, bold, fill, duotone',kind:'f',base:1.5},
+ {id:'heroicons',name:'Heroicons',repo:'tailwindlabs/heroicons',lic:'MIT',ver:'2.2.0',count:'320+',vars:'Outline, solid',kind:'s',base:1.5},
+ {id:'iconoir',name:'Iconoir',repo:'iconoir-icons/iconoir',lic:'MIT',ver:'7.12.2',count:'1,380+',vars:'Regular, some solid',kind:'s',base:1.5},
+ {id:'feather',name:'Feather',repo:'feathericons/feather',lic:'MIT',ver:'4.29.2',count:'287',vars:'Outline',kind:'s',base:2},
+ {id:'bootstrap',name:'Bootstrap Icons',repo:'twbs/icons',lic:'MIT',ver:'1.13.2',count:'2,000+',vars:'Outline, fill',kind:'f',base:1.5},
+ {id:'remix',name:'Remix Icon',repo:'Remix-Design/RemixIcon',lic:'Remix Icon License 1.0',ver:'4.9.1',count:'3,200+',vars:'Line, fill',kind:'f',base:2,warn:'Was Apache 2.0. Since January 2026: free to use and modify, but not to resell or to build a competing icon set.'},
+ {id:'material',name:'Material Symbols',repo:'google/material-design-icons',lic:'Apache 2.0',ver:'0.50.0',count:'3,900+',vars:'Outlined, rounded, sharp, each with fill',kind:'f',base:1.5}];
+const MORE=[['Fluent UI System Icons','microsoft/fluentui-system-icons','MIT'],['Material Design Icons (community)','Templarian/MaterialDesign','Apache 2.0'],['Carbon Icons','carbon-design-system/carbon','Apache 2.0'],['Octicons','primer/octicons','MIT'],['Ionicons','ionic-team/ionicons','MIT'],['Eva Icons','akveo/eva-icons','MIT'],['Font Awesome Free','FortAwesome/Font-Awesome','CC BY 4.0 icons, MIT code'],['Simple Icons (brand logos)','simple-icons/simple-icons','CC0']];
+const L=Object.fromEntries(LIBS.map(l=>[l.id,l]));
+L.mine={id:'mine',name:'My icons',repo:'',lic:'Yours',ver:'',kind:'s',base:2};
+let MINE=[];try{MINE=JSON.parse(localStorage.getItem('icr2-mine')||'[]')||[]}catch(e){}
+const isU=c=>MINE.some(m=>m.id===c);
+const libOf=c=>isU(c)?'mine':view.lib;
+// Radix's own names for the icons that share a concept key, so the Radix grid reads like the Radix Icons site.
+const RN={arrow:'Arrow right',close:'Cross 2',bolt:'Lightning bolt',chat:'Chat bubble',pin:'Drawing pin',mail:'Envelope closed',user:'Person',settings:'Gear',search:'Magnifying glass',edit:'Pencil 1',lock:'Lock closed',phone:'Mobile',share:'Share 1',link:'Link 2'};
+const nameOf=(lib,c)=>lib==='mine'?((MINE.find(m=>m.id===c)||{}).name||'Draft'):lib==='radix'&&RN[c]||NAMES[c];
+const DEF={style:'outline',paint:'flat',native:true,size:36,weight:2,libw:true,c1:'#000000',c2:'#ffe600',tone:0.45,corners:'native',soft:0,rot:0,skew:0,tilt:0,flip:false,cont:'none',cr:24,pad:0.25,cc:'#d8d8d4',co:1};
+const PRESETS=[
+ ['Library default','As each library drew it',{}],
+ ['Studio','Thin, sharp, ink black',{weight:1.25,libw:false,corners:'sharp',c1:'#1a1a19'}],
+ ['Soft','Rounded duotone in circles',{style:'duotone',weight:1.75,libw:false,corners:'round',soft:0.35,c1:'#3b5bdb',c2:'#91a7ff',tone:0.4,cont:'circle',cc:'#e7ecff',pad:0.32}],
+ ['Brutal','Heavy lines, offset shadow',{style:'offset',weight:2.75,libw:false,corners:'sharp',c1:'#000000',c2:'#ffe600'}],
+ ['Ledger','Calm green tiles',{style:'duotone',weight:1.5,libw:false,corners:'round',c1:'#0b3d2e',c2:'#2f9e6f',tone:0.3,cont:'rounded',cr:28,cc:'#e3f2ea',pad:0.3}],
+ ['Playful','Gradient solids, tilted',{style:'solid',paint:'gradient',weight:2,libw:false,corners:'round',soft:0.25,c1:'#ff4d6d',c2:'#ff9f1c',rot:-8}],
+ ['Blueprint','White lines on blue',{weight:1,libw:false,corners:'sharp',c1:'#ffffff',cont:'square',cc:'#1f4fbf',pad:0.3}]];
+const NAMES={home:'Home',search:'Search',settings:'Settings',user:'User',heart:'Heart',star:'Star',bell:'Bell',mail:'Mail',calendar:'Calendar',camera:'Camera',trash:'Trash',edit:'Edit',download:'Download',upload:'Upload',lock:'Lock',cloud:'Cloud',chat:'Chat',folder:'Folder',file:'File',image:'Image',music:'Music',play:'Play',pin:'Map pin',phone:'Phone',cart:'Cart',bookmark:'Bookmark',share:'Share',plus:'Plus',check:'Check',close:'Close',arrow:'Arrow',sun:'Sun',moon:'Moon',globe:'Globe',link:'Link',bolt:'Bolt'};
+const PW={thin:.75,light:1.125,outline:1.5,bold:2.25};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let I=null,S={...DEF},hist=[],uid=0,view={lib:'radix',icon:'home',mode:'grid',tab:'system',q:'',cv:'#ffffff'};
+try{const v=JSON.parse(localStorage.getItem('icr2')||'null');if(v){Object.assign(view,v.view||{})}}catch(e){}
+// no separate My icons list: every saved icon lives in a library, tagged User saved
+if(!L[view.lib]||view.lib==='mine')view.lib=LIBS[0].id;
+if(MINE.some(m=>!L[m.lib]||m.lib==='mine')){MINE.forEach(m=>{if(!L[m.lib]||m.lib==='mine')m.lib=view.lib});try{localStorage.setItem('icr2-mine',JSON.stringify(MINE))}catch(e){}}
+if(!L[view.lib])view.lib='lucide';
+
+/* ---------- rendering engine ---------- */
+function pick(lib,c){
+  const ic=I[lib][c],m=lib==='mine'?{...L.mine,kind:ic.k||'s',base:ic.k==='f'?1.5:2}:L[lib],nat=S.native;let k='outline',base=m.base,note='';
+  if(lib==='material'&&nat&&S.corners!=='native')k=S.corners==='round'?'rounded':'sharp';
+  if(lib==='phosphor'&&nat&&!S.libw){const w=S.weight;k=w<.95?'thin':w<1.3?'light':w<1.9?'outline':'bold';base=PW[k];if(k!=='outline')note='own '+k+' weight'}
+  const out={src:ic[k]||ic.outline,kind:m.kind,base};
+  const fk=lib==='material'?(k==='outline'?'fill':k+'-fill'):'fill';
+  let solid=null;
+  if(ic[fk]&&(nat||m.kind==='f'))solid={src:ic[fk],kind:'f',base:m.base,nat:1};
+  else if(m.kind==='s')solid={src:out.src,kind:'sf',base:out.base,key:lib+'/'+c};
+  const duo=(lib==='phosphor'&&nat&&ic.duotone)?{src:ic.duotone,kind:'f',base:1.5}:null;
+  return {out,solid,duo,note};
+}
+const CUT={};
+function measure(only){const t=document.createElementNS('http://www.w3.org/2000/svg','svg');t.setAttribute('style','position:absolute;left:-9999px;top:0;width:24px;height:24px;visibility:hidden');document.body.appendChild(t);
+  for(const m of [...LIBS,L.mine])if(m.kind==='s'&&I[m.id]&&(!only||only===m.id))for(const c in I[m.id]){const s=I[m.id][c].outline;t.setAttribute('viewBox',s[0]);t.innerHTML=s[1];
+    const ch=[...t.children],bb=ch.map(e=>{try{return e.getBBox()}catch(_){return{x:0,y:0,width:0,height:0}}});let o=0;bb.forEach((b,i)=>{if(b.width*b.height>bb[o].width*bb[o].height)o=i});
+    const B=bb[o],tl=.6,cut=[];bb.forEach((b,i)=>{if(i!==o&&b.x>=B.x-tl&&b.y>=B.y-tl&&b.x+b.width<=B.x+B.width+tl&&b.y+b.height<=B.y+B.height+tl)cut.push(i)});
+    CUT[m.id+'/'+c]={html:ch.map(e=>e.outerHTML),cut}}
+  t.remove()}
+function layer(p,paint,o,sc){
+  const w=S.libw?p.base:S.weight,cap=S.corners==='sharp'?'butt':'round',join=S.corners==='sharp'?'miter':'round';
+  const body=p.src[1].replaceAll('"CC"','"'+paint+'"').replaceAll('data-t="1"','fill="'+S.c2+'" opacity="'+S.tone+'"');
+  let a;
+  if(p.kind==='s'||p.kind==='sf')a=`fill="${p.kind==='sf'?paint:'none'}" stroke="${paint}" stroke-width="${+(w*sc).toFixed(3)}" stroke-linecap="${cap}" stroke-linejoin="${join}" stroke-miterlimit="10"`;
+  else{a=`fill="${paint}"`;if(w>p.base+.01)a+=` stroke="${paint}" stroke-width="${+((w-p.base)*sc).toFixed(3)}" stroke-linejoin="${join}"`}
+  const K=p.kind==='sf'&&CUT[p.key];
+  if(K&&K.cut.length){const mid='m'+(++uid),[x,y,w2,h2]=p.src[0].split(/[\s,]+/).map(Number);
+    const mk=`<mask id="${mid}" maskUnits="userSpaceOnUse" x="${x-w2}" y="${y-h2}" width="${w2*3}" height="${h2*3}"><rect x="${x-w2}" y="${y-h2}" width="${w2*3}" height="${h2*3}" fill="#fff"/><g fill="none" stroke="#000" stroke-width="${+(w*sc).toFixed(3)}" stroke-linecap="${cap}" stroke-linejoin="${join}">${K.cut.map(i=>K.html[i]).join('').replaceAll('"CC"','"#000"')}</g></mask>`;
+    return `${mk}<g${o||''}><g ${a} mask="url(#${mid})">${body}</g></g>`}
+  return `<g ${a}${o||''}>${body}</g>`;
+}
+function svgFor(lib,c,px,info){
+  const P=pick(lib,c),[x,y,w,h]=P.out.src[0].split(/[\s,]+/).map(Number),sc=w/24,id=++uid;
+  const g1=S.paint==='gradient'?`url(#g${id})`:S.c1;
+  let defs='',parts='',src='';
+  if(S.paint==='gradient')defs+=`<linearGradient id="g${id}" gradientUnits="userSpaceOnUse" x1="${x}" y1="${y}" x2="${x+w}" y2="${y+h}"><stop offset="0" stop-color="${S.c1}"/><stop offset="1" stop-color="${S.c2}"/></linearGradient>`;
+  const st=S.style;
+  if(st==='outline'){parts=layer(P.out,g1,'',sc);src=P.note?'Library\'s '+P.note:'Library\'s own outline'}
+  else if(st==='solid'){if(P.solid){parts=layer(P.solid,g1,'',sc);src=P.solid.nat?'Library\'s own solid':'Solid drawn by the app'}else{parts=layer(P.out,g1,'',sc);src='No solid version exists, outline shown'}}
+  else if(st==='duotone'){
+    if(P.duo){parts=layer(P.duo,g1,'',sc);src='Library\'s own duotone'}
+    else{const t=P.solid?layer(P.solid,S.c2,` opacity="${S.tone}"`,sc):'';parts=t+layer(P.out,g1,'',sc);src=P.solid?'Duotone drawn by the app':'No solid version exists, outline only'}}
+  else{const d=1.6*sc,t=P.solid&&!P.solid.nat?layer(P.solid,S.c2,` transform="translate(${d} ${d})"`,sc):layer(P.out,S.c2,` transform="translate(${d} ${d})"`,sc);parts=t+layer(P.out,g1,'',sc);src='Offset shadow drawn by the app'}
+  const wEff=S.libw?P.out.base:S.weight;let f='',fin='SourceGraphic';
+  if(!S.libw&&P.out.kind==='f'&&S.weight<P.out.base-.01){f+=`<feMorphology operator="erode" radius="${+((P.out.base-S.weight)/2*sc).toFixed(3)}" in="SourceGraphic" result="e"/>`;fin='e'}
+  if(S.soft>0){const r=S.soft*.55*Math.min(wEff,2.5)*sc;f+=`<feGaussianBlur in="${fin}" stdDeviation="${+r.toFixed(3)}"/><feComponentTransfer><feFuncA type="linear" slope="7" intercept="-2.6"/></feComponentTransfer>`}
+  if(f)defs+=`<filter id="f${id}" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">${f}</filter>`;
+  const cx=x+w/2,cy=y+h/2;
+  const tf=(S.rot||S.skew||S.flip)?` transform="translate(${cx} ${cy}) rotate(${S.rot}) skewX(${-S.skew}) scale(${S.flip?-1:1} 1) translate(${-cx} ${-cy})"`:'';
+  let vb=[x,y,w,h],cont='';
+  if(S.cont!=='none'){const p=S.pad;vb=[x-p*w,y-p*h,w*(1+2*p),h*(1+2*p)];const r=S.cont==='circle'?vb[2]/2:S.cont==='square'?0:vb[2]*S.cr/100;
+    cont=`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" rx="${+r.toFixed(2)}" fill="${S.cc}" fill-opacity="${S.co}"/>`}
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.map(n=>+n.toFixed(2)).join(' ')}" width="${px}" height="${px}" overflow="visible">${defs?'<defs>'+defs+'</defs>':''}${cont}<g${tf}${f?` filter="url(#f${id})"`:''}>${parts}</g></svg>`;
+  return info?{svg,src}:svg;
+}
+function withS(over,fn){const o=S;S={...S,...over};try{return fn()}finally{S=o}}
+const pvList=()=>{if(view.lib==='mine'&&MINE.length)return MINE.slice(0,3).map(m=>['mine',m.id]);const l=view.lib==='mine'?'lucide':view.lib;return ['home','heart','star'].map(c=>[l,c])};
+const preview=(over,n=3,px=26)=>withS(over,()=>pvList().slice(0,n).map(([l,c])=>svgFor(l,c,px)).join(''));
+
+/* ---------- UI ---------- */
+const SWATCH=['#000000','#8a8984','#ffffff','#c9a27e','#d9542b','#f0b429','#557a80','#8faa7c','#3b5bdb','#c9a3d1'];
+if(!view.cvSet){const dk=document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);view.cv=dk?'#161616':'#ffffff'}
+if(view.mode==='compare'&&!NAMES[view.icon])view.mode='grid';
+const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
+function fitInk(){const dark=view.cv==='#161616';if(dark&&lum(S.c1)<.25)S.c1='#ffffff';else if(!dark&&lum(S.c1)>.85)S.c1='#000000'}
+fitInk();
+view.swt=view.swt||'c1';view.sheet=false;
+const tokens=()=>Object.fromEntries(Object.keys(DEF).map(k=>[k,S[k]]));
+const cssVars=()=>':root {\n'+Object.entries(tokens()).map(([k,v])=>`  --icon-${k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())}: ${k==='size'?v+'px':v};`).join('\n')+'\n}';
+function save(){try{localStorage.setItem('icr2',JSON.stringify({S,view}))}catch(e){}}
+let tmr;function commit(){clearTimeout(tmr);const snap=JSON.stringify(S);tmr=setTimeout(()=>{if(hist[hist.length-1]!==snap)hist.push(snap);if(hist.length>80)hist.shift()},350)}
+function cards(el,key,opts,n){$(el).innerHTML=opts.map(([v,label,sub,over])=>`<button type="button" class="card" data-k="${key}" data-v="${v}" aria-pressed="${String(S[key])===String(v)}"><div class="pv">${preview(over||{[key]:v},n,n===1?34:24)}</div><b>${label}</b>${sub?`<small>${sub}</small>`:''}</button>`).join('')}
+function renderPanel(){
+  const sh=$('sheet');sh.dataset.open=String(!!view.sheet);$('openSheet').setAttribute('aria-pressed',String(!!view.sheet));$('openSheet').setAttribute('aria-expanded',String(!!view.sheet));
+  $('handle').setAttribute('aria-label',view.sheet?'Collapse drawer':'Expand drawer');$('sel').style.visibility=view.sheet?'hidden':'';
+  if(!view.sheet)return;
+  sh.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===view.tab)));
+  sh.querySelectorAll('.body').forEach(b=>b.hidden=b.dataset.p!==view.tab);
+  if(view.tab==='system'){const cur=JSON.stringify(tokens());
+    $('presets').innerHTML=PRESETS.map(([n,d,o],i)=>`<button type="button" class="card" data-preset="${i}" aria-pressed="${JSON.stringify(Object.fromEntries(Object.keys(DEF).map(k=>[k,{...DEF,...o}[k]])))===cur}"><div class="pv">${preview({...DEF,...o},3,26)}</div><b>${n}</b><small>${d}</small></button>`).join('');
+    if(document.activeElement!==$('tokens'))$('tokens').value=JSON.stringify(tokens(),null,2)}
+  if(view.tab==='shape'){
+    cards('corners','corners',[['native','Library'],['round','Round'],['sharp','Sharp']],1);
+    cards('conts','cont',[['none','None'],['circle','Circle'],['rounded','Rounded',null,{cont:'rounded',cr:Math.max(S.cr,18)}],['square','Square']],1);
+    $('contopts').hidden=S.cont==='none';$('crrow').hidden=S.cont!=='rounded'}
+  if(view.tab==='style'){
+    cards('styles','style',[['outline','Outline'],['solid','Solid'],['duotone','Duotone'],['offset','Offset']],1);
+    cards('paints','paint',[['flat','Flat','One colour'],['gradient','Gradient','Main to accent']],2);
+    $('tonerow').hidden=S.style!=='duotone'}
+  for(const k of ['size','weight','tone','soft','rot','skew','tilt','cr','pad','co','c1','c2','cc'])$(k).value=S[k];
+  $('native').checked=S.native;$('flip').checked=S.flip;$('libw').hidden=S.libw;
+  const fmt={size:v=>v+'px',weight:v=>S.libw?"library's own":(+v).toFixed(2),tone:v=>Math.round(v*100)+'%',soft:v=>Math.round(v*100)+'%',rot:v=>v+'°',skew:v=>v+'°',tilt:v=>v+'°',cr:v=>v+'%',pad:v=>Math.round(v*100)+'%',co:v=>Math.round(v*100)+'%'};
+  document.querySelectorAll('output[data-o]').forEach(o=>o.textContent=fmt[o.dataset.o](S[o.dataset.o]));
+}
+const curIcon=()=>view.lib==='mine'?(MINE.some(m=>m.id===view.icon)?['mine',view.icon]:['lucide','home']):[view.lib,NAMES[view.icon]?view.icon:'home'];
+function renderTray(){
+  const draw=view.mode==='draw';
+  $('vars').hidden=draw;$('tools').hidden=!draw;$('dkind').hidden=!draw;$('dv1').hidden=!draw;
+  if(!draw){const [l,c]=curIcon();
+    $('vars').innerHTML=[['outline','Outline'],['solid','Solid'],['duotone','Duotone'],['offset','Offset']].map(([v,n])=>`<button type="button" class="vb" data-style="${v}" aria-pressed="${S.style===v}"><span class="chip">${withS({style:v,cont:'none',rot:0,skew:0},()=>svgFor(l,c,22))}</span>${n}</button>`).join('')}
+  const t=view.swt;
+  $('swatches').innerHTML=`<button type="button" class="tgt" data-t="${t}" id="swt" title="Swatches set the ${t==='c1'?'main':'accent'} colour" aria-label="Swatches set the ${t==='c1'?'main':'accent'} colour. Tap to switch."><i style="background:${S.c1}"></i><i style="background:${S.c2}"></i></button>`+SWATCH.map(c=>`<button type="button" class="sw" data-sw="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${S[t].toLowerCase()===c}"></button>`).join('')+`<label class="sw swc" aria-label="Custom colour" title="Custom colour"><input type="color" id="swcustom" value="${S[t]}"></label>`;
+}
+function renderTop(){
+  const draw=view.mode==='draw';$('app').dataset.mode=draw?'draw':'grid';
+  $('lib').hidden=draw;$('q').hidden=draw||view.mode==='compare'||(view.lib==='mine'&&!MINE.length);$('dname').hidden=!draw;$('dsave').hidden=!draw;
+  $('lib').value=view.lib;
+  $('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(draw?b.dataset.v==='draw':b.dataset.v==='grid')));
+  document.querySelectorAll('#menu [data-for]').forEach(m=>m.hidden=(m.dataset.for==='draw')!==draw);
+  $('cvs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===view.cv)));
+  $('mcompare').hidden=view.lib==='mine'||isU(view.icon);
+  $('paper').innerHTML=view.cv==='#161616'?'<svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M7.5 0C7.77614 0 8 0.223858 8 0.5V2.5C8 2.77614 7.77614 3 7.5 3C7.22386 3 7 2.77614 7 2.5V0.5C7 0.223858 7.22386 0 7.5 0ZM2.1967 2.1967C2.39196 2.00144 2.70854 2.00144 2.90381 2.1967L4.31802 3.61091C4.51328 3.80617 4.51328 4.12276 4.31802 4.31802C4.12276 4.51328 3.80617 4.51328 3.61091 4.31802L2.1967 2.90381C2.00144 2.70854 2.00144 2.39196 2.1967 2.1967ZM0.5 7C0.223858 7 0 7.22386 0 7.5C0 7.77614 0.223858 8 0.5 8H2.5C2.77614 8 3 7.77614 3 7.5C3 7.22386 2.77614 7 2.5 7H0.5ZM2.1967 12.8033C2.00144 12.608 2.00144 12.2915 2.1967 12.0962L3.61091 10.682C3.80617 10.4867 4.12276 10.4867 4.31802 10.682C4.51328 10.8772 4.51328 11.1938 4.31802 11.3891L2.90381 12.8033C2.70854 12.9986 2.39196 12.9986 2.1967 12.8033ZM12.5 7C12.2239 7 12 7.22386 12 7.5C12 7.77614 12.2239 8 12.5 8H14.5C14.7761 8 15 7.77614 15 7.5C15 7.22386 14.7761 7 14.5 7H12.5ZM10.682 4.31802C10.4867 4.12276 10.4867 3.80617 10.682 3.61091L12.0962 2.1967C12.2915 2.00144 12.608 2.00144 12.8033 2.1967C12.9986 2.39196 12.9986 2.70854 12.8033 2.90381L11.3891 4.31802C11.1938 4.51328 10.8772 4.51328 10.682 4.31802ZM8 12.5C8 12.2239 7.77614 12 7.5 12C7.22386 12 7 12.2239 7 12.5V14.5C7 14.7761 7.22386 15 7.5 15C7.77614 15 8 14.7761 8 14.5V12.5ZM10.682 10.682C10.8772 10.4867 11.1938 10.4867 11.3891 10.682L12.8033 12.0962C12.9986 12.2915 12.9986 12.608 12.8033 12.8033C12.608 12.9986 12.2915 12.9986 12.0962 12.8033L10.682 11.3891C10.4867 11.1938 10.4867 10.8772 10.682 10.682ZM5.5 7.5C5.5 6.39543 6.39543 5.5 7.5 5.5C8.60457 5.5 9.5 6.39543 9.5 7.5C9.5 8.60457 8.60457 9.5 7.5 9.5C6.39543 9.5 5.5 8.60457 5.5 7.5ZM7.5 4.5C5.84315 4.5 4.5 5.84315 4.5 7.5C4.5 9.15685 5.84315 10.5 7.5 10.5C9.15685 10.5 10.5 9.15685 10.5 7.5C10.5 5.84315 9.15685 4.5 7.5 4.5Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>':'<svg aria-hidden="true" viewBox="0 0 15 15" fill="none"><path d="M2.89998 0.499976C2.89998 0.279062 2.72089 0.0999756 2.49998 0.0999756C2.27906 0.0999756 2.09998 0.279062 2.09998 0.499976V1.09998H1.49998C1.27906 1.09998 1.09998 1.27906 1.09998 1.49998C1.09998 1.72089 1.27906 1.89998 1.49998 1.89998H2.09998V2.49998C2.09998 2.72089 2.27906 2.89998 2.49998 2.89998C2.72089 2.89998 2.89998 2.72089 2.89998 2.49998V1.89998H3.49998C3.72089 1.89998 3.89998 1.72089 3.89998 1.49998C3.89998 1.27906 3.72089 1.09998 3.49998 1.09998H2.89998V0.499976ZM5.89998 3.49998C5.89998 3.27906 5.72089 3.09998 5.49998 3.09998C5.27906 3.09998 5.09998 3.27906 5.09998 3.49998V4.09998H4.49998C4.27906 4.09998 4.09998 4.27906 4.09998 4.49998C4.09998 4.72089 4.27906 4.89998 4.49998 4.89998H5.09998V5.49998C5.09998 5.72089 5.27906 5.89998 5.49998 5.89998C5.72089 5.89998 5.89998 5.72089 5.89998 5.49998V4.89998H6.49998C6.72089 4.89998 6.89998 4.72089 6.89998 4.49998C6.89998 4.27906 6.72089 4.09998 6.49998 4.09998H5.89998V3.49998ZM1.89998 6.49998C1.89998 6.27906 1.72089 6.09998 1.49998 6.09998C1.27906 6.09998 1.09998 6.27906 1.09998 6.49998V7.09998H0.499976C0.279062 7.09998 0.0999756 7.27906 0.0999756 7.49998C0.0999756 7.72089 0.279062 7.89998 0.499976 7.89998H1.09998V8.49998C1.09998 8.72089 1.27906 8.89997 1.49998 8.89997C1.72089 8.89997 1.89998 8.72089 1.89998 8.49998V7.89998H2.49998C2.72089 7.89998 2.89998 7.72089 2.89998 7.49998C2.89998 7.27906 2.72089 7.09998 2.49998 7.09998H1.89998V6.49998ZM8.54406 0.98184L8.24618 0.941586C8.03275 0.917676 7.90692 1.1655 8.02936 1.34194C8.17013 1.54479 8.29981 1.75592 8.41754 1.97445C8.91878 2.90485 9.20322 3.96932 9.20322 5.10022C9.20322 8.37201 6.82247 11.0878 3.69887 11.6097C3.45736 11.65 3.20988 11.6772 2.96008 11.6906C2.74563 11.702 2.62729 11.9535 2.77721 12.1072C2.84551 12.1773 2.91535 12.2458 2.98667 12.3128L3.05883 12.3795L3.31883 12.6045L3.50684 12.7532L3.62796 12.8433L3.81491 12.9742L3.99079 13.089C4.11175 13.1651 4.23536 13.2375 4.36157 13.3059L4.62496 13.4412L4.88553 13.5607L5.18837 13.6828L5.43169 13.7686C5.56564 13.8128 5.70149 13.8529 5.83857 13.8885C5.94262 13.9155 6.04767 13.9401 6.15405 13.9622C6.27993 13.9883 6.40713 14.0109 6.53544 14.0298L6.85241 14.0685L7.11934 14.0892C7.24637 14.0965 7.37436 14.1002 7.50322 14.1002C11.1483 14.1002 14.1032 11.1453 14.1032 7.50023C14.1032 7.25044 14.0893 7.00389 14.0623 6.76131L14.0255 6.48407C13.991 6.26083 13.9453 6.04129 13.8891 5.82642C13.8213 5.56709 13.7382 5.31398 13.6409 5.06881L13.5279 4.80132L13.4507 4.63542L13.3766 4.48666C13.2178 4.17773 13.0353 3.88295 12.8312 3.60423L12.6782 3.40352L12.4793 3.16432L12.3157 2.98361L12.1961 2.85951L12.0355 2.70246L11.8134 2.50184L11.4925 2.24191L11.2483 2.06498L10.9562 1.87446L10.6346 1.68894L10.3073 1.52378L10.1938 1.47176L9.95488 1.3706L9.67791 1.2669L9.42566 1.1846L9.10075 1.09489L8.83599 1.03486L8.54406 0.98184ZM10.4032 5.30023C10.4032 4.27588 10.2002 3.29829 9.83244 2.40604C11.7623 3.28995 13.1032 5.23862 13.1032 7.50023C13.1032 10.593 10.596 13.1002 7.50322 13.1002C6.63646 13.1002 5.81597 12.9036 5.08355 12.5522C6.5419 12.0941 7.81081 11.2082 8.74322 10.0416C8.87963 10.2284 9.10028 10.3497 9.34928 10.3497C9.76349 10.3497 10.0993 10.0139 10.0993 9.59971C10.0993 9.24256 9.84965 8.94373 9.51535 8.86816C9.57741 8.75165 9.63653 8.63334 9.6926 8.51332C9.88358 8.63163 10.1088 8.69993 10.35 8.69993C11.0403 8.69993 11.6 8.14028 11.6 7.44993C11.6 6.75976 11.0406 6.20024 10.3505 6.19993C10.3853 5.90487 10.4032 5.60464 10.4032 5.30023Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>';
+}
+function renderStage(){
+  const app=$('app'),dark=view.cv==='#161616';
+  app.style.setProperty('--cv',view.cv);app.style.setProperty('--cvInk',dark?'#ecebe6':'#151515');document.body.style.setProperty('--cv',view.cv);document.body.dataset.paper=dark?'dark':'light';document.body.classList.toggle('dark-theme',dark);document.body.classList.toggle('light-theme',!dark);
+  const cv=$('canvas');cv.style.setProperty('--sz',S.size);
+  cv.classList.toggle('tilt',!!S.tilt);cv.style.setProperty('--ty',S.tilt+'deg');cv.style.setProperty('--per',(S.size*6)+'px');
+  const drawing=view.mode==='draw';$('draw').hidden=!drawing;cv.hidden=drawing;$('sel').hidden=drawing;
+  if(drawing){drawRender();return}
+  if(view.lib==='mine'&&view.mode==='compare')view.mode='grid';
+  if(view.lib==='mine'&&!MINE.some(m=>m.id===view.icon))view.icon=MINE[0]?.id||'';
+  if(view.lib!=='mine'&&!NAMES[view.icon]&&!MINE.some(m=>m.id===view.icon&&m.lib===view.lib))view.icon='home';
+  if(view.mode==='compare'){const px=Math.max(S.size,56);
+    cv.innerHTML=`<div class="cmpgrid">${LIBS.filter(m=>I[m.id][view.icon]).map(m=>`<div class="cmp">${svgFor(m.id,view.icon,px)}<b>${esc(m.name)}</b><small>${esc(m.lic)}</small><button type="button" data-copy="${m.id}">Copy SVG</button></div>`).join('')}</div>`;
+    $('sel').innerHTML=`<span class="nm">${esc(NAMES[view.icon])} in ${LIBS.length} libraries</span><button type="button" id="back">Back to icons</button><button type="button" class="pri" id="copyall">Copy all</button>`;return}
+  if(view.lib==='mine'&&!MINE.length){cv.innerHTML='<div class="empty"><h2>No icons yet</h2><p>Draw one from scratch, or open any library icon and choose Duplicate &amp; edit.</p><button type="button" id="godraw">Start drawing</button></div>';$('sel').hidden=true;return}
+  const q=view.q.trim().toLowerCase(),keys=view.lib==='mine'?MINE.map(m=>m.id):Object.keys(I[view.lib]),cs=keys.filter(c=>I[view.lib][c]&&(!q||nameOf(view.lib,c).toLowerCase().includes(q)));
+  const us=view.lib==='mine'?[]:MINE.filter(m=>m.lib===view.lib&&I.mine[m.id]&&(!q||m.name.toLowerCase().includes(q))).map(m=>m.id);
+  const cell=(lib,c,tag)=>`<button type="button" class="cell${tag?' usr':''}" data-c="${esc(c)}" aria-current="${view.icon===c}" title="${esc(nameOf(lib,c))}${tag?' ('+esc(tag)+')':''}">${svgFor(lib,c,S.size)}<span>${esc(nameOf(lib,c))}</span>${tag?`<em class="tag">${esc(tag)}</em>`:''}</button>`,
+    mineTag=c=>{const m=MINE.find(m=>m.id===c);return m&&m.lib&&L[m.lib]?L[m.lib].name:''};
+  cv.innerHTML=cs.length||us.length?`<div class="grid">${us.map(c=>cell('mine',c,'User saved')).join('')}${cs.map(c=>cell(view.lib,c,view.lib==='mine'?mineTag(c):'')).join('')}</div>`:'<div class="empty"><p>No icon matches that. Try home, star or arrow.</p></div>';
+  const il=libOf(view.icon),ic=svgFor(il,view.icon,22);
+  $('sel').innerHTML=il==='mine'
+    ?`${ic}<span class="nm">${esc(nameOf('mine',view.icon))}</span><button type="button" id="mdel">Delete</button><button type="button" id="mdup">Duplicate</button><button type="button" id="medit">Edit</button><button type="button" class="pri" id="copyone">Copy SVG</button>`
+    :`${ic}<span class="nm">${esc(nameOf(view.lib,view.icon))}</span><button type="button" id="dup">Duplicate &amp; edit</button><button type="button" class="pri" id="copyone">Copy SVG</button>`;
+}
+function render(){if(!I)return;if(view.lib!=='mine'&&!isU(view.icon)&&I[view.lib]&&!I[view.lib][view.icon])view.icon='home';uid=0;renderTop();renderStage();renderTray();renderPanel();save()}
+function set(k,v){S[k]=v;commit();render()}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('Copying was blocked by the browser')}}
+
+/* ---------- drawing ---------- */
+const D={shapes:[],tool:'pen',active:null,sel:null,ms:[],drag:null,hist:[],editing:null,kind:'s',from:'',snapHit:null};
+const f2=n=>+(+n).toFixed(2);
+function pathD(sh){const p=sh.p;if(!p.length)return '';let d=`M${f2(p[0].x)} ${f2(p[0].y)}`;
+  const seg=(a,b)=>(a.ox!=null||b.ix!=null)?`C${f2(a.ox??a.x)} ${f2(a.oy??a.y)} ${f2(b.ix??b.x)} ${f2(b.iy??b.y)} ${f2(b.x)} ${f2(b.y)}`:`L${f2(b.x)} ${f2(b.y)}`;
+  for(let i=1;i<p.length;i++)d+=seg(p[i-1],p[i]);if(sh.closed&&p.length>2)d+=seg(p[p.length-1],p[0])+'Z';return d}
+const rectOf=sh=>({x:Math.min(sh.x0,sh.x1),y:Math.min(sh.y0,sh.y1),w:Math.abs(sh.x1-sh.x0),h:Math.abs(sh.y1-sh.y0)});
+function shapeEl(sh,extra=''){if(sh.t==='c')return `<circle cx="${f2(sh.cx)}" cy="${f2(sh.cy)}" r="${f2(sh.r)}"${extra}/>`;
+  if(sh.t==='r'){const r=rectOf(sh);return `<rect x="${f2(r.x)}" y="${f2(r.y)}" width="${f2(r.w)}" height="${f2(r.h)}"${extra}/>`}
+  return `<path d="${pathD(sh)}"${extra}/>`}
+const valid=sh=>sh.t==='c'?sh.r>.2:sh.t==='r'?(rectOf(sh).w>.2&&rectOf(sh).h>.2):sh.p.length>1&&sh.p.some(q=>Math.hypot(q.x-sh.p[0].x,q.y-sh.p[0].y)>.05);
+function bodyOf(shapes,extra=''){let out='',i=0;const v=shapes.filter(valid);
+  while(i<v.length){const x=v[i];if(x.t==='p'&&x.g!=null){let d='',fr='';const g=x.g;while(i<v.length&&v[i].t==='p'&&v[i].g===g){d+=pathD(v[i]);if(v[i].fr)fr=v[i].fr;i++}out+=`<path d="${d}"${fr?` fill-rule="${fr}"`:''}${extra}/>`}else{out+=shapeEl(x,extra);i++}}
+  return out}
+function syncMine(){I.mine={};for(const m of MINE)I.mine[m.id]={outline:['0 0 24 24',bodyOf(m.shapes)],k:m.kind||'s'};I.mine.__draft={outline:['0 0 24 24',bodyOf(D.shapes)],k:D.kind}}
+function saveMine(){try{localStorage.setItem('icr2-mine',JSON.stringify(MINE))}catch(e){}syncMine();measure('mine')}
+function parseD(d){let i=0;const n=d.length,ws=()=>{while(i<n&&/[\s,]/.test(d[i]))i++};
+  const num=()=>{ws();const m=/^[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/.exec(d.slice(i));if(!m)return null;i+=m[0].length;return +m[0]};
+  const flag=()=>{ws();const c=d[i];if(c==='0'||c==='1'){i++;return +c}return null};
+  const segs=[];let cmd=null;
+  while(true){ws();if(i>=n)break;if(/[a-zA-Z]/.test(d[i]))cmd=d[i++];else if(!cmd)break;
+    const C=cmd.toUpperCase(),need={M:2,L:2,H:1,V:1,C:6,S:4,Q:4,T:2,A:7,Z:0}[C];if(need==null)break;
+    if(C==='Z'){segs.push([cmd]);cmd=null;continue}
+    const a=[];for(let k=0;k<need;k++){const v=(C==='A'&&(k===3||k===4))?flag():num();if(v==null)return segs;a.push(v)}
+    segs.push([cmd,...a]);if(cmd==='M')cmd='L';else if(cmd==='m')cmd='l'}
+  return segs}
+function arcToCubics(x1,y1,rx,ry,phi,fa,fs,x2,y2){rx=Math.abs(rx);ry=Math.abs(ry);if(!rx||!ry||(x1===x2&&y1===y2))return [[x1,y1,x2,y2,x2,y2]];
+  const r=phi*Math.PI/180,co=Math.cos(r),si=Math.sin(r),dx=(x1-x2)/2,dy=(y1-y2)/2,xp=co*dx+si*dy,yp=-si*dx+co*dy;
+  const lam=xp*xp/(rx*rx)+yp*yp/(ry*ry);if(lam>1){rx*=Math.sqrt(lam);ry*=Math.sqrt(lam)}
+  let k=Math.sqrt(Math.max(0,(rx*rx*ry*ry-rx*rx*yp*yp-ry*ry*xp*xp)/(rx*rx*yp*yp+ry*ry*xp*xp)));if(fa===fs)k=-k;
+  const cxp=k*rx*yp/ry,cyp=-k*ry*xp/rx,cx=co*cxp-si*cyp+(x1+x2)/2,cy=si*cxp+co*cyp+(y1+y2)/2;
+  const ang=(ux,uy,vx,vy)=>Math.atan2(ux*vy-uy*vx,ux*vx+uy*vy);
+  const t1=ang(1,0,(xp-cxp)/rx,(yp-cyp)/ry);let dt=ang((xp-cxp)/rx,(yp-cyp)/ry,(-xp-cxp)/rx,(-yp-cyp)/ry);
+  if(!fs&&dt>0)dt-=2*Math.PI;if(fs&&dt<0)dt+=2*Math.PI;
+  const N=Math.max(1,Math.ceil(Math.abs(dt)/(Math.PI/2)-1e-9)),d=dt/N,t=4/3*Math.tan(d/4),mp=(u,v)=>[cx+rx*u*co-ry*v*si,cy+rx*u*si+ry*v*co],out=[];
+  for(let j=0;j<N;j++){const a1=t1+j*d,a2=a1+d,c1=Math.cos(a1),s1=Math.sin(a1),c2=Math.cos(a2),s2=Math.sin(a2);out.push([...mp(c1-t*s1,s1+t*c1),...mp(c2+t*s2,s2-t*c2),...mp(c2,s2)])}
+  return out}
+function dToShapes(d){const shapes=[];let cur=null,x=0,y=0,sx=0,sy=0,pc=null,pq=null;
+  const start=()=>{cur={t:'p',p:[{x,y}],closed:false};shapes.push(cur)};
+  const cubic=(a,b,c,e,nx,ny)=>{const l=cur.p[cur.p.length-1];l.ox=a;l.oy=b;cur.p.push({x:nx,y:ny,ix:c,iy:e})};
+  const quad=(q,e)=>cubic(x+2/3*(q[0]-x),y+2/3*(q[1]-y),e[0]+2/3*(q[0]-e[0]),e[1]+2/3*(q[1]-e[1]),e[0],e[1]);
+  for(const sg of parseD(d)){const c=sg[0],C=c.toUpperCase(),rel=c!==C,v=sg.slice(1),ox=rel?x:0,oy=rel?y:0;
+    if(C!=='M'&&C!=='Z'&&!cur)start();
+    if(C==='M'){x=v[0]+ox;y=v[1]+oy;sx=x;sy=y;start();pc=pq=null}
+    else if(C==='L'){x=v[0]+ox;y=v[1]+oy;cur.p.push({x,y});pc=pq=null}
+    else if(C==='H'){x=v[0]+ox;cur.p.push({x,y});pc=pq=null}
+    else if(C==='V'){y=v[0]+oy;cur.p.push({x,y});pc=pq=null}
+    else if(C==='C'){const a=[v[0]+ox,v[1]+oy,v[2]+ox,v[3]+oy,v[4]+ox,v[5]+oy];cubic(...a);pc=[a[2],a[3]];x=a[4];y=a[5];pq=null}
+    else if(C==='S'){const c1=pc?[2*x-pc[0],2*y-pc[1]]:[x,y],a=[v[0]+ox,v[1]+oy,v[2]+ox,v[3]+oy];cubic(c1[0],c1[1],...a);pc=[a[0],a[1]];x=a[2];y=a[3];pq=null}
+    else if(C==='Q'){const q=[v[0]+ox,v[1]+oy],e=[v[2]+ox,v[3]+oy];quad(q,e);pq=q;pc=null;x=e[0];y=e[1]}
+    else if(C==='T'){const q=pq?[2*x-pq[0],2*y-pq[1]]:[x,y],e=[v[0]+ox,v[1]+oy];quad(q,e);pq=q;pc=null;x=e[0];y=e[1]}
+    else if(C==='A'){const e=[v[5]+ox,v[6]+oy];for(const k of arcToCubics(x,y,v[0],v[1],v[2],v[3],v[4],e[0],e[1]))cubic(...k);x=e[0];y=e[1];pc=pq=null}
+    else if(C==='Z'){if(cur){cur.closed=true;const p=cur.p,f=p[0],l=p[p.length-1];if(p.length>2&&Math.abs(f.x-l.x)<1e-3&&Math.abs(f.y-l.y)<1e-3){if(l.ix!=null){f.ix=l.ix;f.iy=l.iy}p.pop()}}x=sx;y=sy;cur=null;pc=pq=null}}
+  return shapes.filter(s=>s.p.length>1)}
+function importIcon(lib,c){
+  const src=pick(lib,c).out.src,[vx,vy,vw]=src[0].split(/[\s,]+/).map(Number),k=24/vw,X=v=>(v-vx)*k,Y=v=>(v-vy)*k;
+  const doc=new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${src[1]}</svg>`,'image/svg+xml');
+  const out=[];let g=0;const A=(el,n)=>parseFloat(el.getAttribute(n))||0;
+  const addD=(d,fr)=>{const sh=dToShapes(d);g++;for(const x of sh){x.g=g;if(fr)x.fr=fr;for(const q of x.p){q.x=X(q.x);q.y=Y(q.y);if(q.ox!=null){q.ox=X(q.ox);q.oy=Y(q.oy)}if(q.ix!=null){q.ix=X(q.ix);q.iy=Y(q.iy)}}out.push(x)}};
+  for(const el of doc.documentElement.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon')){
+    if(el.hasAttribute('data-t'))continue;const tg=el.tagName.toLowerCase(),fr=el.getAttribute('fill-rule')==='evenodd'?'evenodd':'';
+    if(tg==='path')addD(el.getAttribute('d')||'',fr);
+    else if(tg==='circle')out.push({t:'c',cx:X(A(el,'cx')),cy:Y(A(el,'cy')),r:A(el,'r')*k});
+    else if(tg==='ellipse'){const cx=A(el,'cx'),cy=A(el,'cy'),rx=A(el,'rx'),ry=A(el,'ry');addD(`M${cx-rx} ${cy}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0Z`,fr)}
+    else if(tg==='rect'){const x=A(el,'x'),y=A(el,'y'),w=A(el,'width'),h=A(el,'height');let r=Math.min(A(el,'rx')||A(el,'ry'),w/2,h/2);
+      if(r>0)addD(`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w-2*r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h-2*r)}a${r} ${r} 0 0 1 ${r} ${-r}Z`,fr);
+      else out.push({t:'r',x0:X(x),y0:Y(y),x1:X(x+w),y1:Y(y+h)})}
+    else if(tg==='line')addD(`M${A(el,'x1')} ${A(el,'y1')}L${A(el,'x2')} ${A(el,'y2')}`,fr);
+    else{const pts=(el.getAttribute('points')||'').trim().split(/[\s,]+/).map(Number);let d='';for(let j=0;j+1<pts.length;j+=2)d+=(j?'L':'M')+pts[j]+' '+pts[j+1];addD(d+(tg==='polygon'?'Z':''),fr)}}
+  const r3=v=>v==null?v:Math.round(v*1000)/1000;
+  for(const x of out){if(x.t==='p')x.p.forEach(q=>{for(const key of ['x','y','ox','oy','ix','iy'])if(q[key]!=null)q[key]=r3(q[key])});else for(const key in x)if(typeof x[key]==='number'&&key!=='g')x[key]=r3(x[key])}
+  return out}
+function openInEditor(shapes,kind,name,editing,from,lib){D.lib=lib||null;D.shapes=shapes.filter(valid);D.kind=kind;D.editing=editing;D.from=from||'';D.hist=[];D.active=null;D.sel=null;D.ms=[];D.tool='select';$('dname').value=name;view.mode='draw';render()}
+const TIPS={pen:'Tap to add points, drag to curve. Tap the first point to close, or press Enter to stop.',select:'Drag shapes, points or curve handles. Delete removes what is selected.',line:'Drag to draw a line.',circle:'Drag out from the centre.',rect:'Drag from corner to corner.'};
+function drawRender(){
+  syncMine();measure('mine');
+  document.querySelectorAll('#tools [data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===D.tool)));
+  $('dtip').textContent=TIPS[D.tool];
+  $('dkind').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===D.kind)));
+  $('dsrc').hidden=!D.from;$('dsrc').textContent=D.from;
+  const DK=view.cv==='#161616',TK=getComputedStyle(document.body),tk=v=>TK.getPropertyValue(v).trim(),SEL=tk('--accent-9'),INK=tk('--gray-12'),G1=tk('--gray-4'),G2=tk('--gray-7'),KL=tk('--accent-6'),BG=tk('--color-panel-solid');
+  let g='';for(let i=0;i<=24;i++)g+=`<line x1="${i}" y1="0" x2="${i}" y2="24" stroke="${i%12?G1:G2}" stroke-width="${i%12?.04:.07}"/><line x1="0" y1="${i}" x2="24" y2="${i}" stroke="${i%12?G1:G2}" stroke-width="${i%12?.04:.07}"/>`;
+  g+=`<rect x="2" y="2" width="20" height="20" fill="none" stroke="${KL}" stroke-width=".06" stroke-dasharray=".3 .3"/><circle cx="12" cy="12" r="10" fill="none" stroke="${KL}" stroke-width=".06" stroke-dasharray=".3 .3"/>`;
+  const sel=D.sel;let sh='',hd='';
+  const F=D.kind==='f';
+  sh+=F?`<g class="vis" fill="${INK}">${bodyOf(D.shapes)}</g>`:`<g class="vis" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${bodyOf(D.shapes)}${D.shapes.filter(x=>!valid(x)).map(x=>shapeEl(x)).join('')}</g>`;
+  D.ms=D.ms.filter(i=>D.shapes[i]);
+  const hi=new Set(D.ms);if(sel&&D.shapes[sel.s])hi.add(sel.s);
+  hi.forEach(i=>{sh+=shapeEl(D.shapes[i],` class="vis" fill="${F?SEL+'55':'none'}" stroke="${SEL}" stroke-width="${F?.12:2}" stroke-linecap="round" stroke-linejoin="round"`)});
+  if(D.ms.length>1){let b=[1e9,1e9,-1e9,-1e9];D.ms.forEach(i=>{const q=bbox(D.shapes[i]);b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]});
+    sh+=`<rect class="vis" x="${b[0]-1.1}" y="${b[1]-1.1}" width="${b[2]-b[0]+2.2}" height="${b[3]-b[1]+2.2}" fill="none" stroke="${SEL}" stroke-width=".06" stroke-dasharray=".25 .2"/>`}
+  D.shapes.forEach((x,i)=>{
+    sh+=shapeEl(x,` class="shp" data-s="${i}" fill="${x.t!=='p'||x.closed?'transparent':'none'}" stroke="transparent" stroke-width="2.8"`)});
+  const showPts=i=>D.active===i||(sel&&sel.s===i)||hi.has(i)||(D.tool==='select'&&D.active==null)||(D.tool!=='select'&&isOpen(D.shapes[i]));
+  D.shapes.forEach((x,i)=>{if(!showPts(i))return;
+    if(x.t==='p')x.p.forEach((q,j)=>{const act=sel&&sel.s===i&&sel.p===j;
+      for(const h of ['o','i'])if(q[h+'x']!=null&&(act||D.active===i))hd+=`<line x1="${q.x}" y1="${q.y}" x2="${q[h+'x']}" y2="${q[h+'y']}" stroke="${SEL}" stroke-width=".07"/><circle class="hnd" data-s="${i}" data-p="${j}" data-h="${h}" cx="${q[h+'x']}" cy="${q[h+'y']}" r=".32" fill="${BG}" stroke="${SEL}" stroke-width=".08"/>`;
+      hd+=`<rect class="anc" data-s="${i}" data-p="${j}" x="${q.x-.32}" y="${q.y-.32}" width=".64" height=".64" fill="${act||(j===0&&D.active===i)?SEL:BG}" stroke="${SEL}" stroke-width=".08"/>`});
+    if(x.t==='c')hd+=`<circle class="hnd" data-s="${i}" data-h="r" cx="${x.cx+x.r}" cy="${x.cy}" r=".32" fill="${BG}" stroke="${SEL}" stroke-width=".08"/>`;
+    if(x.t==='r')hd+=`<circle class="hnd" data-s="${i}" data-h="c" cx="${x.x1}" cy="${x.y1}" r=".32" fill="${BG}" stroke="${SEL}" stroke-width=".08"/><circle class="hnd" data-s="${i}" data-h="c0" cx="${x.x0}" cy="${x.y0}" r=".32" fill="${BG}" stroke="${SEL}" stroke-width=".08"/>`});
+  const dg=D.drag;if(dg&&dg.k==='box')hd+=`<rect x="${Math.min(dg.x0,dg.x1)}" y="${Math.min(dg.y0,dg.y1)}" width="${Math.abs(dg.x1-dg.x0)}" height="${Math.abs(dg.y1-dg.y0)}" fill="${SEL}18" stroke="${SEL}" stroke-width=".06"/>`;
+  if(D.snapHit)hd+=`<circle class="vis" cx="${D.snapHit.x}" cy="${D.snapHit.y}" r=".75" fill="none" stroke="${SEL}" stroke-width=".12"/>`;
+  const es=$('edsvg');es.classList.toggle('selmode',D.tool==='select');es.innerHTML=g+sh+hd;
+  const nSel=D.ms.length,nGrp=new Set(D.ms.map(i=>D.shapes[i].g!=null?'g'+D.shapes[i].g:'s'+i)).size,nOpen=D.ms.filter(i=>isOpen(D.shapes[i])).length;
+  $('dact').querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a;b.disabled=a==='all'?!D.shapes.length:['union','subtract','intersect','exclude'].includes(a)?nGrp<2:a==='join'?nOpen<1:!nSel});
+  $('dcount').textContent=nSel?`${nGrp} selected`:'';
+  const has=D.shapes.some(valid);
+  $('dpv').innerHTML=has?[44,28,18].map(px=>svgFor('mine','__draft',px)).join(''):'<span style="font-size:12px;opacity:.6">Styled preview</span>';
+}
+function edPt(e,raw){const m=$('edsvg').getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);const sn=v=>!raw&&$('snap').checked?Math.round(v*2)/2:+v.toFixed(3);return{x:sn(p.x),y:sn(p.y)}}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function dpush(){D.hist.push(JSON.stringify(D.shapes));if(D.hist.length>100)D.hist.shift()}
+function finishPath(){if(D.active!=null){const x=D.shapes[D.active];if(x&&!valid(x))D.shapes.splice(D.active,1);D.active=null}}
+function eachPt(x,f){if(x.t==='c'){const o=f(x.cx,x.cy);x.cx=o[0];x.cy=o[1]}else if(x.t==='r'){let o=f(x.x0,x.y0);x.x0=o[0];x.y0=o[1];o=f(x.x1,x.y1);x.x1=o[0];x.y1=o[1]}
+  else x.p.forEach(q=>{let o=f(q.x,q.y);q.x=o[0];q.y=o[1];for(const h of ['o','i'])if(q[h+'x']!=null){o=f(q[h+'x'],q[h+'y']);q[h+'x']=o[0];q[h+'y']=o[1]}})}
+function moveShape(x,dx,dy){eachPt(x,(a,b)=>[a+dx,b+dy])}
+function bbox(x){if(x.t==='c')return[x.cx-x.r,x.cy-x.r,x.cx+x.r,x.cy+x.r];if(x.t==='r'){const r=rectOf(x);return[r.x,r.y,r.x+r.w,r.y+r.h]}
+  let a=[1e9,1e9,-1e9,-1e9];x.p.forEach(q=>{a=[Math.min(a[0],q.x),Math.min(a[1],q.y),Math.max(a[2],q.x),Math.max(a[3],q.y)]});return a}
+const groupOf=i=>{const x=D.shapes[i];return x&&x.g!=null?D.shapes.map((y,j)=>y.g===x.g?j:-1).filter(j=>j>=0):[i]};
+const isOpen=x=>x&&x.t==='p'&&!x.closed&&x.p.length>1;
+// snapping: anchors of every shape within reach win over the grid
+function anchors(skip){const out=[];D.shapes.forEach((x,i)=>{if(x.t==='c')out.push({x:x.cx,y:x.cy,s:i,p:-1});else if(x.t==='r')out.push({x:x.x0,y:x.y0,s:i,p:-2},{x:x.x1,y:x.y1,s:i,p:-3},{x:x.x0,y:x.y1,s:i,p:-4},{x:x.x1,y:x.y0,s:i,p:-5});else x.p.forEach((q,j)=>out.push({x:q.x,y:q.y,s:i,p:j}))});
+  return out.filter(a=>!skip||!skip(a))}
+function snapPt(e,skip){const raw=edPt(e,true);let best=null,bd=.7;for(const a of anchors(skip)){const d=dist(raw,a);if(d<bd){bd=d;best=a}}
+  D.snapHit=best?{x:best.x,y:best.y}:null;return best?{x:best.x,y:best.y}:edPt(e)}
+function endAt(pt,exceptS){for(let i=0;i<D.shapes.length;i++){const x=D.shapes[i];if(i===exceptS||!isOpen(x))continue;
+  if(dist(pt,x.p[0])<.01)return{s:i,end:'start'};if(dist(pt,x.p[x.p.length-1])<.01)return{s:i,end:'end'}}return null}
+function revPath(x){x.p.reverse();x.p.forEach(q=>{[q.ix,q.ox]=[q.ox,q.ix];[q.iy,q.oy]=[q.oy,q.iy]})}
+function joinPaths(ai,aEnd,bi,bEnd){const A=D.shapes[ai],B=D.shapes[bi];if(aEnd==='start')revPath(A);if(bEnd==='end')revPath(B);
+  const la=A.p[A.p.length-1],fb=B.p[0];if(dist(la,fb)<.01){la.ox=fb.ox;la.oy=fb.oy;A.p.push(...B.p.slice(1))}else A.p.push(...B.p);
+  delete A.g;delete A.fr;D.shapes.splice(bi,1);return bi<ai?ai-1:ai}
+function closeIfMeets(i){const x=D.shapes[i];if(!isOpen(x)||x.p.length<3)return false;const f=x.p[0],l=x.p[x.p.length-1];if(dist(f,l)<.01){f.ix=l.ix;f.iy=l.iy;x.p.pop();x.closed=true;return true}return false}
+function autoJoin(s,p){const x=D.shapes[s];if(!isOpen(x))return s;if(p!==0&&p!==x.p.length-1)return s;
+  if(closeIfMeets(s)){toast('Shape closed');return s}
+  const hit=endAt(x.p[p],s);if(!hit)return s;const n=joinPaths(s,p===0?'start':'end',hit.s,hit.end);toast('Lines joined');closeIfMeets(n);return n}
+const es=$('edsvg');
+es.addEventListener('pointerdown',e=>{e.preventDefault();es.setPointerCapture(e.pointerId);const t=e.target,ds=t.dataset;D.snapHit=null;
+  // pen: start on an open line's end to keep drawing it
+  if(D.tool==='pen'&&D.active==null){const raw=edPt(e,true);for(let i=0;i<D.shapes.length;i++){const x=D.shapes[i];if(!isOpen(x))continue;
+      const atS=dist(raw,x.p[0])<.6,atE=dist(raw,x.p[x.p.length-1])<.6;if(atS||atE){dpush();if(atS)revPath(x);delete x.g;D.active=i;D.ms=[i];D.sel=null;toast('Continuing this line');drawRender();return}}}
+  const grab=D.active==null&&ds.h&&D.tool==='pen';
+  if(grab||D.tool==='select'){
+    if(ds.h){dpush();D.sel={s:+ds.s,p:ds.p!=null?+ds.p:null};D.ms=[+ds.s];D.drag={k:ds.h,s:+ds.s,p:+ds.p}}
+    else if(ds.p!=null){dpush();D.sel={s:+ds.s,p:+ds.p};D.ms=[+ds.s];D.drag={k:'pt',s:+ds.s,p:+ds.p}}
+    else if(ds.s!=null){const s=+ds.s,gr=groupOf(s);dpush();
+      if(e.shiftKey){const has=D.ms.includes(s);D.ms=has?D.ms.filter(i=>!gr.includes(i)):[...new Set([...D.ms,...gr])]}
+      else if(!D.ms.includes(s))D.ms=gr;
+      D.sel={s,p:null};D.drag={k:'move',last:edPt(e)}}
+    else{D.sel=null;if(!e.shiftKey)D.ms=[];const r=edPt(e,true);D.drag={k:'box',x0:r.x,y0:r.y,x1:r.x,y1:r.y,add:e.shiftKey}}}
+  else if(D.tool==='pen'){D.sel=null;const pt=snapPt(e,a=>a.s===D.active&&a.p!==0);
+    if(D.active==null){dpush();D.shapes.push({t:'p',p:[{x:pt.x,y:pt.y}],closed:false});D.active=D.shapes.length-1;D.ms=[D.active];D.drag={k:'bend',s:D.active,p:0}}
+    else{const x=D.shapes[D.active];
+      if(x.p.length>2&&dist(pt,x.p[0])<.6){dpush();x.closed=true;D.active=null}
+      else{const l=x.p[x.p.length-1];if(dist(pt,l)<.01){finishPath()}
+        else{dpush();x.p.push({x:pt.x,y:pt.y});const hit=endAt(pt,D.active);
+          if(hit){const n=joinPaths(D.active,'end',hit.s,hit.end);D.active=null;D.ms=[n];closeIfMeets(n);toast('Lines joined')}
+          else D.drag={k:'bend',s:D.active,p:x.p.length-1}}}}}
+  else{const pt=snapPt(e);D.sel=null;dpush();
+    if(D.tool==='line')D.shapes.push({t:'p',p:[{...pt},{...pt}],closed:false});
+    else if(D.tool==='circle')D.shapes.push({t:'c',cx:pt.x,cy:pt.y,r:0});
+    else D.shapes.push({t:'r',x0:pt.x,y0:pt.y,x1:pt.x,y1:pt.y});
+    const s=D.shapes.length-1;D.ms=[s];D.drag={k:D.tool==='line'?'pt':D.tool==='circle'?'r':'c',s,p:1,newShape:1}}
+  drawRender()});
+es.addEventListener('pointermove',e=>{const d=D.drag;if(!d)return;
+  if(d.k==='box'){const r=edPt(e,true);d.x1=r.x;d.y1=r.y;drawRender();return}
+  if(d.k==='move'){const pt=edPt(e),dx=pt.x-d.last.x,dy=pt.y-d.last.y;if(dx||dy){D.ms.forEach(i=>D.shapes[i]&&moveShape(D.shapes[i],dx,dy));d.last=pt}drawRender();return}
+  const x=D.shapes[d.s];if(!x)return;
+  if(d.k==='bend'){const pt=edPt(e),q=x.p[d.p];if(dist(pt,q)>.3){q.ox=pt.x;q.oy=pt.y;q.ix=2*q.x-pt.x;q.iy=2*q.y-pt.y}else{q.ox=q.oy=q.ix=q.iy=null}}
+  else if(d.k==='pt'){const pt=snapPt(e,a=>a.s===d.s&&a.p===d.p),q=x.p[d.p],dx=pt.x-q.x,dy=pt.y-q.y;q.x=pt.x;q.y=pt.y;for(const h of ['o','i'])if(q[h+'x']!=null){q[h+'x']+=dx;q[h+'y']+=dy}}
+  else if(d.k==='o'||d.k==='i'){const pt=edPt(e),q=x.p[d.p],o=d.k==='o'?'i':'o';q[d.k+'x']=pt.x;q[d.k+'y']=pt.y;if(q[o+'x']!=null){q[o+'x']=2*q.x-pt.x;q[o+'y']=2*q.y-pt.y}}
+  else if(d.k==='r'){const pt=snapPt(e,a=>a.s===d.s);x.r=Math.max(0,dist(pt,{x:x.cx,y:x.cy}))}
+  else if(d.k==='c'){const pt=snapPt(e,a=>a.s===d.s);x.x1=pt.x;x.y1=pt.y}else if(d.k==='c0'){const pt=snapPt(e,a=>a.s===d.s);x.x0=pt.x;x.y0=pt.y}
+  drawRender()});
+es.addEventListener('pointerup',()=>{const d=D.drag;D.drag=null;D.snapHit=null;
+  if(d&&d.k==='box'){const bx=[Math.min(d.x0,d.x1),Math.min(d.y0,d.y1),Math.max(d.x0,d.x1),Math.max(d.y0,d.y1)];
+    if(bx[2]-bx[0]>.2||bx[3]-bx[1]>.2){const hit=D.shapes.map((x,i)=>{const b=bbox(x);return b[0]<=bx[2]&&b[2]>=bx[0]&&b[1]<=bx[3]&&b[3]>=bx[1]?i:-1}).filter(i=>i>=0);
+      const all=new Set(d.add?D.ms:[]);hit.forEach(i=>groupOf(i).forEach(j=>all.add(j)));D.ms=[...all].sort((a,b)=>a-b)}
+    drawRender();return}
+  if(d&&d.k==='pt'&&!d.newShape){const n=autoJoin(d.s,d.p);if(n!==d.s||!D.shapes[d.s]||D.shapes[d.s].closed){D.ms=[n];D.sel=null}}
+  if(d&&d.newShape&&D.tool==='line'&&valid(D.shapes[d.s])){const n0=autoJoin(d.s,0);const x=D.shapes[n0];if(isOpen(x)){const n1=autoJoin(n0,x.p.length-1);D.ms=[n1]}else D.ms=[n0]}
+  if(d&&!d.newShape&&d.k!=='bend'&&D.hist.length&&D.hist[D.hist.length-1]===JSON.stringify(D.shapes))D.hist.pop();
+  if(d&&d.newShape&&D.shapes[d.s]&&!valid(D.shapes[d.s])){D.shapes.splice(d.s,1);D.hist.pop();D.ms=[]}
+  drawRender()});
+es.addEventListener('mousedown',e=>e.preventDefault());
+es.addEventListener('dblclick',()=>{finishPath();drawRender()});
+/* selection actions: booleans, join, duplicate, flip, delete */
+let paperP=null;
+const paperOk=()=>window.paper&&window.paper.PaperScope?window.paper:null;
+function loadPaper(){if(paperOk())return Promise.resolve(paperOk());if(paperP)return paperP;
+  const urls=['https://cdn.jsdelivr.net/npm/paper@0.12.18/dist/paper-core.min.js','https://cdnjs.cloudflare.com/ajax/libs/paper.js/0.12.18/paper-core.min.js'];
+  paperP=new Promise((res,rej)=>{const go=i=>{if(i>=urls.length){paperP=null;rej(Error('load'));return}const sc=document.createElement('script');sc.src=urls[i];sc.onload=()=>paperOk()?res(paperOk()):(sc.remove(),go(i+1));sc.onerror=()=>{sc.remove();go(i+1)};document.head.appendChild(sc)};go(0)});
+  return paperP}
+function shapeD(x){if(x.t==='c')return `M${x.cx-x.r} ${x.cy}A${x.r} ${x.r} 0 1 0 ${x.cx+x.r} ${x.cy}A${x.r} ${x.r} 0 1 0 ${x.cx-x.r} ${x.cy}Z`;
+  if(x.t==='r'){const r=rectOf(x);return `M${r.x} ${r.y}H${r.x+r.w}V${r.y+r.h}H${r.x}Z`}
+  const c={...x,closed:true};return pathD(c)}
+async function booleanOp(op){const idx=[...D.ms].sort((a,b)=>a-b).filter(i=>D.shapes[i]&&valid(D.shapes[i]));
+  const groups=[];const seen=new Set();for(const i of idx){if(seen.has(i))continue;const gr=groupOf(i).filter(j=>idx.includes(j));gr.forEach(j=>seen.add(j));groups.push(gr)}
+  if(groups.length<2){toast('Select two or more shapes first');return}
+  let P;try{P=await loadPaper()}catch(e){toast('The shape tools could not load. Check your connection.');return}
+  if(!P.project)P.setup(document.createElement('canvas'));
+  const items=groups.map(gr=>new P.CompoundPath({pathData:gr.map(j=>shapeD(D.shapes[j])).join(''),insert:false,fillRule:'nonzero'}));
+  let res=items[0];const fn={union:'unite',subtract:'subtract',intersect:'intersect',exclude:'exclude'}[op];
+  for(let k=1;k<items.length;k++)res=res[fn](items[k],{insert:false});
+  const dd=res.pathData||'';const out=dd?dToShapes(dd):[];
+  dpush();const g=Math.max(0,...D.shapes.map(x=>x.g||0))+1;out.forEach(x=>{x.g=g;x.fr='evenodd';x.p.forEach(q=>{for(const k of ['x','y','ox','oy','ix','iy'])if(q[k]!=null)q[k]=Math.round(q[k]*1000)/1000})});
+  const at=idx[0];D.shapes=D.shapes.filter((x,i)=>!idx.includes(i));D.shapes.splice(at,0,...out);D.ms=out.map((x,k)=>at+k);D.sel=null;D.active=null;
+  if(!out.length)toast('Nothing was left after that');drawRender()}
+function doAction(a){const idx=[...D.ms].filter(i=>D.shapes[i]);
+  if(['union','subtract','intersect','exclude'].includes(a)){booleanOp(a);return}
+  if(a==='all'){D.ms=D.shapes.map((x,i)=>i);D.tool='select';drawRender();return}
+  if(!idx.length)return;dpush();
+  if(a==='delete'){D.shapes=D.shapes.filter((x,i)=>!idx.includes(i));D.ms=[];D.sel=null;D.active=null}
+  else if(a==='dup'){const g0=Math.max(0,...D.shapes.map(x=>x.g||0))+1,map={};const cl=idx.map(i=>{const c=JSON.parse(JSON.stringify(D.shapes[i]));if(c.g!=null){map[c.g]=map[c.g]||g0+Object.keys(map).length;c.g=map[c.g]}moveShape(c,1,1);return c});
+    D.shapes.push(...cl);D.ms=cl.map((x,k)=>D.shapes.length-cl.length+k)}
+  else if(a==='fliph'||a==='flipv'){let b=[1e9,1e9,-1e9,-1e9];idx.forEach(i=>{const q=bbox(D.shapes[i]);b=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]});
+    const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;idx.forEach(i=>eachPt(D.shapes[i],(x,y)=>a==='fliph'?[2*cx-x,y]:[x,2*cy-y]))}
+  else if(a==='join'){const open=idx.filter(i=>isOpen(D.shapes[i]));
+    if(open.length===1){const x=D.shapes[open[0]];x.closed=true;closeIfMeets(open[0]);toast('Shape closed')}
+    else if(open.length>=2){let cur=open[0],rest=open.slice(1).map(i=>D.shapes[i]);
+      while(rest.length){const A=D.shapes[cur];let best=null;
+        rest.forEach(B=>{const bi=D.shapes.indexOf(B);for(const ae of ['start','end'])for(const be of ['start','end']){const pa=ae==='start'?A.p[0]:A.p[A.p.length-1],pb=be==='start'?B.p[0]:B.p[B.p.length-1],dd=dist(pa,pb);if(!best||dd<best.d)best={d:dd,ae,be,bi,B}}});
+        cur=joinPaths(cur,best.ae,best.bi,best.be);rest=rest.filter(B=>B!==best.B)}
+      D.ms=[cur];toast('Lines joined')}
+    else{D.hist.pop();toast('Select open lines to join');return}}
+  drawRender()}
+$('dact').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)doAction(b.dataset.a)});
+document.addEventListener('keydown',e=>{if(view.mode!=='draw'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(e.key==='Enter'||e.key==='Escape'){finishPath();if(e.key==='Escape'){D.sel=null;D.ms=[]}drawRender()}
+  else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();const s=D.sel;
+    if(s&&s.p!=null&&D.shapes[s.s]&&D.shapes[s.s].t==='p'&&D.shapes[s.s].p.length>2){dpush();D.shapes[s.s].p.splice(s.p,1);D.sel=null;drawRender()}else doAction('delete')}
+  else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();dundo()}
+  else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='a'){e.preventDefault();doAction('all')}
+  else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='d'){e.preventDefault();doAction('dup')}
+  else{const k={p:'pen',v:'select',l:'line',c:'circle',r:'rect'}[e.key.toLowerCase()];if(k&&!e.metaKey&&!e.ctrlKey){finishPath();D.tool=k;drawRender()}}});
+function dundo(){if(!D.hist.length){toast('Nothing to undo');return}D.shapes=JSON.parse(D.hist.pop());D.active=null;D.sel=null;D.ms=[];drawRender()}
+$('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='dundo'){dundo();return}finishPath();D.tool=b.dataset.tool;D.sel=null;if(D.tool!=='select')D.ms=[];drawRender()});
+$('dcopy').addEventListener('click',()=>{finishPath();if(!D.shapes.some(valid)){toast('Draw something first');return}drawRender();copy(svgFor('mine','__draft',S.size),'Styled SVG copied')});
+$('dcopyraw').addEventListener('click',()=>{finishPath();if(!D.shapes.some(valid)){toast('Draw something first');return}copy(D.kind==='f'?`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">${bodyOf(D.shapes)}</svg>`:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${bodyOf(D.shapes)}</svg>`,'Plain SVG copied')});
+$('dkind').addEventListener('click',e=>{const b=e.target.closest('button');if(b){D.kind=b.dataset.v;drawRender()}});
+$('dnew').addEventListener('click',()=>{D.shapes=[];D.hist=[];D.active=null;D.sel=null;D.ms=[];D.lib=null;D.editing=null;D.from='';$('dname').value='';D.tool='pen';drawRender()});
+$('dsave').addEventListener('click',()=>{finishPath();if(!D.shapes.some(valid)){toast('Draw something first');return}
+  const name=$('dname').value.trim()||'Icon '+(MINE.length+1),shapes=JSON.parse(JSON.stringify(D.shapes.filter(valid)));
+  const ex=D.editing&&MINE.find(m=>m.id===D.editing),lib=D.lib&&L[D.lib]&&D.lib!=='mine'?D.lib:(L[view.lib]&&view.lib!=='mine'?view.lib:LIBS[0].id);if(ex){ex.name=name;ex.shapes=shapes;ex.kind=D.kind;if(lib)ex.lib=lib}else{D.editing='u'+Date.now().toString(36);MINE.push(lib?{id:D.editing,name,shapes,kind:D.kind,lib}:{id:D.editing,name,shapes,kind:D.kind})}D.from='';
+  D.lib=lib;saveMine();view.lib=lib;view.icon=D.editing;$('dname').value=name;save();toast('Saved to '+L[lib].name+' as user saved');drawRender()});
+$('lib').innerHTML=LIBS.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
+$('lib').addEventListener('change',e=>{view.lib=e.target.value;view.mode='grid';render()});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='draw'&&view.mode!=='draw'&&!D.shapes.length&&!D.editing)D.tool='pen';view.mode=b.dataset.v;$('menu').hidden=true;render()});
+$('cvs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){view.cv=b.dataset.v;view.cvSet=1;fitInk();commit();render()}});
+$('paper').addEventListener('click',()=>{view.cv=view.cv==='#161616'?'#ffffff':'#161616';view.cvSet=1;fitInk();commit();render()});
+$('q').addEventListener('input',e=>{view.q=e.target.value;renderStage()});
+$('more').addEventListener('click',e=>{e.stopPropagation();const m=$('menu');m.hidden=!m.hidden;$('more').setAttribute('aria-expanded',String(!m.hidden))});
+document.addEventListener('click',e=>{const m=$('menu');if(!m.hidden&&!m.contains(e.target)&&e.target!==$('more')){m.hidden=true;$('more').setAttribute('aria-expanded','false')}});
+$('menu').addEventListener('click',e=>{const id=e.target.closest('button')?.id;if(!id)return;
+  if(id==='mcompare'){view.mode='compare';$('menu').hidden=true;render()}
+  if(id==='mreset'){S={...DEF};commit();$('menu').hidden=true;render();toast('Every setting reset')}
+  if(['dnew','dcopy','dcopyraw'].includes(id))$('menu').hidden=true});
+$('openSheet').addEventListener('click',()=>{view.sheet=!view.sheet;renderPanel()});
+let hy=null,hmoved=false;
+$('handle').addEventListener('pointerdown',e=>{hy=e.clientY;hmoved=false});
+window.addEventListener('pointerup',e=>{if(hy==null)return;const dy=e.clientY-hy;hy=null;if(Math.abs(dy)>24){hmoved=true;view.sheet=dy<0;renderPanel()}});
+$('handle').addEventListener('click',()=>{if(hmoved){hmoved=false;return}view.sheet=!view.sheet;renderPanel()});
+$('closeSheet').addEventListener('click',()=>{view.sheet=false;renderPanel()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(view.sheet){view.sheet=false;renderPanel()}$('menu').hidden=true}});
+$('sheet').querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){view.tab=b.dataset.t;renderPanel();save()}});
+$('sheet').addEventListener('click',e=>{
+  const p=e.target.closest('[data-preset]');if(p){S={...DEF,...PRESETS[+p.dataset.preset][2]};commit();render();return}
+  const c=e.target.closest('.card[data-k]');if(c)set(c.dataset.k,c.dataset.v)});
+for(const k of ['size','tone','soft','rot','skew','tilt','cr','pad','co'])$(k).addEventListener('input',e=>set(k,+e.target.value));
+$('weight').addEventListener('input',e=>{S.libw=false;set('weight',+e.target.value)});
+$('libw').addEventListener('click',()=>set('libw',true));
+for(const k of ['c1','c2','cc'])$(k).addEventListener('input',e=>set(k,e.target.value));
+for(const k of ['native','flip'])$(k).addEventListener('change',e=>set(k,e.target.checked));
+for(const k of ['rot','skew','tilt'])$(k).addEventListener('dblclick',()=>set(k,0));
+$('reset').addEventListener('click',()=>{S={...DEF};commit();render();toast('Every setting reset')});
+$('tray').addEventListener('click',e=>{
+  const v=e.target.closest('[data-style]');if(v){set('style',v.dataset.style);return}
+  const sw=e.target.closest('[data-sw]');if(sw){set(view.swt,sw.dataset.sw);return}
+  if(e.target.closest('#swt')){view.swt=view.swt==='c1'?'c2':'c1';renderTray();save();toast(view.swt==='c1'?'Swatches now set the main colour':'Swatches now set the accent colour')}});
+$('tray').addEventListener('input',e=>{if(e.target.id==='swcustom'){S[view.swt]=e.target.value;commit();uid=0;renderStage();renderPanel();save();const t=$('swt');if(t)t.children[view.swt==='c1'?0:1].style.background=e.target.value}});
+$('tray').addEventListener('change',e=>{if(e.target.id==='swcustom')render()});
+$('canvas').addEventListener('click',e=>{if(e.target.id==='godraw'){D.tool='pen';view.mode='draw';render();return}
+  const b=e.target.closest('.cell');if(b){view.icon=b.dataset.c;render();return}
+  const cp=e.target.closest('[data-copy]');if(cp)copy(svgFor(cp.dataset.copy,view.icon,S.size),'Copied '+L[cp.dataset.copy].name+' '+NAMES[view.icon])});
+$('sel').addEventListener('click',e=>{const id=e.target.closest('button')?.id;
+  if(id==='copyone')copy(svgFor(libOf(view.icon),view.icon,S.size),'SVG copied');
+  if(id==='back'){view.mode='grid';render()}
+  if(id==='medit'){const m=MINE.find(m=>m.id===view.icon);if(m)openInEditor(JSON.parse(JSON.stringify(m.shapes)),m.kind||'s',m.name,m.id,'',m.lib)}
+  if(id==='mdup'){const m=MINE.find(m=>m.id===view.icon);if(m)openInEditor(JSON.parse(JSON.stringify(m.shapes)),m.kind||'s',m.name+' copy',null,'Copy of '+m.name+'. Saving makes a new icon.',m.lib)}
+  if(id==='dup'){const lm=L[view.lib];try{const sh=importIcon(view.lib,view.icon);openInEditor(sh,lm.kind,nameOf(view.lib,view.icon)+' copy',null,'Copy of '+nameOf(view.lib,view.icon)+' from '+lm.name+' ('+lm.lic+'). Saving adds it to '+lm.name+'.',view.lib)}catch(err){toast('That icon could not be opened for editing')}}
+  if(id==='mdel'){const b=e.target.closest('button');if(b.dataset.armed){MINE=MINE.filter(m=>m.id!==view.icon);saveMine();render();toast('Icon deleted')}else{b.dataset.armed=1;b.textContent='Tap again to delete'}}
+  if(id==='copyall')copy(LIBS.filter(m=>I[m.id][view.icon]).map(m=>`<!-- ${m.name} · ${m.lic} -->\n`+svgFor(m.id,view.icon,S.size)).join('\n'),'Copied '+NAMES[view.icon]+' from every library')});
+$('undo').addEventListener('click',()=>{if(view.mode==='draw'){dundo();return}if(hist.length<2){toast('Nothing to undo');return}hist.pop();S={...DEF,...JSON.parse(hist[hist.length-1])};render()});
+$('tokcopy').addEventListener('click',()=>copy(JSON.stringify(tokens(),null,2),'Tokens copied'));
+$('csscopy').addEventListener('click',()=>copy(cssVars(),'CSS variables copied'));
+$('tokapply').addEventListener('click',()=>{try{const t=JSON.parse($('tokens').value);if(typeof t!=='object'||!t||Array.isArray(t))throw Error('Tokens must be one JSON object.');const n={...DEF};for(const k in DEF)if(k in t){if(typeof t[k]!==typeof DEF[k])throw Error(`"${k}" should be a ${typeof DEF[k]}.`);n[k]=t[k]}S=n;$('tokerr').textContent='';commit();$('tokens').blur();render();toast('Tokens applied')}catch(e){$('tokerr').textContent=e.message}});
+$('q').value=view.q;
+fetch('icons.json').then(r=>r.json()).then(d=>{I=d;for(const k of Object.keys(I.radix||{}))if(!NAMES[k])NAMES[k]=(k[0].toUpperCase()+k.slice(1)).replace(/-/g,' ').replace(/([a-z])(\d)/g,'$1 $2');syncMine();try{measure()}catch(e){}hist=[JSON.stringify(S)];render()}).catch(()=>{$('loading').textContent='The icon file did not load. Reload the page to try again.'});
+}
+</script>
+</body>
+</html>

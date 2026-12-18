@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 import { Avatar, Badge, Box, Callout, Code, Container, Flex, IconButton, Spinner, TabNav, Text, Theme, Tooltip, VisuallyHidden } from "@radix-ui/themes";
-import { CheckboxIcon, ComponentInstanceIcon, ExclamationTriangleIcon, HomeIcon, LayersIcon, MixIcon, ReaderIcon, ReloadIcon } from "@radix-ui/react-icons";
+import {
+  CheckboxIcon,
+  ComponentInstanceIcon,
+  StarIcon,
+  ExclamationTriangleIcon,
+  HomeIcon,
+  LayersIcon,
+  MixIcon,
+  ReaderIcon,
+  ReloadIcon,
+} from "@radix-ui/react-icons";
 import { HubData } from "./components/shared.jsx";
 import { href, timeAgo, useRoute } from "./lib.js";
 import { Overview } from "./pages/Overview.jsx";
@@ -8,11 +18,13 @@ import { Prototypes, PrototypeDetail } from "./pages/Prototypes.jsx";
 import { Work } from "./pages/Work.jsx";
 import { Tools } from "./pages/Tools.jsx";
 import { Core } from "./pages/Core.jsx";
+import { EmbeddedTool } from "./pages/EmbeddedTool.jsx";
 
 const SECTIONS = [
   { id: "", label: "Overview", icon: HomeIcon },
   { id: "prototypes", label: "Prototypes", icon: LayersIcon, countLabel: "in flight", count: (d) => d.projects.filter((p) => p.phase !== "done").length },
   { id: "work", label: "Work", icon: CheckboxIcon, countLabel: "open", count: (d) => d.work.items.length },
+  { id: "icons", label: "Icons", icon: StarIcon, full: true },
   { id: "tools", label: "Tools", icon: MixIcon, countLabel: "tools", count: (d) => d.tools.length },
   { id: "core", label: "CORE", icon: ReaderIcon },
 ];
@@ -85,6 +97,7 @@ export function App() {
   const route = useRoute();
   const { status, data, error, reload } = useHubData();
   const section = route[0] || "";
+  const full = !!SECTIONS.find((s) => s.id === section)?.full;
   // Remount (and fade in) only when the section changes, so picking something inside a page keeps focus and state.
   const pageKey = section === "prototypes" && route[1] ? `prototypes/${route[1]}` : section;
   useEffect(() => {
@@ -113,6 +126,7 @@ export function App() {
     else if (section === "work") page = <Work />;
     else if (section === "tools") page = <Tools />;
     else if (section === "core") page = <Core section={route[1]} slug={route[2]} />;
+    else if (section === "icons") page = <EmbeddedTool route="icons" />;
     else page = <Overview />;
   }
 
@@ -174,9 +188,9 @@ export function App() {
               </TabNav.Root>
             </Box>
 
-            <Box asChild px={{ initial: "4", md: "7" }} py={{ initial: "5", md: "7" }}>
+            <Box asChild px={full ? "0" : { initial: "4", md: "7" }} py={full ? "0" : { initial: "5", md: "7" }}>
               <main>
-                <Container size="4">
+                <Container size="4" className={full ? "hub-full" : undefined}>
                   {status === "error" && (
                     <Callout.Root mb="4" role="alert" highContrast>
                       <Callout.Icon>

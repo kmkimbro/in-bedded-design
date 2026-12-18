@@ -12,6 +12,7 @@ import {
 } from "@radix-ui/react-icons";
 import { EmptyState } from "../components/organisms.jsx";
 import { Command, ExternalLink, PageHeader, useHub } from "../components/shared.jsx";
+import { href } from "../lib.js";
 
 const TOOL_ICONS = { icons: ComponentInstanceIcon, color: ColorWheelIcon, tokens: TokensIcon, text: TextIcon, image: ImageIcon };
 
@@ -46,7 +47,12 @@ function ToolCard({ tool }) {
             )}
           </Box>
           <Flex gap="2">
-            {openUrl && (
+            {tool.embed?.route && (
+              <Button asChild variant="soft" highContrast>
+                <a href={href(tool.embed.route)}>Open in the hub</a>
+              </Button>
+            )}
+            {openUrl && !tool.embed && (
               <Button asChild variant="soft" highContrast>
                 <a href={openUrl} target="_blank" rel="noreferrer">
                   {tool.url ? "Open" : "Open locally"} <ExternalLinkIcon aria-hidden />

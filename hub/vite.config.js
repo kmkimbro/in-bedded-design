@@ -29,7 +29,7 @@ function hubData() {
 export default defineConfig({
   base: "./",
   plugins: [react(), hubData()],
-  publicDir: false,
+  publicDir: "public", // embedded internal tools (scripts/sync-tools.mjs)
   build: { chunkSizeWarningLimit: 1000 },
   server: { fs: { allow: [path.resolve(__dirname, "..")] } },
 });

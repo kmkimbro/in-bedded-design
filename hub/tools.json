@@ -1,10 +1,10 @@
 {
-  "note": "Internal tools. The hub lists them for people; agents find them here and call them through `node hub/scripts/tool.mjs`. See hub/README.md \u2192 Adding a tool. Optional: icon (icons | color | tokens | text | image) sets its card icon. Cards use the theme accent and gray only.",
+  "note": "Internal tools. The hub lists them for people; agents find them here and call them through `node hub/scripts/tool.mjs`. See hub/README.md → Adding a tool. Optional: embed ({route, label, files}) runs the tool inside the hub at #/<route>, copied in by `node hub/scripts/sync-tools.mjs`; icon (icons | color | tokens | text | image) sets its card icon. Cards use the theme accent and gray only.",
   "tools": [
     {
       "id": "icon-restyler",
       "name": "Icon Restyler",
-      "description": "Compare and restyle 36 common UI icons across ten open-source libraries (Radix Icons, Lucide, Feather, Tabler, Heroicons, Iconoir, Phosphor, Bootstrap, Remix, Material Symbols), then export a set.",
+      "description": "Every Radix icon in the design system, in one place. Copy one, edit it on the drawing board and save it back as a new icon in the library. Also compares the same icon across nine other open-source libraries.",
       "repo": "kmkimbro/icon-restyler",
       "url": "",
       "run": "git clone https://github.com/kmkimbro/icon-restyler && cd icon-restyler && python3 -m http.server 8000",
@@ -26,7 +26,15 @@
           }
         ]
       },
-      "icon": "icons"
+      "icon": "icons",
+      "embed": {
+        "route": "icons",
+        "label": "Icons",
+        "files": [
+          "index.html",
+          "icons.json"
+        ]
+      }
     }
   ]
 }
