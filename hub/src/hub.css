@@ -24,11 +24,9 @@
 
 /* ---------- App shell ---------- */
 
-/* A soft accent glow behind the translucent panels, so panelBackground="translucent" has something to show. */
+/* One soft accent wash across the top of the page, as on radix-ui.com, behind the translucent panels. */
 .hub-app {
-  background:
-    radial-gradient(ellipse 70% 45% at 100% 0%, var(--accent-a3), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 0% 100%, var(--gray-a3), transparent 70%), var(--color-background);
+  background: radial-gradient(ellipse 90% 40% at 50% 0%, var(--accent-a3), transparent 70%), var(--color-background);
 }
 
 .hub-sidebar {
@@ -73,9 +71,9 @@
 
 /* ---------- Prototype visuals ---------- */
 
-/* Card cover: a gradient in the phase's color. Set data-accent-color on it to pick the scale. */
+/* Card cover: a quiet wash. data-accent-color="gray" by default; the accent only when the work needs attention. */
 .hub-cover {
-  background: radial-gradient(ellipse 60% 90% at 85% 0%, var(--accent-a5), transparent 70%), linear-gradient(135deg, var(--accent-a2), var(--accent-a4));
+  background: radial-gradient(ellipse 60% 90% at 85% 0%, var(--accent-a4), transparent 70%), var(--accent-a2);
 }
 
 /* Phase stepper: one segment per phase. */
@@ -112,56 +110,4 @@
 .hub-add-card {
   border-radius: var(--radius-5);
   border: 1px dashed var(--gray-a7);
-}
-
-/* ---------- Direction explorations (NOT IN SYSTEM, exploration only) ---------- */
-
-/* Miniature wireframes of a prototype's main screen, used as card imagery. */
-.hub-frame {
-  background-color: var(--color-panel-solid);
-  border-radius: var(--radius-3);
-  box-shadow: var(--shadow-3);
-  overflow: hidden;
-}
-.hub-w {
-  background-color: var(--gray-a4);
-  border-radius: var(--radius-1);
-  flex-shrink: 0;
-}
-.hub-w[data-tone="accent"] {
-  background-color: var(--accent-9);
-}
-.hub-w[data-tone="soft"] {
-  background-color: var(--accent-a4);
-}
-.hub-w[data-tone="faint"] {
-  background-color: var(--gray-a3);
-}
-.hub-w[data-shape="round"] {
-  border-radius: var(--radius-full);
-}
-
-/* Direction C: a dotted design canvas. */
-.hub-canvas {
-  background-color: var(--gray-2);
-  background-image: radial-gradient(var(--gray-a6) 1px, transparent 1px);
-  background-size: var(--space-5) var(--space-5);
-}
-.hub-sticky {
-  background-color: var(--amber-3);
-  box-shadow: var(--shadow-2);
-  border-radius: var(--radius-2);
-}
-.hub-float {
-  background-color: var(--color-panel-translucent);
-  backdrop-filter: blur(var(--space-3));
-  box-shadow: var(--shadow-4);
-  border-radius: var(--radius-full);
-}
-.hub-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top left;
 }

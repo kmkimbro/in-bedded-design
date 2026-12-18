@@ -21,14 +21,14 @@ import {
   VisuallyHidden,
 } from "@radix-ui/themes";
 import { CheckCircledIcon, CheckIcon, CircleIcon, CopyIcon, CrossCircledIcon } from "@radix-ui/react-icons";
-import { PHASES, PHASE_COLOR, PHASE_LABEL, SEVERITY_COLOR, cap } from "../lib.js";
+import { PHASES, PHASE_LABEL, SEVERITY_COLOR, cap } from "../lib.js";
 
 export const HubData = createContext(null);
 export const useHub = () => useContext(HubData);
 
 export function PhaseBadge({ phase }) {
   return (
-    <Badge color={PHASE_COLOR[phase] || "gray"} variant="soft" highContrast>
+    <Badge color="gray" variant="soft" highContrast>
       {PHASE_LABEL[phase] || cap(phase)}
     </Badge>
   );
@@ -37,7 +37,7 @@ export function PhaseBadge({ phase }) {
 export function SeverityBadge({ severity }) {
   if (!severity) return null;
   return (
-    <Badge color={SEVERITY_COLOR[severity] || "gray"} variant="soft" highContrast>
+    <Badge color={severity in SEVERITY_COLOR ? SEVERITY_COLOR[severity] : "gray"} variant="soft" highContrast>
       {cap(severity)}
     </Badge>
   );
@@ -71,12 +71,12 @@ export function CopyButton({ text, label }) {
   return (
     <>
       <Tooltip content={message || label}>
-        <IconButton size="1" variant="ghost" highContrast color={copied ? "grass" : failed ? "red" : "gray"} aria-label={label} onClick={copy}>
+        <IconButton size="1" variant="ghost" highContrast color={failed ? undefined : "gray"} aria-label={label} onClick={copy}>
           {copied ? <CheckIcon /> : failed ? <CrossCircledIcon /> : <CopyIcon />}
         </IconButton>
       </Tooltip>
       {failed && (
-        <Text size="1" color="red" highContrast>
+        <Text size="1" highContrast>
           {message}
         </Text>
       )}
@@ -196,7 +196,7 @@ export function Markdown({ children, file }) {
     th: ({ children }) => <Table.ColumnHeaderCell>{children}</Table.ColumnHeaderCell>,
     td: ({ children }) => <Table.Cell>{children}</Table.Cell>,
     input: ({ checked }) => (
-      <Text color={checked ? "grass" : "gray"} role="img" aria-label={checked ? "Done" : "Not done"} mr="1">
+      <Text color={checked ? undefined : "gray"} role="img" aria-label={checked ? "Done" : "Not done"} mr="1">
         {checked ? <CheckCircledIcon /> : <CircleIcon />}
       </Text>
     ),
@@ -255,9 +255,9 @@ export function PageHeader({ title, children, eyebrow, actions }) {
   );
 }
 
-/** A tinted square with an icon in it, for stats, tools and sections. Decorative. */
-export function IconTile({ icon, color = "gray", size = "3" }) {
-  return <Avatar size={size} variant="soft" color={color} highContrast fallback={icon} aria-hidden />;
+/** A tinted square with an icon in it, for stats, tools and sections. Decorative. Gray, or the accent when it marks something that needs attention. */
+export function IconTile({ icon, accent = false, size = "3" }) {
+  return <Avatar size={size} variant="soft" color={accent ? undefined : "gray"} highContrast fallback={icon} aria-hidden />;
 }
 
 /** The five phases as segments: done, current, still to come. */
@@ -266,7 +266,7 @@ export function PhaseStepper({ phase, labels = false }) {
   const steps = PHASES.slice(0, 5);
   return (
     <Flex direction="column" gap="2" role="img" aria-label={phase === "done" ? "All phases done" : `Phase ${index + 1} of 5: ${PHASE_LABEL[phase]}`}>
-      <Flex gap="1" data-accent-color={PHASE_COLOR[phase]}>
+      <Flex gap="1">
         {steps.map((ph, i) => (
           <Box key={ph} flexGrow="1" className="hub-step" data-state={i < index || phase === "done" ? "done" : i === index ? "current" : "todo"} />
         ))}

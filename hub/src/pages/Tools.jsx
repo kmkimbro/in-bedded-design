@@ -22,8 +22,8 @@ function ToolCard({ tool }) {
     <Card size="3">
       <Flex direction="column" gap="4">
         <Inset side="top" pb="current">
-          <Flex align="end" justify="between" p="5" height="calc(var(--space-9) * 2)" className="hub-cover" data-accent-color={tool.color || "violet"}>
-            <Avatar size="5" variant="solid" fallback={<Icon />} aria-hidden />
+          <Flex align="end" justify="between" p="5" height="calc(var(--space-9) * 2)" className="hub-cover">
+            <Avatar size="5" variant="soft" highContrast fallback={<Icon />} aria-hidden />
             <Flex gap="1" wrap="wrap" justify="end">
               {(tool.tags || []).map((t) => (
                 <Badge key={t} variant="surface" color="gray" highContrast>

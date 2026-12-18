@@ -34,7 +34,7 @@ import {
 } from "@radix-ui/react-icons";
 import { EmptyState, FilterBar, applyFilters } from "../components/organisms.jsx";
 import { Command, ExternalLink, IconTile, Markdown, PageHeader, PhaseBadge, PhaseStepper, focusById, useHub } from "../components/shared.jsx";
-import { PHASES, PHASE_COLOR, PHASE_LABEL, cap, href, isWaiting, matches, useSessionState } from "../lib.js";
+import { PHASES, PHASE_LABEL, cap, href, isWaiting, matches, useSessionState } from "../lib.js";
 
 const SORTS = [
   { value: "phase", label: "Furthest along" },
@@ -42,23 +42,21 @@ const SORTS = [
   { value: "name", label: "Name" },
 ];
 
-const accentFor = (phase) => (PHASE_COLOR[phase] === "gray" ? "gray" : PHASE_COLOR[phase]);
-
-/** The top of a prototype card: a screenshot when project.md names one, else a gradient in the phase's color. */
+/** The top of a prototype card: a screenshot when project.md names one, else a gray wash (accent when it waits on someone). */
 function Cover({ p, tall }) {
   return (
     <Box
       position="relative"
       height={tall ? "calc(var(--space-9) * 3)" : "calc(var(--space-9) * 1.75)"}
       className="hub-cover"
-      data-accent-color={accentFor(p.phase)}
+      data-accent-color={isWaiting(p) ? undefined : "gray"}
     >
       {p.cover ? (
         <img src={p.cover} alt="" className="hub-cover-image" />
       ) : (
         <Flex position="absolute" bottom="0" left="0" p="3" gap="1" aria-hidden>
           {p.concepts.map((c) => (
-            <Avatar key={c.concept} size="2" variant={c.status === "picked" ? "solid" : "soft"} highContrast fallback={c.concept.toUpperCase()} />
+            <Avatar key={c.concept} size="2" variant="soft" color={c.status === "picked" ? undefined : "gray"} highContrast fallback={c.concept.toUpperCase()} />
           ))}
         </Flex>
       )}
@@ -92,7 +90,7 @@ function PrototypeCard({ p, compact, level = "h2" }) {
           </Box>
           {!compact && <Text size="2">{p.now || "No status written yet."}</Text>}
           {isWaiting(p) && (
-            <Callout.Root size="1" color="amber" variant="surface" highContrast>
+            <Callout.Root size="1" variant="soft" highContrast>
               <Callout.Text>{p.waitingOn}</Callout.Text>
             </Callout.Root>
           )}
@@ -120,7 +118,7 @@ function Board({ list }) {
                 <Heading as="h2" size="2">
                   {PHASE_LABEL[ph]}
                 </Heading>
-                <Badge variant="soft" radius="full" color={PHASE_COLOR[ph]} highContrast>
+                <Badge variant="soft" radius="full" color="gray" highContrast>
                   {inPhase.length}
                 </Badge>
               </Flex>
@@ -243,12 +241,12 @@ export function Prototypes() {
 }
 
 /** A titled card for one part of a page. */
-function Panel({ title, icon, color, children }) {
+function Panel({ title, icon, children }) {
   return (
     <Card size="3">
       <Flex direction="column" gap="4">
         <Flex align="center" gap="3">
-          <IconTile icon={icon} color={color} size="2" />
+          <IconTile icon={icon} size="2" />
           <Heading as="h2" size="4">
             {title}
           </Heading>
@@ -259,7 +257,7 @@ function Panel({ title, icon, color, children }) {
   );
 }
 
-const GATE_COLOR = { approved: "grass", skipped: "gray", pending: "amber" };
+const GATE_COLOR = { approved: "gray", skipped: "gray", pending: undefined };
 
 export function PrototypeDetail({ slug }) {
   const { projects, work, repo } = useHub();
@@ -336,7 +334,7 @@ export function PrototypeDetail({ slug }) {
 
       <Grid columns={{ initial: "1", md: "3" }} gap="4" align="start">
         <Flex direction="column" gap="4" gridColumn={{ md: "span 2" }}>
-          <Callout.Root color={isWaiting(p) ? "amber" : "gray"} variant="surface" highContrast size="2">
+          <Callout.Root color={isWaiting(p) ? undefined : "gray"} variant={isWaiting(p) ? "soft" : "surface"} highContrast size="2">
             <Callout.Icon>
               <InfoCircledIcon />
             </Callout.Icon>
@@ -351,7 +349,7 @@ export function PrototypeDetail({ slug }) {
             </Callout.Text>
           </Callout.Root>
 
-          <Panel title="Concepts" icon={<LayersIcon />} color="tomato">
+          <Panel title="Concepts" icon={<LayersIcon />}>
             {p.concepts.length === 0 ? (
               <Text size="2" color="gray">
                 No concepts yet. They're drafted in Exploration.
@@ -362,7 +360,7 @@ export function PrototypeDetail({ slug }) {
                   <Flex key={c.concept} align="center" gap="3">
                     <Avatar
                       size="3"
-                      variant={c.status === "picked" ? "solid" : "soft"}
+                      variant="soft"
                       color={c.status === "picked" ? undefined : "gray"}
                       highContrast
                       fallback={c.concept.toUpperCase()}
@@ -376,7 +374,7 @@ export function PrototypeDetail({ slug }) {
                         {c.direction || "No bet written yet."}
                       </Text>
                     </Box>
-                    <Badge variant="soft" highContrast color={c.status === "picked" ? "grass" : c.status === "draft" ? "blue" : "gray"}>
+                    <Badge variant="soft" highContrast color={c.status === "picked" ? undefined : "gray"}>
                       {cap(c.status)}
                     </Badge>
                   </Flex>
@@ -385,7 +383,7 @@ export function PrototypeDetail({ slug }) {
             )}
           </Panel>
 
-          <Panel title="Decision log" icon={<ChatBubbleIcon />} color="blue">
+          <Panel title="Decision log" icon={<ChatBubbleIcon />}>
             {p.decisions.length === 0 ? (
               <Text size="2" color="gray">
                 No decisions logged yet.
@@ -429,19 +427,19 @@ export function PrototypeDetail({ slug }) {
           </Panel>
 
           {p.history && (
-            <Panel title="History" icon={<ClockIcon />} color="gray">
+            <Panel title="History" icon={<ClockIcon />}>
               <Markdown>{p.history}</Markdown>
             </Panel>
           )}
         </Flex>
 
         <Flex direction="column" gap="4">
-          <Panel title="Gates" icon={<CheckCircledIcon />} color="grass">
+          <Panel title="Gates" icon={<CheckCircledIcon />}>
             <Flex direction="column" gap="2">
               {Object.entries(p.gates).map(([g, v]) => (
                 <Flex key={g} gap="2" align="center" justify="between">
                   <Text size="2">{g}</Text>
-                  <Badge variant="soft" highContrast color={GATE_COLOR[v] || "gray"}>
+                  <Badge variant="soft" highContrast color={v in GATE_COLOR ? GATE_COLOR[v] : "gray"}>
                     {cap(String(v))}
                   </Badge>
                 </Flex>
@@ -452,7 +450,7 @@ export function PrototypeDetail({ slug }) {
             </Flex>
           </Panel>
 
-          <Panel title="Testing" icon={<TargetIcon />} color="amber">
+          <Panel title="Testing" icon={<TargetIcon />}>
             <Flex direction="column" gap="2">
               {p.testLinks.length === 0 ? (
                 <Text size="2" color="gray">
@@ -471,7 +469,7 @@ export function PrototypeDetail({ slug }) {
             </Flex>
           </Panel>
 
-          <Panel title="Audits" icon={<ReaderIcon />} color="violet">
+          <Panel title="Audits" icon={<ReaderIcon />}>
             {p.audits.length === 0 ? (
               <Text size="2" color="gray">
                 No audits yet.
@@ -484,7 +482,7 @@ export function PrototypeDetail({ slug }) {
                       {a.name}
                     </ExternalLink>
                     {a.verdict && (
-                      <Badge variant="soft" highContrast color={a.verdict === "PASS" ? "grass" : "red"}>
+                      <Badge variant="soft" highContrast color={a.verdict === "PASS" ? "gray" : undefined}>
                         {a.verdict}
                       </Badge>
                     )}
@@ -494,7 +492,7 @@ export function PrototypeDetail({ slug }) {
             )}
           </Panel>
 
-          <Panel title="Linked work" icon={<CheckboxIcon />} color="blue">
+          <Panel title="Linked work" icon={<CheckboxIcon />}>
             {linked.length === 0 ? (
               <Text size="2" color="gray">
                 No open tickets or PRs match this project's ticket or branch.

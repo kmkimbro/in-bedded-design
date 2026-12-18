@@ -1,20 +1,20 @@
 import { Badge, Box, Card, Flex, Grid, Heading, Link, Separator, Text } from "@radix-ui/themes";
 import { ArrowRightIcon, BellIcon, CheckboxIcon, ExclamationTriangleIcon, LayersIcon, MixIcon, ReaderIcon } from "@radix-ui/react-icons";
 import { Command, IconTile, PageHeader, Person, PhaseBadge, PhaseStepper, useHub } from "../components/shared.jsx";
-import { PHASES, PHASE_COLOR, PHASE_LABEL, href, isWaiting, timeAgo } from "../lib.js";
+import { PHASES, PHASE_LABEL, href, isWaiting, timeAgo } from "../lib.js";
 
 function greeting() {
   const h = new Date().getHours();
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
-function Stat({ label, value, detail, to, icon, color }) {
+function Stat({ label, value, detail, to, icon }) {
   return (
     <Card asChild size="2">
       <a href={to}>
         <Flex direction="column" gap="3">
           <Flex justify="between" align="start">
-            <IconTile icon={icon} color={color} />
+            <IconTile icon={icon} />
             <Text color="gray" aria-hidden>
               <ArrowRightIcon />
             </Text>
@@ -55,7 +55,7 @@ function PipelineBoard({ projects }) {
             return (
               <Flex key={ph} direction="column" gap="2">
                 <Flex align="center" gap="2">
-                  <Badge variant="soft" radius="full" color={PHASE_COLOR[ph]} highContrast>
+                  <Badge variant="soft" radius="full" color="gray" highContrast>
                     {inPhase.length}
                   </Badge>
                   <Text size="2" weight="medium">
@@ -125,7 +125,6 @@ export function Overview() {
           detail={waiting.length ? `${waiting.length} waiting on someone` : projects.length ? "All moving" : "None yet"}
           to={href("prototypes")}
           icon={<LayersIcon />}
-          color="tomato"
         />
         <Stat
           label="Open work"
@@ -133,16 +132,14 @@ export function Overview() {
           detail={`${prs} pull requests, ${work.items.length - prs} tickets`}
           to={href("work")}
           icon={<CheckboxIcon />}
-          color="blue"
         />
-        <Stat label="Internal tools" value={tools.length} detail="For people and agents" to={href("tools")} icon={<MixIcon />} color="violet" />
+        <Stat label="Internal tools" value={tools.length} detail="For people and agents" to={href("tools")} icon={<MixIcon />} />
         <Stat
           label="CORE rules"
           value={rules}
           detail={`${core.heuristics.length} heuristics, ${core.organisms.length} organisms`}
           to={href("core")}
           icon={<ReaderIcon />}
-          color="grass"
         />
       </Grid>
 
@@ -152,7 +149,7 @@ export function Overview() {
         <Card size="3">
           <Flex direction="column" gap="4">
             <Flex align="center" gap="3">
-              <IconTile icon={<BellIcon />} color="amber" size="2" />
+              <IconTile icon={<BellIcon />} accent size="2" />
               <Heading as="h2" size="4">
                 Waiting on someone
               </Heading>
@@ -203,7 +200,7 @@ export function Overview() {
           <Flex direction="column" gap="4">
             <Flex align="center" justify="between" gap="3">
               <Flex align="center" gap="3">
-                <IconTile icon={<CheckboxIcon />} color="blue" size="2" />
+                <IconTile icon={<CheckboxIcon />} size="2" />
                 <Heading as="h2" size="4">
                   Recent activity
                 </Heading>
@@ -216,7 +213,7 @@ export function Overview() {
               <Flex direction="column" gap="2" align="start">
                 <Flex align="center" gap="2">
                   {work.errors.length > 0 && (
-                    <Text color="red" aria-hidden>
+                    <Text aria-hidden>
                       <ExclamationTriangleIcon />
                     </Text>
                   )}
@@ -241,7 +238,7 @@ export function Overview() {
                         {i.key} · {i.author} · {timeAgo(i.updatedAt)}
                       </Text>
                     </Box>
-                    <Badge variant="soft" color={i.kind === "pr" ? "blue" : "gray"} highContrast>
+                    <Badge variant="soft" color="gray" highContrast>
                       {i.kind === "pr" ? (i.draft ? "Draft PR" : "PR") : i.kind === "issue" ? "Issue" : i.state}
                     </Badge>
                   </Flex>

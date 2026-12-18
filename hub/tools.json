@@ -1,5 +1,5 @@
 {
-  "note": "Internal tools. The hub lists them for people; agents find them here and call them through `node hub/scripts/tool.mjs`. See hub/README.md \u2192 Adding a tool. Optional: icon (icons | color | tokens | text | image) and color (any Radix color) style its card.",
+  "note": "Internal tools. The hub lists them for people; agents find them here and call them through `node hub/scripts/tool.mjs`. See hub/README.md \u2192 Adding a tool. Optional: icon (icons | color | tokens | text | image) sets its card icon. Cards use the theme accent and gray only.",
   "tools": [
     {
       "id": "icon-restyler",
@@ -26,8 +26,7 @@
           }
         ]
       },
-      "icon": "icons",
-      "color": "violet"
+      "icon": "icons"
     }
   ]
 }

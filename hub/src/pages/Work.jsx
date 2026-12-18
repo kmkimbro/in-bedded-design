@@ -42,7 +42,7 @@ export function Work() {
     <Flex direction="column" gap="4">
       <PageHeader title="Work">Open tickets and pull requests, and the prototype each belongs to.</PageHeader>
       {work.errors.map((e) => (
-        <Callout.Root key={e.source} color="red" highContrast>
+        <Callout.Root key={e.source} highContrast>
           <Callout.Icon>
             <ExclamationTriangleIcon />
           </Callout.Icon>
@@ -140,7 +140,7 @@ export function Work() {
                     </Table.RowHeaderCell>
                     <Table.Cell>
                       <Flex gap="1" wrap="wrap">
-                        <Badge variant="soft" color={i.kind === "pr" ? "blue" : "gray"} highContrast>
+                        <Badge variant="soft" color="gray" highContrast>
                           {KIND_LABEL[i.kind] || i.kind}
                         </Badge>
                         {i.draft && (

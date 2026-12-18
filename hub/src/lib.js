@@ -63,16 +63,9 @@ export const PHASE_LABEL = {
   delivery: "Delivery",
   done: "Done",
 };
-// Status colors come from named Radix scales through the color prop (tokens.md).
-export const PHASE_COLOR = {
-  discovery: "gray",
-  exploration: "blue",
-  test: "amber",
-  refinement: "violet",
-  delivery: "grass",
-  done: "gray",
-};
-export const SEVERITY_COLOR = { blocking: "red", major: "orange", minor: "gray" };
+// One accent plus one gray, like Radix Themes itself. Gray for every status; the accent
+// (color undefined) only for what needs attention: blocking findings, failed audits, waiting work.
+export const SEVERITY_COLOR = { blocking: undefined, major: "gray", minor: "gray" };
 
 export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
