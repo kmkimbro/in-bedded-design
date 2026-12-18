@@ -3,7 +3,7 @@
 //
 //   node hub/scripts/tool.mjs                      list the tools and what agents can do with them
 //   node hub/scripts/tool.mjs icon-restyler list   icon names, libraries and styles
-//   node hub/scripts/tool.mjs icon-restyler svg bolt --library lucide --style outline --size 15
+//   node hub/scripts/tool.mjs icon-restyler svg bolt --library radix --style outline --size 15
 //
 // Icon Restyler's data comes from ICON_RESTYLER_DIR/icons.json when that is set (a local
 // clone), otherwise from GitHub through the GitHub CLI, or GITHUB_TOKEN.
@@ -92,7 +92,7 @@ if (toolId === "icon-restyler") {
     }
   } else if (command === "svg") {
     const icon = positional[0];
-    const library = flags.library || "lucide";
+    const library = flags.library || "radix";
     const style = flags.style || "outline";
     const size = flags.size || "15";
     if (!icon) fail("Name an icon, e.g. `svg bolt`. Run `list` to see them.");

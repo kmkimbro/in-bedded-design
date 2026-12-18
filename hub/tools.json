@@ -4,7 +4,7 @@
     {
       "id": "icon-restyler",
       "name": "Icon Restyler",
-      "description": "Compare and restyle 36 common UI icons across nine open-source libraries (Lucide, Feather, Tabler, Heroicons, Iconoir, Phosphor, Bootstrap, Remix, Material Symbols), then export a set.",
+      "description": "Compare and restyle 36 common UI icons across ten open-source libraries (Radix Icons, Lucide, Feather, Tabler, Heroicons, Iconoir, Phosphor, Bootstrap, Remix, Material Symbols), then export a set.",
       "repo": "kmkimbro/icon-restyler",
       "url": "",
       "run": "git clone https://github.com/kmkimbro/icon-restyler && cd icon-restyler && python3 -m http.server 8000",
@@ -21,7 +21,7 @@
             "does": "Lists libraries, icon names and styles."
           },
           {
-            "usage": "node hub/scripts/tool.mjs icon-restyler svg <icon> [--library lucide] [--style outline] [--size 15]",
+            "usage": "node hub/scripts/tool.mjs icon-restyler svg <icon> [--library radix] [--style outline] [--size 15]",
             "does": "Prints one icon as an SVG that uses currentColor."
           }
         ]
