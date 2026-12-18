@@ -69,6 +69,95 @@
   outline-offset: -1px;
 }
 
+/* ---------- Sidebar as a branch graph (BranchNav) ---------- */
+/* Two lanes: main (the CORE) on the left, the branch (a prototype) on the right. */
+.hub-graph-row {
+  --lane-main: calc(var(--space-5) * 0.5);
+  --lane-branch: calc(var(--space-5) * 1.5);
+  --stroke: 2px;
+  color: var(--gray-12);
+}
+.hub-graph-row[data-note] {
+  color: var(--gray-11);
+}
+.hub-rail {
+  position: relative;
+  flex-shrink: 0;
+  width: calc(var(--space-5) * 2);
+  margin-left: var(--space-2);
+  margin-right: var(--space-1);
+}
+.hub-lane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--stroke);
+  background-color: var(--gray-a7);
+}
+.hub-lane[data-lane="main"] {
+  left: calc(var(--lane-main) - var(--stroke) / 2);
+}
+.hub-lane[data-lane="branch"] {
+  left: calc(var(--lane-branch) - var(--stroke) / 2);
+}
+.hub-lane[data-start],
+.hub-lane[data-from-middle] {
+  top: 50%;
+}
+.hub-lane[data-end] {
+  bottom: 50%;
+}
+/* The branch leaves main: down from the row's top on main, curving over to the branch lane. */
+.hub-fork,
+.hub-merge {
+  position: absolute;
+  top: 0;
+  left: calc(var(--lane-main) - var(--stroke) / 2);
+  width: calc(var(--lane-branch) - var(--lane-main) + var(--stroke));
+  height: 50%;
+  border: 0 solid var(--gray-a7);
+}
+.hub-fork {
+  border-left-width: var(--stroke);
+  border-bottom-width: var(--stroke);
+  border-bottom-left-radius: var(--radius-4);
+}
+/* The branch comes back: down the branch lane, curving into main. */
+.hub-merge {
+  border-right-width: var(--stroke);
+  border-bottom-width: var(--stroke);
+  border-bottom-right-radius: var(--radius-4);
+}
+.hub-node {
+  position: absolute;
+  top: 50%;
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: 100%;
+  transform: translate(-50%, -50%);
+  background-color: var(--color-background);
+  border: var(--stroke) solid var(--gray-a9);
+}
+.hub-node[data-lane="main"] {
+  left: var(--lane-main);
+}
+.hub-node[data-lane="branch"] {
+  left: var(--lane-branch);
+}
+.hub-node[data-small] {
+  width: var(--space-2);
+  height: var(--space-2);
+  border: 0;
+  background-color: var(--gray-a8);
+}
+.hub-nav-item[data-active] .hub-node {
+  background-color: var(--accent-9);
+  border-color: var(--accent-9);
+}
+.hub-rail-hint {
+  font-family: var(--code-font-family);
+}
+
 /* ---------- Prototype visuals ---------- */
 
 /* Card cover: a quiet wash. data-accent-color="gray" by default; the accent only when the work needs attention. */

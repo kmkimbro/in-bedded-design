@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Avatar, Badge, Box, Callout, Code, Container, Flex, IconButton, Spinner, TabNav, Text, Theme, Tooltip, VisuallyHidden } from "@radix-ui/themes";
+import { Avatar, Box, Callout, Code, Container, Flex, IconButton, Spinner, TabNav, Text, Theme, Tooltip } from "@radix-ui/themes";
 import {
   CheckboxIcon,
   ComponentInstanceIcon,
@@ -13,6 +13,7 @@ import {
   ReloadIcon,
 } from "@radix-ui/react-icons";
 import { HubData } from "./components/shared.jsx";
+import { BranchNav } from "./components/BranchNav.jsx";
 import { href, timeAgo, useAppearance, useRoute } from "./lib.js";
 import { Overview } from "./pages/Overview.jsx";
 import { Prototypes, PrototypeDetail } from "./pages/Prototypes.jsx";
@@ -42,27 +43,6 @@ function Brand({ title }) {
             in:bedded design
           </Text>
         </Box>
-      </a>
-    </Flex>
-  );
-}
-
-/** A sidebar link: icon, label and an optional count. Styled in hub.css with tokens. */
-function NavItem({ section, active, counts }) {
-  const Icon = section.icon;
-  return (
-    <Flex asChild align="center" gap="3" px="3" py="2" className="hub-nav-item">
-      <a href={href(section.id)} aria-current={active ? "page" : undefined} data-active={active || undefined}>
-        <Icon aria-hidden />
-        <Text size="2" weight={active ? "medium" : "regular"}>
-          {section.label}
-        </Text>
-        {counts > 0 && (
-          <Badge ml="auto" size="1" variant="soft" color="gray" highContrast radius="full" title={`${counts} ${section.countLabel}`}>
-            {counts}
-            <VisuallyHidden> {section.countLabel}</VisuallyHidden>
-          </Badge>
-        )}
       </a>
     </Flex>
   );
@@ -173,13 +153,9 @@ export function App() {
             <aside>
               <Flex direction="column" gap="5" p="4" height="100%">
                 <Brand title={data?.title} />
-                <Flex asChild direction="column" gap="1">
-                  <nav aria-label="Sections">
-                    {SECTIONS.map((s) => (
-                      <NavItem key={s.id} section={s} active={section === s.id} counts={data && s.count?.(data)} />
-                    ))}
-                  </nav>
-                </Flex>
+                <nav aria-label="Sections">
+                  <BranchNav section={section} data={data} />
+                </nav>
                 <Flex mt="auto" align="center" justify="between" gap="2">
                   <Text size="1" color="gray">
                     {updated ? `Updated ${updated}` : ""}
