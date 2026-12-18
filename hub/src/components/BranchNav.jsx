@@ -127,7 +127,7 @@ export function BranchNav({ route = [], data }) {
       <Plain to={href("")} active={section === ""} icon={HomeIcon} label="Overview" />
 
       <Flex direction="column" mt="3">
-        <Row to={href("core")} current={section === "core" || section === "icons"} main="start" label="CORE" hint="main" />
+        <Row to={href("core")} current={section === "core" || section === "icons"} main="start" label="Roots" hint="main" />
         {CORE_SECTIONS.map(([id, label]) => (
           <Row
             key={id}
@@ -192,7 +192,7 @@ export function BranchNav({ route = [], data }) {
           to={href("core", "updates")}
           active={coreSub === "updates"}
           main="last"
-          label="CORE updates"
+          label="Roots updates"
           count={openProposals}
           countLabel="waiting on you"
           waiting={openProposals > 0}

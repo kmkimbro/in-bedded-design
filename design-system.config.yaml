@@ -109,7 +109,7 @@ pipeline:
 # The design hub (hub/): one internal site with every prototype, the work in flight,
 # internal tools and the CORE. Run it with `cd hub && npm install && npm run dev`.
 hub:
-  title: Design hub
+  title: Canopy
   work:
     sources: [github]           # where tickets and PRs come from: github | linear (list both to merge them)
     github:

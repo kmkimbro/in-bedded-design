@@ -1,4 +1,6 @@
-# Design hub
+# Canopy (the design hub)
+
+Canopy is the hub; Roots is what it calls the CORE (`core/`). The sidebar draws how the work runs: Roots is main, the Roadmap suggests problems, prototypes branch off through the phases, their pull requests merge back as Shipped, and what they taught us comes back as Roots updates. In the repo, the folder, config keys and rule ids keep the name CORE, so agents and skills are unchanged.
 
 One internal site for the design team, built with the same Radix theme, components and organisms as the product:
 

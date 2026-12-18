@@ -29,7 +29,7 @@ const SECTIONS = [
   { id: "prototypes", label: "Prototypes", icon: LayersIcon, countLabel: "in flight", count: (d) => d.projects.filter((p) => p.phase !== "done").length },
   { id: "work", label: "Work", icon: CheckboxIcon, countLabel: "open", count: (d) => d.work.items.length },
   { id: "tools", label: "Tools", icon: MixIcon, countLabel: "tools", count: (d) => d.tools.length },
-  { id: "core", label: "CORE", icon: ReaderIcon },
+  { id: "core", label: "Roots", icon: ReaderIcon },
 ];
 
 function Brand({ title }) {
@@ -39,7 +39,7 @@ function Brand({ title }) {
         <Avatar size="3" variant="solid" fallback={<ComponentInstanceIcon />} aria-hidden />
         <Box>
           <Text as="div" size="3" weight="bold">
-            {title || "Design hub"}
+            {title || "Canopy"}
           </Text>
           <Text as="div" size="1" color="gray">
             in:bedded design
@@ -98,7 +98,7 @@ export function App() {
       section === "prototypes" && route[1]
         ? data?.projects.find((p) => p.slug === route[1])?.name
         : coreItem || (coreSection && coreSection[0].toUpperCase() + coreSection.slice(1));
-    document.title = [detail, label, data?.title || "Design hub"].filter(Boolean).join(" · ");
+    document.title = [detail, label, data?.title || "Canopy"].filter(Boolean).join(" · ");
   }, [route, section, data]);
 
   let page = null;

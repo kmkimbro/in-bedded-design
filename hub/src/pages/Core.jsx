@@ -55,7 +55,7 @@ const SECTIONS = [
   { id: "research", label: "Research" },
   { id: "design-system", label: "Design system" },
   { id: "icons", label: "Icons" },
-  { id: "updates", label: "CORE updates" },
+  { id: "updates", label: "Roots updates" },
 ];
 
 // One line under each section's title: what it is, and what builds from it.
@@ -72,7 +72,7 @@ const INTRO = {
   icons:
     "Every Radix icon in the design system. Copy one, edit it, and save it back as a new icon.",
   updates:
-    "What shipped prototypes taught us, as proposed changes to the CORE. Nothing changes until you approve it: the PM asks at Delivery, or run /pm.",
+    "What shipped prototypes taught us, as proposed changes to Roots. Nothing changes until you approve it: the PM asks at Delivery, or run /pm.",
 };
 
 const ADD_COMMAND = {
@@ -112,8 +112,8 @@ function Proposals() {
     return (
       <EmptyState
         level="h2"
-        title="No CORE updates yet"
-        why="At Delivery, the core-learner writes what a prototype taught us as proposed changes to the CORE. They show up here for you to approve."
+        title="No Roots updates yet"
+        why="At Delivery, the core-learner writes what a prototype taught us as proposed changes to Roots. They show up here for you to approve."
       />
     );
   const pin = (x) => (
@@ -254,7 +254,7 @@ function Collection({ section, slug }) {
       <EmptyState
         icon={<ReaderIcon />}
         title={`No ${NOUN[section]} yet`}
-        why={`Nothing has been added to the CORE's ${NOUN[section]}, so agents treat anything about them as a guess. Add the first one in Claude Code.`}
+        why={`Nothing has been added to Roots' ${NOUN[section]}, so agents treat anything about them as a guess. Add the first one in Claude Code.`}
         action={<Command>{ADD_COMMAND[section]}</Command>}
       />
     );
@@ -530,12 +530,12 @@ export function Core({ section = "heuristics", slug }) {
         : (core[id] || []).length;
   return (
     <Flex direction="column" gap="4">
-      <PageHeader eyebrow="CORE" title={current.label}>
+      <PageHeader eyebrow="Roots" title={current.label}>
         {INTRO[current.id]}
       </PageHeader>
       {/* The sidebar lists the sections from md up; on small screens, where it's hidden, they're tabs. */}
       <Box display={{ initial: "block", md: "none" }}>
-        <TabNav.Root size="1" aria-label="CORE sections">
+        <TabNav.Root size="1" aria-label="Roots sections">
           {SECTIONS.map((s) => (
             <TabNav.Link
               key={s.id}

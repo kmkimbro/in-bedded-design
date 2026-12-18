@@ -49,7 +49,7 @@ function SectionHead({ title, to, link }) {
 }
 
 export function Overview() {
-  const { projects, work, tools, core } = useHub();
+  const { projects, work, tools, core, title } = useHub();
   const active = projects.filter((p) => p.phase !== "done");
   const waiting = active.filter(isWaiting);
   const prs = work.items.filter((i) => i.kind === "pr").length;
@@ -60,7 +60,7 @@ export function Overview() {
 
   return (
     <Flex direction="column" gap="7">
-      <PageHeader eyebrow={greeting()} title="Design hub">
+      <PageHeader eyebrow={greeting()} title={title || "Canopy"}>
         {waiting.length
           ? `${waiting.length} ${waiting.length === 1 ? "prototype is" : "prototypes are"} waiting on someone. Everything else is moving on its own.`
           : "Everything the design team has in flight, in one place."}
@@ -77,7 +77,7 @@ export function Overview() {
         <Tile label="In flight" value={active.length} detail="Prototypes in the pipeline" to={href("prototypes")} />
         <Tile label="Open work" value={work.items.length} detail={`${prs} pull requests, ${work.items.length - prs} tickets`} to={href("work")} />
         <Tile
-          label="CORE rules"
+          label="Roots rules"
           value={rules}
           detail={`${core.heuristics.length} heuristics, ${core.organisms.length} organisms, ${tools.length} tools`}
           to={href("core")}
