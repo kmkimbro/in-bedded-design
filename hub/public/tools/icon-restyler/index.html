@@ -729,6 +729,8 @@ $('lib').addEventListener('change',e=>{view.lib=e.target.value;view.mode='grid';
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='draw'&&view.mode!=='draw'&&!D.shapes.length&&!D.editing)D.tool='pen';view.mode=b.dataset.v;$('menu').hidden=true;render()});
 $('cvs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){view.cv=b.dataset.v;view.cvSet=1;fitInk();commit();render()}});
 $('paper').addEventListener('click',()=>{view.cv=view.cv==='#161616'?'#ffffff':'#161616';view.cvSet=1;fitInk();commit();render()});
+// Inside the design hub: follow the hub's light or dark switch (same-origin messages only).
+addEventListener('message',e=>{const m=e.data;if(e.origin!==location.origin||!m||m.type!=='hub-appearance')return;const dk=m.appearance==='dark';if((view.cv==='#161616')===dk)return;view.cv=dk?'#161616':'#ffffff';fitInk();render()});
 $('q').addEventListener('input',e=>{view.q=e.target.value;renderStage()});
 $('more').addEventListener('click',e=>{e.stopPropagation();const m=$('menu');m.hidden=!m.hidden;$('more').setAttribute('aria-expanded',String(!m.hidden))});
 document.addEventListener('click',e=>{const m=$('menu');if(!m.hidden&&!m.contains(e.target)&&e.target!==$('more')){m.hidden=true;$('more').setAttribute('aria-expanded','false')}});

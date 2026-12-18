@@ -3,7 +3,9 @@ import { Avatar, Badge, Box, Callout, Code, Container, Flex, IconButton, Spinner
 import {
   CheckboxIcon,
   ComponentInstanceIcon,
+  MoonIcon,
   StarIcon,
+  SunIcon,
   ExclamationTriangleIcon,
   HomeIcon,
   LayersIcon,
@@ -12,7 +14,7 @@ import {
   ReloadIcon,
 } from "@radix-ui/react-icons";
 import { HubData } from "./components/shared.jsx";
-import { href, timeAgo, useRoute } from "./lib.js";
+import { href, timeAgo, useAppearance, useRoute } from "./lib.js";
 import { Overview } from "./pages/Overview.jsx";
 import { Prototypes, PrototypeDetail } from "./pages/Prototypes.jsx";
 import { Work } from "./pages/Work.jsx";
@@ -131,6 +133,15 @@ export function App() {
   }
 
   const updated = data ? timeAgo(data.generatedAt) : "";
+  const [appearance, setAppearance] = useAppearance();
+  const next = appearance === "dark" ? "light" : "dark";
+  const themeToggle = (
+    <Tooltip content={`Switch to ${next} mode`}>
+      <IconButton variant="ghost" color="gray" highContrast aria-label={`Switch to ${next} mode`} onClick={() => setAppearance(next)}>
+        {appearance === "dark" ? <SunIcon /> : <MoonIcon />}
+      </IconButton>
+    </Tooltip>
+  );
   const refresh = (
     <Tooltip content={updated ? `Updated ${updated}. Refresh` : "Refresh"}>
       <IconButton
@@ -166,7 +177,10 @@ export function App() {
                   <Text size="1" color="gray">
                     {updated ? `Updated ${updated}` : ""}
                   </Text>
-                  {refresh}
+                  <Flex gap="3" align="center">
+                    {themeToggle}
+                    {refresh}
+                  </Flex>
                 </Flex>
               </Flex>
             </aside>
@@ -177,7 +191,10 @@ export function App() {
             <Box display={{ initial: "block", md: "none" }} px="4" pt="4">
               <Flex align="center" justify="between">
                 <Brand title={data?.title} />
-                {refresh}
+                <Flex gap="3" align="center">
+                  {themeToggle}
+                  {refresh}
+                </Flex>
               </Flex>
               <TabNav.Root mt="3" aria-label="Sections">
                 {SECTIONS.map((s) => (

@@ -81,3 +81,47 @@ export function matches(query, ...fields) {
 
 // "Waiting on" counts as nothing when it's empty or says nothing.
 export const isWaiting = (p) => p.waitingOn && !/^nothing\b/i.test(p.waitingOn.trim()) && p.phase !== "done";
+
+// ---------- Light or dark ----------
+// The root <Theme> uses appearance="inherit": the "light" or "dark" class on <html> decides.
+// The person's choice is kept in this browser; with no choice, the system setting wins.
+const APPEARANCE_KEY = "hub-appearance";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+const listeners = new Set();
+const stored = () => {
+  try {
+    const v = localStorage.getItem(APPEARANCE_KEY);
+    return v === "light" || v === "dark" ? v : null;
+  } catch {
+    return null;
+  }
+};
+export const currentAppearance = () => stored() || (media.matches ? "dark" : "light");
+
+export function applyAppearance() {
+  const mode = currentAppearance();
+  document.documentElement.classList.toggle("dark", mode === "dark");
+  document.documentElement.classList.toggle("light", mode === "light");
+  // Tools running in the hub (same origin) follow along.
+  for (const frame of document.querySelectorAll("iframe")) frame.contentWindow?.postMessage({ type: "hub-appearance", appearance: mode }, location.origin);
+  listeners.forEach((fn) => fn(mode));
+}
+media.addEventListener("change", applyAppearance);
+
+export function setAppearance(mode) {
+  try {
+    localStorage.setItem(APPEARANCE_KEY, mode);
+  } catch {
+    /* private mode: the switch still works until reload */
+  }
+  applyAppearance();
+}
+
+export function useAppearance() {
+  const [mode, setMode] = useState(currentAppearance);
+  useEffect(() => {
+    listeners.add(setMode);
+    return () => listeners.delete(setMode);
+  }, []);
+  return [mode, setAppearance];
+}

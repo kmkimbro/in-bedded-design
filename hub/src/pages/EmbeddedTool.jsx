@@ -2,6 +2,7 @@ import { Button, Flex, Heading, Text } from "@radix-ui/themes";
 import { GitHubLogoIcon } from "@radix-ui/react-icons";
 import { EmptyState } from "../components/organisms.jsx";
 import { useHub } from "../components/shared.jsx";
+import { applyAppearance } from "../lib.js";
 
 /**
  * An internal tool running inside the hub (tools.json "embed"), full width beside the sidebar.
@@ -37,7 +38,7 @@ export function EmbeddedTool({ route }) {
           </Button>
         )}
       </Flex>
-      <iframe title={tool.name} src={`./tools/${tool.id}/index.html`} className="hub-embed" />
+      <iframe title={tool.name} src={`./tools/${tool.id}/index.html`} className="hub-embed" onLoad={applyAppearance} />
     </Flex>
   );
 }
