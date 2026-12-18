@@ -27,7 +27,10 @@ Start one **builder** subagent per concept, in parallel. Give each: the brief, j
 1. Start the **critic** subagent with the project folder. If it says a concept should be sent back, send its notes to that concept's builder once (up to `pipeline.exploration.critic_rounds`), then run the critic again.
 2. Use the `audit` skill on each concept (auditor, stage exploration). Write each verdict into its `concepts/<letter>.md`.
 
-## 5. Log and hand back
+## 5. Put the concepts in Canopy
+The person reviews concepts inside Canopy, not on GitHub or a separate link. Run `node hub/scripts/bundle-prototypes.mjs <project-slug>`: it builds the sandbox prototype into the hub and takes a cover picture of each concept. Each `concepts/<letter>.md` needs its `route` (e.g. `"#/a"`). The project's page then opens on a **Concepts** tab, and each concept card opens the working prototype inside the hub, clickable, with the other concepts one tab away. Rebuild and refresh the hub after this step.
+
+## 6. Log and hand back
 1. Add to `decisions.md`: the directions chosen, directions dropped and why, and any rule ids broken on purpose.
 2. Tick the Exploration checklist in `project.md`.
 3. Hand back to the `pm` skill. It asks the **concepts-picked** gate. The person's pick goes into each concept's `status` (picked / parked / dropped) and into `decisions.md`.

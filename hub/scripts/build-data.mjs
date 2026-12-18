@@ -242,8 +242,20 @@ function loadProject(dir, projectsRoot) {
         route: c.data.route || "",
         status: c.data.status || "draft",
         file: rel(f),
+        bet: section(c.body, "The bet"),
       };
     });
+  // Concepts built in the sandbox are bundled into the hub (scripts/bundle-prototypes.mjs), so they open inside it.
+  const bundle = path.join(HERE, "..", "public", "prototypes", path.basename(dir));
+  for (const c of concepts) {
+    if (fs.existsSync(path.join(bundle, "index.html")))
+      c.embed = `./prototypes/${path.basename(dir)}/index.html${c.route ? (c.route.startsWith("#") ? c.route : "#" + c.route) : ""}`;
+    const shot = path.join(bundle, "covers", `${c.concept}.jpg`);
+    if (fs.existsSync(shot)) c.cover = `./prototypes/${path.basename(dir)}/covers/${c.concept}.jpg`;
+    const audit = listMd(path.join(dir, "audits")).filter((f) => new RegExp(`concept-${c.concept}\\.md$`).test(f)).pop();
+    const verdict = audit && /\b(PASS|FAIL)\b/.exec(read(audit) || "");
+    c.audit = verdict ? verdict[1] : "";
+  }
   const sessionsDir = path.join(dir, "tests", "sessions");
   const audits = listMd(path.join(dir, "audits")).map((f) => {
     const t = read(f);
@@ -262,7 +274,7 @@ function loadProject(dir, projectsRoot) {
     mode: data.mode || "auto",
     branch: clean(data.branch),
     devUrl: clean(data.dev_url),
-    cover: coverOf(dir, clean(data.cover)),
+    cover: coverOf(dir, clean(data.cover)) || concepts.find((c) => c.cover)?.cover || "",
     pr: clean(data.pr),
     created: data.created ? String(data.created) : "",
     gates,

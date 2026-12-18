@@ -87,3 +87,6 @@ It reads `icons.json` from `ICON_RESTYLER_DIR` when that points at a local clone
 ## How it's built
 
 React and Radix Themes, with the theme from `design_system.theme` set once on the root `<Theme>`, Radix Icons only, and the CORE's `motion.css`. Lists use the **FILTER-BAR** and **EMPTY-STATE** organisms (`src/components/organisms.jsx`). The only custom CSS is `src/hub.css`, and it uses Radix tokens only.
+
+## Concepts inside Canopy
+Concepts built in a project's sandbox (`<sandbox>/prototype`) open inside Canopy: run `npm run prototypes` here (or `node scripts/bundle-prototypes.mjs <project>`). It builds each prototype into `public/prototypes/<project>/` (gitignored, a copy of the local sandbox) and screenshots each concept for its card. The project page shows a Concepts tab, and `#/prototypes/<project>/concept/<letter>` runs the concept in a frame.
