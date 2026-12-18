@@ -15,7 +15,7 @@ export function Roadmap() {
     <Flex direction="column" gap="5">
       <PageHeader title="Roadmap">
         Problems worth a new prototype, found in customer calls, Slack and Linear. Start one with /discovery.
-        {roadmap?.date && ` From the sweep on ${roadmap.date}${roadmap.sources ? ` (${roadmap.sources})` : ""}.`}
+        {roadmap?.date && ` From the sweep on ${roadmap.date}${roadmap.sources ? ` (${roadmap.sources.split(". ")[0].replace(/\.$/, "")})` : ""}.`}
       </PageHeader>
       {items.length === 0 ? (
         <EmptyState
