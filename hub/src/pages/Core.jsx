@@ -160,12 +160,16 @@ function Proposals() {
   );
 }
 
-const initials = (t = "") =>
-  t
+// Big type for a tile: a short name ("Dana Reyes, the overloaded solo" -> "Dana Reyes"), or initials.
+const initials = (t = "") => {
+  const head = t.split(",")[0].trim();
+  if (head && head.length <= 12) return head;
+  return t
     .split(/\s+/)
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase())
     .join("");
+};
 
 /** The first paragraph of a CORE file, as plain text, cut to about two lines. */
 function summary(body = "") {
