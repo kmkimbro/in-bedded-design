@@ -8,6 +8,12 @@ import { Prototypes, PrototypeDetail } from "./pages/Prototypes.jsx";
 import { Work } from "./pages/Work.jsx";
 import { Tools } from "./pages/Tools.jsx";
 import { Core } from "./pages/Core.jsx";
+import { Editorial } from "./directions/Editorial.jsx";
+import { ControlRoom } from "./directions/ControlRoom.jsx";
+import { Canvas } from "./directions/Canvas.jsx";
+
+// Visual directions being explored (#/directions/a|b|c). NOT IN SYSTEM: exploration only.
+const DIRECTIONS = { a: Editorial, b: ControlRoom, c: Canvas };
 
 const SECTIONS = [
   { id: "", label: "Overview", icon: HomeIcon },
@@ -114,6 +120,17 @@ export function App() {
     else if (section === "tools") page = <Tools />;
     else if (section === "core") page = <Core section={route[1]} slug={route[2]} />;
     else page = <Overview />;
+  }
+
+  if (section === "directions" && data && DIRECTIONS[route[1]]) {
+    const Direction = DIRECTIONS[route[1]];
+    return (
+      <Theme {...THEME}>
+        <HubData.Provider value={data}>
+          <Direction />
+        </HubData.Provider>
+      </Theme>
+    );
   }
 
   const updated = data ? timeAgo(data.generatedAt) : "";

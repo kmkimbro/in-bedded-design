@@ -113,3 +113,55 @@
   border-radius: var(--radius-5);
   border: 1px dashed var(--gray-a7);
 }
+
+/* ---------- Direction explorations (NOT IN SYSTEM, exploration only) ---------- */
+
+/* Miniature wireframes of a prototype's main screen, used as card imagery. */
+.hub-frame {
+  background-color: var(--color-panel-solid);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+}
+.hub-w {
+  background-color: var(--gray-a4);
+  border-radius: var(--radius-1);
+  flex-shrink: 0;
+}
+.hub-w[data-tone="accent"] {
+  background-color: var(--accent-9);
+}
+.hub-w[data-tone="soft"] {
+  background-color: var(--accent-a4);
+}
+.hub-w[data-tone="faint"] {
+  background-color: var(--gray-a3);
+}
+.hub-w[data-shape="round"] {
+  border-radius: var(--radius-full);
+}
+
+/* Direction C: a dotted design canvas. */
+.hub-canvas {
+  background-color: var(--gray-2);
+  background-image: radial-gradient(var(--gray-a6) 1px, transparent 1px);
+  background-size: var(--space-5) var(--space-5);
+}
+.hub-sticky {
+  background-color: var(--amber-3);
+  box-shadow: var(--shadow-2);
+  border-radius: var(--radius-2);
+}
+.hub-float {
+  background-color: var(--color-panel-translucent);
+  backdrop-filter: blur(var(--space-3));
+  box-shadow: var(--shadow-4);
+  border-radius: var(--radius-full);
+}
+.hub-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
