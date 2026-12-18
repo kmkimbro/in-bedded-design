@@ -49,6 +49,7 @@ export async function load(options) {
         branch: isPr ? branchByNumber.get(i.number) || "" : "",
         base: pr?.base?.ref || "",
         author: i.user?.login || "",
+        authorAvatar: i.user?.avatar_url || "",
         assignees: (i.assignees || []).map((a) => a.login),
         labels: (i.labels || []).map((l) => (typeof l === "string" ? l : l.name)),
         updatedAt: i.updated_at,

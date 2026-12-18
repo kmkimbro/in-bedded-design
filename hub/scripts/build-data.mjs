@@ -137,6 +137,7 @@ function loadProject(dir, projectsRoot) {
     mode: data.mode || "auto",
     branch: clean(data.branch),
     devUrl: clean(data.dev_url),
+    cover: clean(data.cover),
     pr: clean(data.pr),
     created: data.created ? String(data.created) : "",
     gates,

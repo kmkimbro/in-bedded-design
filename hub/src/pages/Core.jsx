@@ -109,7 +109,6 @@ function Collection({ section, slug }) {
                         </Text>
                       )}
                       {badge}
-                      <StarterBadge starter={i.starter} />
                     </Flex>
                   </Flex>
                 </a>

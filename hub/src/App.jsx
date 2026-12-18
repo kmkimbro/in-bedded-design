@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Box, Button, Callout, Code, Container, Flex, Heading, Section, Spinner, TabNav, Text, Theme } from "@radix-ui/themes";
-import { ExclamationTriangleIcon, ReloadIcon } from "@radix-ui/react-icons";
+import { Avatar, Badge, Box, Callout, Code, Container, Flex, IconButton, Spinner, TabNav, Text, Theme, Tooltip } from "@radix-ui/themes";
+import { CheckboxIcon, ComponentInstanceIcon, ExclamationTriangleIcon, HomeIcon, LayersIcon, MixIcon, ReaderIcon, ReloadIcon } from "@radix-ui/react-icons";
 import { HubData } from "./components/shared.jsx";
 import { href, timeAgo, useRoute } from "./lib.js";
 import { Overview } from "./pages/Overview.jsx";
@@ -10,12 +10,50 @@ import { Tools } from "./pages/Tools.jsx";
 import { Core } from "./pages/Core.jsx";
 
 const SECTIONS = [
-  { id: "", label: "Overview" },
-  { id: "prototypes", label: "Prototypes" },
-  { id: "work", label: "Work" },
-  { id: "tools", label: "Tools" },
-  { id: "core", label: "CORE" },
+  { id: "", label: "Overview", icon: HomeIcon },
+  { id: "prototypes", label: "Prototypes", icon: LayersIcon, count: (d) => d.projects.filter((p) => p.phase !== "done").length },
+  { id: "work", label: "Work", icon: CheckboxIcon, count: (d) => d.work.items.length },
+  { id: "tools", label: "Tools", icon: MixIcon, count: (d) => d.tools.length },
+  { id: "core", label: "CORE", icon: ReaderIcon },
 ];
+
+function Brand({ title }) {
+  return (
+    <Flex align="center" gap="3" asChild>
+      <a href={href("")} className="hub-brand">
+        <Avatar size="3" variant="solid" fallback={<ComponentInstanceIcon />} aria-hidden />
+        <Box>
+          <Text as="div" size="3" weight="bold">
+            {title || "Design hub"}
+          </Text>
+          <Text as="div" size="1" color="gray">
+            in:bedded design
+          </Text>
+        </Box>
+      </a>
+    </Flex>
+  );
+}
+
+/** A sidebar link: icon, label and an optional count. Styled in hub.css with tokens. */
+function NavItem({ section, active, counts }) {
+  const Icon = section.icon;
+  return (
+    <Flex asChild align="center" gap="3" px="3" py="2" className="hub-nav-item">
+      <a href={href(section.id)} aria-current={active ? "page" : undefined} data-active={active || undefined}>
+        <Icon aria-hidden />
+        <Text size="2" weight={active ? "medium" : "regular"}>
+          {section.label}
+        </Text>
+        {counts > 0 && (
+          <Badge ml="auto" size="1" variant="soft" color="gray" highContrast radius="full">
+            {counts}
+          </Badge>
+        )}
+      </a>
+    </Flex>
+  );
+}
 
 // The <Theme> props come from design_system.theme in design-system.config.yaml.
 // They are set once here and never overridden per screen.
@@ -77,50 +115,67 @@ export function App() {
     else page = <Overview />;
   }
 
+  const updated = data ? timeAgo(data.generatedAt) : "";
+  const refresh = (
+    <Tooltip content={updated ? `Updated ${updated}. Refresh` : "Refresh"}>
+      <IconButton
+        variant="ghost"
+        color="gray"
+        highContrast
+        onClick={reload}
+        loading={status === "loading" && Boolean(data)}
+        aria-label="Refresh the hub's data"
+      >
+        <ReloadIcon />
+      </IconButton>
+    </Tooltip>
+  );
+
   return (
     <Theme {...THEME}>
       <HubData.Provider value={data}>
-        <Box minHeight="100vh">
-          <Box asChild px="5" pt="4">
-            <header>
-              <Container size="4">
-                <Flex align="center" justify="between" gap="4" wrap="wrap">
-                  <Flex align="baseline" gap="3">
-                    <Heading as="h1" size="5">
-                      {data?.title || "Design hub"}
-                    </Heading>
-                    {data && (
-                      <Text size="1" color="gray">
-                        Updated {timeAgo(data.generatedAt)}
-                      </Text>
-                    )}
-                  </Flex>
-                  <Button
-                    variant="ghost"
-                    highContrast
-                    color="gray"
-                    onClick={reload}
-                    loading={status === "loading" && Boolean(data)}
-                    aria-label="Refresh the hub's data"
-                  >
-                    <ReloadIcon aria-hidden /> Refresh
-                  </Button>
+        <Flex minHeight="100vh" className="hub-app">
+          {/* Sidebar, from md up */}
+          <Box asChild display={{ initial: "none", md: "block" }} flexShrink="0" width="248px" className="hub-sidebar">
+            <aside>
+              <Flex direction="column" gap="5" p="4" height="100%">
+                <Brand title={data?.title} />
+                <Flex asChild direction="column" gap="1">
+                  <nav aria-label="Sections">
+                    {SECTIONS.map((s) => (
+                      <NavItem key={s.id} section={s} active={section === s.id} counts={data && s.count?.(data)} />
+                    ))}
+                  </nav>
                 </Flex>
-                <TabNav.Root mt="3" aria-label="Sections">
-                  {SECTIONS.map((s) => (
-                    <TabNav.Link key={s.id} href={href(s.id)} active={section === s.id}>
-                      {s.label}
-                    </TabNav.Link>
-                  ))}
-                </TabNav.Root>
-              </Container>
-            </header>
+                <Flex mt="auto" align="center" justify="between" gap="2">
+                  <Text size="1" color="gray">
+                    {updated ? `Updated ${updated}` : ""}
+                  </Text>
+                  {refresh}
+                </Flex>
+              </Flex>
+            </aside>
           </Box>
 
-          <Box asChild px="5">
-            <main>
-              <Container size="4">
-                <Section size="1">
+          <Box flexGrow="1" minWidth="0">
+            {/* Top bar, below md */}
+            <Box display={{ initial: "block", md: "none" }} px="4" pt="4">
+              <Flex align="center" justify="between">
+                <Brand title={data?.title} />
+                {refresh}
+              </Flex>
+              <TabNav.Root mt="3" aria-label="Sections">
+                {SECTIONS.map((s) => (
+                  <TabNav.Link key={s.id} href={href(s.id)} active={section === s.id}>
+                    {s.label}
+                  </TabNav.Link>
+                ))}
+              </TabNav.Root>
+            </Box>
+
+            <Box asChild px={{ initial: "4", md: "7" }} py={{ initial: "5", md: "7" }}>
+              <main>
+                <Container size="4">
                   {status === "error" && (
                     <Callout.Root color="red" mb="4" role="alert" highContrast>
                       <Callout.Icon>
@@ -143,11 +198,11 @@ export function App() {
                       {page}
                     </Box>
                   )}
-                </Section>
-              </Container>
-            </main>
+                </Container>
+              </main>
+            </Box>
           </Box>
-        </Box>
+        </Flex>
       </HubData.Provider>
     </Theme>
   );

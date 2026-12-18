@@ -163,7 +163,7 @@ export function applyFilters(items, active, valuesOf) {
  * EMPTY-STATE: says what's empty and why, with exactly one next step.
  * icon is decorative and hidden from screen readers (EMPTY-STATE-03).
  */
-export function EmptyState({ icon, title, why, action, level = "h3" }) {
+export function EmptyState({ icon, title, why, action, level = "h2" }) {
   return (
     <Flex direction="column" align="center" gap="3" py="8">
       {icon && (

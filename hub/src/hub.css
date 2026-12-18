@@ -21,3 +21,96 @@
 .hub-break {
   word-break: break-all;
 }
+
+/* ---------- App shell ---------- */
+
+/* A soft accent glow behind the translucent panels, so panelBackground="translucent" has something to show. */
+.hub-app {
+  background:
+    radial-gradient(ellipse 70% 45% at 100% 0%, var(--accent-a3), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, var(--gray-a3), transparent 70%), var(--color-background);
+}
+
+.hub-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background-color: var(--color-panel-translucent);
+  backdrop-filter: blur(var(--space-4));
+  box-shadow: inset -1px 0 0 var(--gray-a6);
+}
+
+.hub-brand {
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-3);
+}
+
+/* Sidebar links. Radix has no sidebar nav component, so these are links with token-only states. */
+.hub-nav-item {
+  color: var(--gray-12);
+  text-decoration: none;
+  border-radius: var(--radius-3);
+  transition: background-color var(--duration-1) var(--ease-out);
+}
+.hub-nav-item svg {
+  color: var(--gray-11);
+}
+.hub-nav-item:hover {
+  background-color: var(--gray-a3);
+}
+.hub-nav-item[data-active] {
+  background-color: var(--accent-a3);
+  color: var(--accent-12);
+}
+.hub-nav-item[data-active] svg {
+  color: var(--accent-11);
+}
+.hub-nav-item:focus-visible,
+.hub-brand:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: -1px;
+}
+
+/* ---------- Prototype visuals ---------- */
+
+/* Card cover: a gradient in the phase's color. Set data-accent-color on it to pick the scale. */
+.hub-cover {
+  background: radial-gradient(ellipse 60% 90% at 85% 0%, var(--accent-a5), transparent 70%), linear-gradient(135deg, var(--accent-a2), var(--accent-a4));
+}
+
+/* Phase stepper: one segment per phase. */
+.hub-step {
+  height: var(--space-1);
+  border-radius: var(--radius-thumb);
+  background-color: var(--gray-a4);
+}
+.hub-step[data-state="done"] {
+  background-color: var(--accent-9);
+}
+.hub-step[data-state="current"] {
+  background-color: var(--accent-9);
+  box-shadow: 0 0 0 var(--space-1) var(--accent-a4);
+}
+
+/* Board columns sit on a faint panel so empty columns still read as columns. */
+.hub-column {
+  background-color: var(--gray-a2);
+  border-radius: var(--radius-4);
+  box-shadow: inset 0 0 0 1px var(--gray-a6);
+}
+
+/* A screenshot named in project.md (cover:) fills the card's cover. */
+.hub-cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* The "Add a tool" card: a dashed outline marks it as a slot, not a tool. */
+.hub-add-card {
+  border-radius: var(--radius-5);
+  border: 1px dashed var(--gray-a7);
+}

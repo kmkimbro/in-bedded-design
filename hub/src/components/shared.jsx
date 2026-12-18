@@ -2,6 +2,7 @@ import { useState, useContext, createContext } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
+  Avatar,
   Badge,
   Blockquote,
   Box,
@@ -20,7 +21,7 @@ import {
   VisuallyHidden,
 } from "@radix-ui/themes";
 import { CheckCircledIcon, CheckIcon, CircleIcon, CopyIcon, CrossCircledIcon } from "@radix-ui/react-icons";
-import { PHASE_COLOR, PHASE_LABEL, SEVERITY_COLOR, cap } from "../lib.js";
+import { PHASES, PHASE_COLOR, PHASE_LABEL, SEVERITY_COLOR, cap } from "../lib.js";
 
 export const HubData = createContext(null);
 export const useHub = () => useContext(HubData);
@@ -45,7 +46,7 @@ export function SeverityBadge({ severity }) {
 export function StarterBadge({ starter }) {
   if (!starter) return null;
   return (
-    <Badge color="gray" variant="outline" highContrast title="An example written to show the format. Not your rule yet.">
+    <Badge color="gray" variant="soft" highContrast title="An example written to show the format. Not your rule yet.">
       Starter example
     </Badge>
   );
@@ -122,22 +123,22 @@ export function Markdown({ children, file }) {
   const { repo } = useHub();
   const components = {
     h1: ({ children }) => (
-      <Heading as="h3" size="6" mt="2">
+      <Heading as="h2" size="6" mt="2">
         {children}
       </Heading>
     ),
     h2: ({ children }) => (
-      <Heading as="h4" size="4" mt="4">
+      <Heading as="h3" size="4" mt="4">
         {children}
       </Heading>
     ),
     h3: ({ children }) => (
-      <Heading as="h5" size="3" mt="3">
+      <Heading as="h4" size="3" mt="3">
         {children}
       </Heading>
     ),
     h4: ({ children }) => (
-      <Heading as="h6" size="2" mt="2">
+      <Heading as="h5" size="2" mt="2">
         {children}
       </Heading>
     ),
@@ -226,20 +227,68 @@ export function Frontmatter({ data, skip = [] }) {
   );
 }
 
-/** The h2 that opens each section, under the site's h1. */
-export function PageHeader({ title, children }) {
+/** The page's h1, with an optional line under it and actions on the right. */
+export function PageHeader({ title, children, eyebrow, actions }) {
   return (
-    <Flex direction="column" gap="1">
-      <Heading as="h2" size="5">
-        {title}
-      </Heading>
-      {children && (
-        <Text size="2" color="gray">
-          {children}
-        </Text>
+    <Flex justify="between" align="end" gap="4" wrap="wrap">
+      <Flex direction="column" gap="2">
+        {eyebrow && (
+          <Text size="2" weight="medium" color="gray">
+            {eyebrow}
+          </Text>
+        )}
+        <Heading as="h1" size="8" weight="bold">
+          {title}
+        </Heading>
+        {children && (
+          <Text size="3" color="gray">
+            {children}
+          </Text>
+        )}
+      </Flex>
+      {actions && (
+        <Flex gap="2" align="center">
+          {actions}
+        </Flex>
       )}
     </Flex>
   );
+}
+
+/** A tinted square with an icon in it, for stats, tools and sections. Decorative. */
+export function IconTile({ icon, color = "gray", size = "3" }) {
+  return <Avatar size={size} variant="soft" color={color} highContrast fallback={icon} aria-hidden />;
+}
+
+/** The five phases as segments: done, current, still to come. */
+export function PhaseStepper({ phase, labels = false }) {
+  const index = PHASES.indexOf(phase);
+  const steps = PHASES.slice(0, 5);
+  return (
+    <Flex direction="column" gap="2" role="img" aria-label={phase === "done" ? "All phases done" : `Phase ${index + 1} of 5: ${PHASE_LABEL[phase]}`}>
+      <Flex gap="1" data-accent-color={PHASE_COLOR[phase]}>
+        {steps.map((ph, i) => (
+          <Box key={ph} flexGrow="1" className="hub-step" data-state={i < index || phase === "done" ? "done" : i === index ? "current" : "todo"} />
+        ))}
+      </Flex>
+      {labels && (
+        <Flex gap="1" aria-hidden>
+          {steps.map((ph, i) => (
+            <Box key={ph} flexGrow="1" flexBasis="0">
+              <Text size="1" color={i === index ? undefined : "gray"} highContrast={i === index} weight={i === index ? "bold" : "regular"}>
+                {PHASE_LABEL[ph]}
+              </Text>
+            </Box>
+          ))}
+        </Flex>
+      )}
+    </Flex>
+  );
+}
+
+/** A person, as an avatar with their GitHub picture when there is one. */
+export function Person({ name, src, size = "1" }) {
+  return <Avatar size={size} radius="full" src={src || undefined} fallback={(name || "?").slice(0, 1).toUpperCase()} alt="" />;
 }
 
 /** Focus a field after the control that had focus goes away (H-007). */

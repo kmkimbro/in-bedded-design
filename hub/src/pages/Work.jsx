@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Badge, Button, Callout, Code, Flex, Link, Table, Text } from "@radix-ui/themes";
 import { CheckCircledIcon, ExclamationTriangleIcon } from "@radix-ui/react-icons";
 import { EmptyState, FilterBar, applyFilters } from "../components/organisms.jsx";
-import { Command, ExternalLink, PageHeader, focusById, useHub } from "../components/shared.jsx";
+import { Command, ExternalLink, PageHeader, Person, focusById, useHub } from "../components/shared.jsx";
 import { href, matches, timeAgo, useSessionState } from "../lib.js";
 
 const KIND_LABEL = { pr: "Pull request", issue: "Issue", ticket: "Ticket" };
@@ -111,7 +111,7 @@ export function Work() {
               }
             />
           ) : (
-            <Table.Root variant="surface">
+            <Table.Root variant="surface" size="3">
               <Table.Header>
                 <Table.Row>
                   <Table.ColumnHeaderCell>Title</Table.ColumnHeaderCell>
@@ -124,15 +124,18 @@ export function Work() {
                 {list.map((i) => (
                   <Table.Row key={i.url}>
                     <Table.RowHeaderCell>
-                      <Flex direction="column" gap="1">
-                        <ExternalLink href={i.url} weight="medium">
-                          {i.title}
-                        </ExternalLink>
-                        <Text size="1" color="gray">
-                          {i.key}
-                          {i.branch ? ` · ${i.branch}` : ""}
-                          {i.base && i.base !== "main" ? ` → ${i.base}` : ""}
-                        </Text>
+                      <Flex gap="3" align="center">
+                        <Person name={i.author} src={i.authorAvatar} size="2" />
+                        <Flex direction="column" gap="1">
+                          <ExternalLink href={i.url} weight="medium" highContrast underline="hover">
+                            {i.title}
+                          </ExternalLink>
+                          <Text size="1" color="gray">
+                            {i.key}
+                            {i.branch ? ` · ${i.branch}` : ""}
+                            {i.base && i.base !== "main" ? ` → ${i.base}` : ""}
+                          </Text>
+                        </Flex>
                       </Flex>
                     </Table.RowHeaderCell>
                     <Table.Cell>
