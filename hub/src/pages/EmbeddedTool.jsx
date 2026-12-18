@@ -1,4 +1,4 @@
-import { Button, Flex, Heading, Text } from "@radix-ui/themes";
+import { Box, Button, Flex, Heading, Text } from "@radix-ui/themes";
 import { GitHubLogoIcon } from "@radix-ui/react-icons";
 import { EmptyState } from "../components/organisms.jsx";
 import { useHub } from "../components/shared.jsx";
@@ -24,9 +24,7 @@ export function EmbeddedTool({ route, inline = false }) {
     return (
       <Flex direction="column" gap="3">
         <Flex align="baseline" justify="between" gap="4">
-          <Text size="2" color="gray">
-            Every Radix icon in the design system. Copy one, edit it, and save it back as a new icon in the library.
-          </Text>
+          <Box />
           {tool.repo && (
             <Button asChild size="1" variant="ghost" color="gray" highContrast>
               <a href={`https://github.com/${tool.repo}`} target="_blank" rel="noreferrer">

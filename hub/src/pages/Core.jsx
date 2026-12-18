@@ -1,10 +1,36 @@
 import { useState } from "react";
-import { Badge, Box, Button, Card, Code, DataList, Flex, Grid, Heading, Inset, Link, SegmentedControl, TabNav, Text } from "@radix-ui/themes";
+import {
+  Badge,
+  Box,
+  Button,
+  Card,
+  Code,
+  DataList,
+  Flex,
+  Grid,
+  Heading,
+  Inset,
+  Link,
+  SegmentedControl,
+  TabNav,
+  Text,
+} from "@radix-ui/themes";
 import { PREVIEWS } from "../components/ComponentPreviews.jsx";
-import { ArrowLeftIcon, ArrowRightIcon, ComponentInstanceIcon, MagnifyingGlassIcon, PersonIcon, ReaderIcon } from "@radix-ui/react-icons";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ComponentInstanceIcon,
+  MagnifyingGlassIcon,
+  PersonIcon,
+  ReaderIcon,
+} from "@radix-ui/react-icons";
 import { BulkEdit } from "../covers/SampleScreens.jsx";
 import { EmbeddedTool } from "./EmbeddedTool.jsx";
-import { EmptyState, FilterBar, SearchField } from "../components/organisms.jsx";
+import {
+  EmptyState,
+  FilterBar,
+  SearchField,
+} from "../components/organisms.jsx";
 import {
   Command,
   ExternalLink,
@@ -31,6 +57,21 @@ const SECTIONS = [
   { id: "icons", label: "Icons" },
 ];
 
+// One line under each section's title: what it is, and what builds from it.
+const INTRO = {
+  heuristics:
+    "General UX rules, written as pass or fail checks. Every build and audit is checked against them.",
+  organisms:
+    "Groups of components with rules. Builds follow them and audits check them.",
+  personas: "Who we build for, with a source for every claim.",
+  journeys: "The stages each persona goes through to get a job done.",
+  research: "Findings from customer calls, each with its sources.",
+  "design-system":
+    "Radix Themes: the theme, the guides and every component, live.",
+  icons:
+    "Every Radix icon in the design system. Copy one, edit it, and save it back as a new icon.",
+};
+
 const ADD_COMMAND = {
   heuristics: "/add-heuristic",
   organisms: "/organism-manager",
@@ -39,7 +80,13 @@ const ADD_COMMAND = {
   research: "/add-research",
 };
 
-const NOUN = { heuristics: "heuristics", organisms: "organisms", personas: "personas", journeys: "journeys", research: "research findings" };
+const NOUN = {
+  heuristics: "heuristics",
+  organisms: "organisms",
+  personas: "personas",
+  journeys: "journeys",
+  research: "research findings",
+};
 
 const SECTION_ICONS = {
   heuristics: <ReaderIcon />,
@@ -66,7 +113,9 @@ function summary(body = "") {
     .replace(/[`*_]/g, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/\s+/g, " ");
-  return text.length > 150 ? text.slice(0, 147).replace(/\s\S*$/, "") + "…" : text;
+  return text.length > 150
+    ? text.slice(0, 147).replace(/\s\S*$/, "") + "…"
+    : text;
 }
 
 // Organisms render live, small, on their pins. Sample content only.
@@ -99,7 +148,8 @@ const ORGANISM_PREVIEWS = {
 };
 
 function itemMeta(section, item) {
-  if (section === "heuristics") return [item.id, <SeverityBadge key="s" severity={item.severity} />];
+  if (section === "heuristics")
+    return [item.id, <SeverityBadge key="s" severity={item.severity} />];
   if (section === "organisms")
     return [
       item.id,
@@ -130,7 +180,9 @@ function Collection({ section, slug }) {
   const { core, repo } = useHub();
   const [query, setQuery] = useState("");
   const items = core[section] || [];
-  const list = items.filter((i) => matches(query, i.title, i.id, i.slug, i.body));
+  const list = items.filter((i) =>
+    matches(query, i.title, i.id, i.slug, i.body),
+  );
   const selected = items.find((i) => i.slug === slug);
 
   if (items.length === 0) {
@@ -168,12 +220,26 @@ function Collection({ section, slug }) {
                 )}
               </Flex>
               {repo?.url && (
-                <ExternalLink href={`${repo.url}/blob/${repo.branch}/${selected.file}`} size="2">
+                <ExternalLink
+                  href={`${repo.url}/blob/${repo.branch}/${selected.file}`}
+                  size="2"
+                >
                   {selected.file}
                 </ExternalLink>
               )}
             </Flex>
-            <Frontmatter data={selected.data} skip={["id", "name", "title", "finding", "starter", "severity", "status"]} />
+            <Frontmatter
+              data={selected.data}
+              skip={[
+                "id",
+                "name",
+                "title",
+                "finding",
+                "starter",
+                "severity",
+                "status",
+              ]}
+            />
             <Markdown file={selected.file}>{selected.body}</Markdown>
           </Flex>
         </Card>
@@ -183,7 +249,12 @@ function Collection({ section, slug }) {
 
   return (
     <Flex direction="column" gap="5">
-      <SearchField id="core-search" label={`Search ${NOUN[section]} by title, id or text`} value={query} onChange={setQuery} />
+      <SearchField
+        id="core-search"
+        label={`Search ${NOUN[section]} by title, id or text`}
+        value={query}
+        onChange={setQuery}
+      />
       {list.length === 0 ? (
         <EmptyState
           title="Nothing matches"
@@ -205,7 +276,8 @@ function Collection({ section, slug }) {
         <Masonry>
           {list.map((i) => {
             const [meta] = itemMeta(section, i);
-            const Live = section === "organisms" ? ORGANISM_PREVIEWS[i.id] : null;
+            const Live =
+              section === "organisms" ? ORGANISM_PREVIEWS[i.id] : null;
             return (
               <Pin
                 key={i.slug}
@@ -219,13 +291,22 @@ function Collection({ section, slug }) {
                       </Box>
                     </Box>
                   ) : (
-                    <PinGlyph icon={SECTION_ICONS[section]} big={i.id || initials(i.title)} small={cap(i.category || i.type || "")} />
+                    <PinGlyph
+                      icon={SECTION_ICONS[section]}
+                      big={i.id || initials(i.title)}
+                      small={cap(i.category || i.type || "")}
+                    />
                   )
                 }
                 overlay={<SeverityBadge severity={i.severity} />}
                 corner={<StarterBadge starter={i.starter} />}
                 title={i.title}
-                meta={[meta, section === "organisms" && `${i.rules.length} rules`].filter(Boolean).join(" · ")}
+                meta={[
+                  meta,
+                  section === "organisms" && `${i.rules.length} rules`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
                 description={summary(i.body)}
               />
             );
@@ -239,10 +320,17 @@ function Collection({ section, slug }) {
 function DesignSystem({ slug }) {
   const { core, theme, repo } = useHub();
   const ds = core.designSystem;
-  const [view, setView] = useState(slug && slug !== "components" ? "docs" : "components");
+  const [view, setView] = useState(
+    slug && slug !== "components" ? "docs" : "components",
+  );
   const [query, setQuery] = useState("");
-  const doc = ds.docs.find((d) => d.slug === slug) || ds.docs.find((d) => d.slug === "README") || ds.docs[0];
-  const components = ds.components.filter((c) => matches(query, c.name, ...(c.parts || [])));
+  const doc =
+    ds.docs.find((d) => d.slug === slug) ||
+    ds.docs.find((d) => d.slug === "README") ||
+    ds.docs[0];
+  const components = ds.components.filter((c) =>
+    matches(query, c.name, ...(c.parts || [])),
+  );
 
   return (
     <Flex direction="column" gap="4">
@@ -251,7 +339,10 @@ function DesignSystem({ slug }) {
           <Text size="2" weight="medium">
             Theme (set once, on the root)
           </Text>
-          <DataList.Root size="1" orientation={{ initial: "vertical", sm: "horizontal" }}>
+          <DataList.Root
+            size="1"
+            orientation={{ initial: "vertical", sm: "horizontal" }}
+          >
             {Object.entries(theme).map(([k, v]) => (
               <DataList.Item key={k}>
                 <DataList.Label minWidth="140px">{k}</DataList.Label>
@@ -266,7 +357,9 @@ function DesignSystem({ slug }) {
 
       <SegmentedControl.Root value={view} onValueChange={setView}>
         <SegmentedControl.Item value="docs">Guides</SegmentedControl.Item>
-        <SegmentedControl.Item value="components">Components ({ds.components.length})</SegmentedControl.Item>
+        <SegmentedControl.Item value="components">
+          Components ({ds.components.length})
+        </SegmentedControl.Item>
       </SegmentedControl.Root>
 
       {view === "docs" ? (
@@ -292,7 +385,12 @@ function DesignSystem({ slug }) {
         </Grid>
       ) : (
         <Flex direction="column" gap="3">
-          <SearchField id="component-search" label="Search components by name or part" value={query} onChange={setQuery} />
+          <SearchField
+            id="component-search"
+            label="Search components by name or part"
+            value={query}
+            onChange={setQuery}
+          />
           {components.length === 0 ? (
             <EmptyState
               title="No components match"
@@ -334,7 +432,11 @@ function DesignSystem({ slug }) {
                       </Box>
                     }
                     title={c.name}
-                    meta={(c.parts || []).length ? (c.parts || []).join(", ") : "Single component"}
+                    meta={
+                      (c.parts || []).length
+                        ? (c.parts || []).join(", ")
+                        : "Single component"
+                    }
                     description="Opens the Radix docs."
                   />
                 );
@@ -342,8 +444,10 @@ function DesignSystem({ slug }) {
             </Masonry>
           )}
           <Text size="1" color="gray">
-            Radix Themes {ds.version}, from <Code highContrast>core/design-system/components.json</Code>. {ds.primitives.length} primitives and{" "}
-            {ds.appComponents.length} app components are listed alongside.
+            Radix Themes {ds.version}, from{" "}
+            <Code highContrast>core/design-system/components.json</Code>.{" "}
+            {ds.primitives.length} primitives and {ds.appComponents.length} app
+            components are listed alongside.
           </Text>
         </Flex>
       )}
@@ -353,22 +457,37 @@ function DesignSystem({ slug }) {
 
 export function Core({ section = "heuristics", slug }) {
   const { core } = useHub();
-  const count = (id) => (id === "design-system" ? core.designSystem.components.length : id === "icons" ? null : (core[id] || []).length);
+  const current = SECTIONS.find((s) => s.id === section) || SECTIONS[0];
+  const count = (id) =>
+    id === "design-system"
+      ? core.designSystem.components.length
+      : id === "icons"
+        ? null
+        : (core[id] || []).length;
   return (
     <Flex direction="column" gap="4">
-      <PageHeader title="CORE">What every design agent builds from and checks itself against.</PageHeader>
-      <TabNav.Root size="1" aria-label="CORE sections">
-        {SECTIONS.map((s) => (
-          <TabNav.Link key={s.id} href={href("core", s.id)} active={section === s.id}>
-            {s.label}
-            {count(s.id) !== null && (
-              <Badge ml="2" size="1" variant="soft" color="gray" highContrast>
-                {count(s.id)}
-              </Badge>
-            )}
-          </TabNav.Link>
-        ))}
-      </TabNav.Root>
+      <PageHeader eyebrow="CORE" title={current.label}>
+        {INTRO[current.id]}
+      </PageHeader>
+      {/* The sidebar lists the sections from md up; on small screens, where it's hidden, they're tabs. */}
+      <Box display={{ initial: "block", md: "none" }}>
+        <TabNav.Root size="1" aria-label="CORE sections">
+          {SECTIONS.map((s) => (
+            <TabNav.Link
+              key={s.id}
+              href={href("core", s.id)}
+              active={section === s.id}
+            >
+              {s.label}
+              {count(s.id) !== null && (
+                <Badge ml="2" size="1" variant="soft" color="gray" highContrast>
+                  {count(s.id)}
+                </Badge>
+              )}
+            </TabNav.Link>
+          ))}
+        </TabNav.Root>
+      </Box>
       {section === "design-system" ? (
         <DesignSystem slug={slug} />
       ) : section === "icons" ? (
