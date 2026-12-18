@@ -17,6 +17,10 @@ design_system:
   primitives_package: radix-ui                # unstyled Radix Primitives, only for what Themes doesn't have (Toast, Accordion, Toolbar...)
   icons_package: "@radix-ui/react-icons"
   components_manifest: core/design-system/components.json   # every Radix component agents may use, with parts
+  motion:                                     # see core/design-system/motion.md
+    tokens: core/design-system/motion.css     # durations, easings, patterns, reduced motion. Import after Radix's styles
+    library: css                              # css first; Motion only for layout, shared elements, gestures, springs
+    animation_package: motion                 # https://motion.dev, import from "motion/react". No other animation libraries
   theme:                                      # the props on your app's <Theme>. Agents never override these per screen
     appearance: inherit                       # inherit | light | dark
     accentColor: tomato                       # any Radix color, e.g. indigo, iris, blue, teal, grass, orange, crimson

@@ -53,18 +53,7 @@ At 100% scaling: 4, 8, 12, 16, 24, 32, 40, 48, 64 px. Your app uses **90%** scal
 
 ## Motion
 
-Radix Themes has **no duration or easing tokens**. Define the app's own in `paths.tokens`, and use only those:
-
-```css
-:root {
-  --duration-1: 100ms;  /* hover, press */
-  --duration-2: 200ms;  /* open, close */
-  --duration-3: 300ms;  /* page-level */
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-}
-```
-
-These are starter values. Change them to your team's.
+Radix Themes has no motion tokens, so the CORE adds its own in [`motion.css`](motion.css), timed to match Radix's built-in animations: `--duration-1` … `--duration-5` (100 to 500 ms), `--ease-out`, `--ease-in`, `--ease-in-out`, `--ease-linear`, and `--motion-distance-1/2`. When to use which, the library choice and reduced motion are in [`motion.md`](motion.md).
 
 ## Theme
 

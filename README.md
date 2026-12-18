@@ -22,12 +22,12 @@ Everything is built around the **CORE**: the design system, the user research va
 CLAUDE.md                      Always-on rules (build from production, new branch, the CORE)
 design-system.config.yaml      The ONE file to edit per repo: paths, Linear, Granola, stage and audit rules
 core/                          The CORE
-  design-system/                 Radix: how to build with it, tokens.md, components.json (the allowed components)
+  design-system/                 Radix: how to build with it, tokens.md, motion.md + motion.css, components.json
   ux-library/organisms/          Organisms: groups of components + checkable rules (3 starters)
   vault/personas/                User vault: personas
   vault/journeys/                User vault: journey maps and workflows
   vault/research/                User vault: synthesised findings, each with its sources
-  heuristics/                    General UX rules as pass/fail checks (13 starters)
+  heuristics/                    General UX rules as pass/fail checks (15 starters)
   templates/                     organism, heuristic, persona, journey, research-finding, brief
 roadmap/                       Dated roadmap sweeps
 projects/                      One folder per design project (see "A project folder" below)
@@ -100,7 +100,7 @@ It needs only Node (which Claude Code already uses). It reports errors (missing 
 6. **Fill the CORE:**
    - `/add-persona` and `/add-journey` to enter personas and journeys from Figma, with where each claim came from
    - `/organism-manager` to add organisms as you finish them, and to replace the 3 starter organisms
-   - `/add-heuristic` to add your own UX rules, and to edit or retire the 13 starter heuristics
+   - `/add-heuristic` to add your own UX rules, and to edit or retire the 15 starter heuristics
    - run `node scripts/check-core.mjs` to see what's missing
 7. **Commit** the `.claude/`, `core/`, `projects/`, `roadmap/`, `scripts/`, `.gitignore`, `CLAUDE.md` and config to the repo.
 

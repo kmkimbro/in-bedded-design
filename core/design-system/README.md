@@ -9,7 +9,7 @@ Sub-atomics (Radix tokens)  →  Components (Radix Themes)  →  Organisms
 
 | Layer | Source of truth | Notes for agents |
 |---|---|---|
-| Sub-atomics | Radix Themes CSS variables, set by your app's `<Theme>` | [`tokens.md`](tokens.md) |
+| Sub-atomics | Radix Themes CSS variables, set by your app's `<Theme>`, plus the CORE's motion tokens | [`tokens.md`](tokens.md), [`motion.md`](motion.md) |
 | Components | Radix Themes, plus a few Radix Primitives and your own app components | [`components.json`](components.json) |
 | Organisms | Your rules for combining components | `core/ux-library/organisms/` |
 
@@ -18,7 +18,7 @@ Sub-atomics (Radix tokens)  →  Components (Radix Themes)  →  Organisms
 1. `npm install @radix-ui/themes` (and `radix-ui` if you use a Primitive, `@radix-ui/react-icons` for icons).
 2. Import the CSS once, at the root: `import "@radix-ui/themes/styles.css";`
 3. Wrap the app in `<Theme>` with the props from `design_system.theme` in the config (accent color, gray, radius, scaling, appearance, panel background).
-4. Put app-wide overrides (brand fonts, motion tokens) in the file at `paths.tokens`, using Radix's variable names where they exist.
+4. Put app-wide overrides (brand fonts) in the file at `paths.tokens`, using Radix's variable names where they exist, and import [`motion.css`](motion.css) after Radix's styles (or copy it in). Add `motion` (`npm install motion`) only when a screen needs layout or gesture animation, and put `<MotionConfig reducedMotion="user">` at the root.
 5. Run `node scripts/sync-radix.mjs` to refresh `components.json` from the installed version. Run it again after every Radix upgrade.
 
 ## How agents build with Radix
