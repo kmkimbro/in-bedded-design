@@ -56,7 +56,14 @@ function Cover({ p, tall }) {
       ) : (
         <Flex position="absolute" bottom="0" left="0" p="3" gap="1" aria-hidden>
           {p.concepts.map((c) => (
-            <Avatar key={c.concept} size="2" variant="soft" color={c.status === "picked" ? undefined : "gray"} highContrast fallback={c.concept.toUpperCase()} />
+            <Avatar
+              key={c.concept}
+              size="2"
+              variant="soft"
+              color={c.status === "picked" ? undefined : "gray"}
+              highContrast
+              fallback={c.concept.toUpperCase()}
+            />
           ))}
         </Flex>
       )}

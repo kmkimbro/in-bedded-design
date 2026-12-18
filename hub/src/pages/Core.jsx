@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Badge, Box, Button, Card, Code, DataList, Flex, Grid, Heading, Link, SegmentedControl, Table, TabNav, Text } from "@radix-ui/themes";
+import { Badge, Box, Button, Card, Code, DataList, Flex, Grid, Heading, Inset, Link, SegmentedControl, TabNav, Text } from "@radix-ui/themes";
+import { PREVIEWS } from "../components/ComponentPreviews.jsx";
 import { ReaderIcon } from "@radix-ui/react-icons";
 import { EmptyState, SearchField } from "../components/organisms.jsx";
 import { Command, ExternalLink, Frontmatter, Markdown, PageHeader, SeverityBadge, StarterBadge, focusById, useHub } from "../components/shared.jsx";
@@ -155,7 +156,7 @@ function Collection({ section, slug }) {
 function DesignSystem({ slug }) {
   const { core, theme, repo } = useHub();
   const ds = core.designSystem;
-  const [view, setView] = useState(slug === "components" ? "components" : "docs");
+  const [view, setView] = useState(slug && slug !== "components" ? "docs" : "components");
   const [query, setQuery] = useState("");
   const doc = ds.docs.find((d) => d.slug === slug) || ds.docs.find((d) => d.slug === "README") || ds.docs[0];
   const components = ds.components.filter((c) => matches(query, c.name, ...(c.parts || [])));
@@ -227,34 +228,41 @@ function DesignSystem({ slug }) {
               }
             />
           ) : (
-            <Table.Root variant="surface" size="1">
-              <Table.Header>
-                <Table.Row>
-                  <Table.ColumnHeaderCell>Component</Table.ColumnHeaderCell>
-                  <Table.ColumnHeaderCell>Parts</Table.ColumnHeaderCell>
-                  <Table.ColumnHeaderCell>Docs</Table.ColumnHeaderCell>
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {components.map((c) => (
-                  <Table.Row key={c.name}>
-                    <Table.RowHeaderCell>
-                      <Code highContrast>{c.name}</Code>
-                    </Table.RowHeaderCell>
-                    <Table.Cell>
-                      <Text size="1" color="gray">
-                        {(c.parts || []).join(", ") || "None"}
-                      </Text>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <ExternalLink href={c.docs} size="2" aria-label={`${c.name} docs`}>
-                        Docs
-                      </ExternalLink>
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table.Root>
+            <Grid columns={{ initial: "1", sm: "2", lg: "3" }} gap="4">
+              {components.map((c) => {
+                const Preview = PREVIEWS[c.name];
+                return (
+                  <Card key={c.name} size="2">
+                    <Flex direction="column" gap="3" height="100%">
+                      <Inset side="top" pb="current">
+                        <Flex align="center" justify="center" p="4" className="hub-stage">
+                          {Preview ? (
+                            <Preview />
+                          ) : (
+                            <Text size="1" color="gray">
+                              No preview
+                            </Text>
+                          )}
+                        </Flex>
+                      </Inset>
+                      <Flex align="start" justify="between" gap="3">
+                        <Box minWidth="0">
+                          <Heading as="h3" size="3">
+                            {c.name}
+                          </Heading>
+                          <Text as="p" size="1" color="gray">
+                            {(c.parts || []).length ? (c.parts || []).join(", ") : "Single component"}
+                          </Text>
+                        </Box>
+                        <ExternalLink href={c.docs} size="2" aria-label={`${c.name} docs`}>
+                          Docs
+                        </ExternalLink>
+                      </Flex>
+                    </Flex>
+                  </Card>
+                );
+              })}
+            </Grid>
           )}
           <Text size="1" color="gray">
             Radix Themes {ds.version}, from <Code highContrast>core/design-system/components.json</Code>. {ds.primitives.length} primitives and{" "}

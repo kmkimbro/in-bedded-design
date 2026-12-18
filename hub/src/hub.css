@@ -111,3 +111,56 @@
   border-radius: var(--radius-5);
   border: 1px dashed var(--gray-a7);
 }
+
+/* ---------- Component gallery (CORE > Design system) ---------- */
+
+/* The stage each live component sits on, like the Radix docs' previews. */
+.hub-stage {
+  min-height: calc(var(--space-9) * 2.5);
+  background-color: var(--gray-a2);
+  box-shadow: inset 0 -1px 0 var(--gray-a5);
+}
+/* A placeholder block inside layout examples (Box, Flex, Grid). */
+.hub-fill {
+  background-color: var(--accent-a3);
+  border-radius: var(--radius-2);
+}
+.hub-dashed {
+  border: 1px dashed var(--accent-a7);
+}
+/* Theme swatches: steps of the accent and gray scales. */
+.hub-swatch {
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-2);
+}
+.hub-swatch[data-scale="accent"][data-step="3"] {
+  background-color: var(--accent-3);
+}
+.hub-swatch[data-scale="accent"][data-step="5"] {
+  background-color: var(--accent-5);
+}
+.hub-swatch[data-scale="accent"][data-step="7"] {
+  background-color: var(--accent-7);
+}
+.hub-swatch[data-scale="accent"][data-step="9"] {
+  background-color: var(--accent-9);
+}
+.hub-swatch[data-scale="accent"][data-step="11"] {
+  background-color: var(--accent-11);
+}
+.hub-swatch[data-scale="gray"][data-step="3"] {
+  background-color: var(--gray-3);
+}
+.hub-swatch[data-scale="gray"][data-step="5"] {
+  background-color: var(--gray-5);
+}
+.hub-swatch[data-scale="gray"][data-step="7"] {
+  background-color: var(--gray-7);
+}
+.hub-swatch[data-scale="gray"][data-step="9"] {
+  background-color: var(--gray-9);
+}
+.hub-swatch[data-scale="gray"][data-step="11"] {
+  background-color: var(--gray-11);
+}
