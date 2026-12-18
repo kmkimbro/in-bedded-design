@@ -30,18 +30,20 @@ export function App() {
   const [id] = hash.split("/");
   const [width, setWidth] = useState("phone");
   const concept = CONCEPTS[id];
+  // Inside Canopy (or ?embed), the hub names the concept and switches between them, so the shell shows only the width.
+  const embedded = window.self !== window.top || new URLSearchParams(window.location.search).has("embed");
   return (
     <Theme {...THEME}>
       <Box py="5" px="5" className="proto-shell">
-        <Flex align="center" justify="between" gap="4" wrap="wrap" mb="5">
-          <Flex align="baseline" gap="3">
+        <Flex align="center" justify={embedded ? "end" : "between"} gap="4" wrap="wrap" mb="5">
+          <Flex align="baseline" gap="3" display={embedded ? "none" : "flex"}>
             <Heading size="4">First-week setup</Heading>
             <Badge variant="soft" color="gray" highContrast>
               Exploration
             </Badge>
           </Flex>
           <Flex gap="4" align="center" wrap="wrap">
-            {Object.entries(CONCEPTS).map(([k, c]) => (
+            {!embedded && Object.entries(CONCEPTS).map(([k, c]) => (
               <Link key={k} href={`#/${k}`} weight={k === id ? "bold" : "regular"} highContrast={k === id}>
                 {k.toUpperCase()} · {c.name}
               </Link>
