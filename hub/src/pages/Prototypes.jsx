@@ -18,6 +18,7 @@ import {
   Separator,
   Strong,
   Table,
+  Tabs,
   Text,
 } from "@radix-ui/themes";
 import {
@@ -32,7 +33,12 @@ import {
   ReaderIcon,
   TargetIcon,
 } from "@radix-ui/react-icons";
-import { EmptyState, FilterBar, applyFilters } from "../components/organisms.jsx";
+import {
+  EmptyState,
+  FilterBar,
+  applyFilters,
+} from "../components/organisms.jsx";
+import { JourneyMap } from "../components/JourneyMap.jsx";
 import {
   Command,
   ExternalLink,
@@ -47,7 +53,15 @@ import {
   focusById,
   useHub,
 } from "../components/shared.jsx";
-import { PHASES, PHASE_LABEL, cap, href, isWaiting, matches, useSessionState } from "../lib.js";
+import {
+  PHASES,
+  PHASE_LABEL,
+  cap,
+  href,
+  isWaiting,
+  matches,
+  useSessionState,
+} from "../lib.js";
 
 const SORTS = [
   { value: "phase", label: "Furthest along" },
@@ -107,7 +121,11 @@ export function PrototypeCard({ p, level = "h2", index }) {
             <img src={p.cover} alt="" />
           </Box>
         ) : (
-          <PinGlyph icon={<LayersIcon />} big={p.ticket || PHASE_LABEL[p.phase]} small={`${p.concepts.length} concepts`} />
+          <PinGlyph
+            icon={<LayersIcon />}
+            big={p.ticket || PHASE_LABEL[p.phase]}
+            small={`${p.concepts.length} concepts`}
+          />
         )
       }
       overlay={<PhaseBadge phase={p.phase} />}
@@ -125,8 +143,18 @@ export function PrototypeCard({ p, level = "h2", index }) {
         )
       }
       title={p.name}
-      meta={[p.ticket, `${p.concepts.length} concepts`, `${p.testSessions} test sessions`].filter(Boolean).join(" · ")}
-      description={waiting ? `Waiting on: ${p.waitingOn}` : p.now || "No status written yet."}
+      meta={[
+        p.ticket,
+        `${p.concepts.length} concepts`,
+        `${p.testSessions} test sessions`,
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+      description={
+        waiting
+          ? `Waiting on: ${p.waitingOn}`
+          : p.now || "No status written yet."
+      }
     />
   );
 }
@@ -152,7 +180,9 @@ function Board({ list }) {
                   Nothing in {PHASE_LABEL[ph]}
                 </Text>
               ) : (
-                inPhase.map((p) => <PrototypeCard key={p.slug} p={p} level="h3" />)
+                inPhase.map((p) => (
+                  <PrototypeCard key={p.slug} p={p} level="h3" />
+                ))
               )}
             </Flex>
           );
@@ -173,7 +203,9 @@ export function Prototypes({ phase }) {
 
   const options = useMemo(
     () => [
-      ...PHASES.filter((ph) => projects.some((p) => p.phase === ph)).map((ph) => ({ group: "Phase", value: ph, label: PHASE_LABEL[ph] })),
+      ...PHASES.filter((ph) => projects.some((p) => p.phase === ph)).map(
+        (ph) => ({ group: "Phase", value: ph, label: PHASE_LABEL[ph] }),
+      ),
       { group: "Status", value: "waiting", label: "Waiting on someone" },
     ],
     [projects],
@@ -182,27 +214,46 @@ export function Prototypes({ phase }) {
   const list = applyFilters(
     projects.filter((p) => matches(search, p.name, p.ticket, p.slug, p.now)),
     active,
-    (p, group) => (group === "Phase" ? [p.phase] : isWaiting(p) ? ["waiting"] : []),
+    (p, group) =>
+      group === "Phase" ? [p.phase] : isWaiting(p) ? ["waiting"] : [],
   ).sort((a, b) =>
-    sort === "name" ? a.name.localeCompare(b.name) : sort === "newest" ? (b.created || "").localeCompare(a.created || "") : b.phaseIndex - a.phaseIndex,
+    sort === "name"
+      ? a.name.localeCompare(b.name)
+      : sort === "newest"
+        ? (b.created || "").localeCompare(a.created || "")
+        : b.phaseIndex - a.phaseIndex,
   );
 
   const header = (
     <PageHeader
       eyebrow={phase ? "Prototypes" : undefined}
-      title={phase ? (phase === "done" ? "Shipped" : PHASE_LABEL[phase] || "Prototypes") : "Prototypes"}
+      title={
+        phase
+          ? phase === "done"
+            ? "Shipped"
+            : PHASE_LABEL[phase] || "Prototypes"
+          : "Prototypes"
+      }
       actions={
         projects.length > 0 && (
-          <SegmentedControl.Root value={view} onValueChange={setView} aria-label="View">
+          <SegmentedControl.Root
+            value={view}
+            onValueChange={setView}
+            aria-label="View"
+          >
             <SegmentedControl.Item value="pins">Pins</SegmentedControl.Item>
-            <SegmentedControl.Item value="board">By phase</SegmentedControl.Item>
+            <SegmentedControl.Item value="board">
+              By phase
+            </SegmentedControl.Item>
           </SegmentedControl.Root>
         )
       }
     >
       {phase ? (
         <>
-          {phase === "done" ? "Prototypes whose pull request merged." : `Prototypes in ${PHASE_LABEL[phase] || phase} right now.`}{" "}
+          {phase === "done"
+            ? "Prototypes whose pull request merged."
+            : `Prototypes in ${PHASE_LABEL[phase] || phase} right now.`}{" "}
           <Link href={href("prototypes")}>See all prototypes</Link>
         </>
       ) : (
@@ -219,13 +270,21 @@ export function Prototypes({ phase }) {
           <EmptyState
             level="h2"
             icon={<LayersIcon />}
-            title={phase ? `Nothing in ${PHASE_LABEL[phase] || phase}` : "No prototypes yet"}
+            title={
+              phase
+                ? `Nothing in ${PHASE_LABEL[phase] || phase}`
+                : "No prototypes yet"
+            }
             why={
               phase
                 ? "No prototype is in this phase right now. The others are under Prototypes."
                 : "Every design project the pipeline runs shows up here, with its phase, test links and decision log. Start one in Claude Code."
             }
-            action={<Command>/discovery &lt;ticket, research file or problem&gt;</Command>}
+            action={
+              <Command>
+                /discovery &lt;ticket, research file or problem&gt;
+              </Command>
+            }
           />
         </Card>
       </Flex>
@@ -316,7 +375,8 @@ export function PrototypeDetail({ slug }) {
     );
   }
   const linked = work.items.filter((i) => i.project === p.slug);
-  const fileUrl = (f) => (repo?.url ? `${repo.url}/blob/${repo.branch}/${f}` : null);
+  const fileUrl = (f) =>
+    repo?.url ? `${repo.url}/blob/${repo.branch}/${f}` : null;
 
   return (
     <Flex direction="column" gap="5">
@@ -341,7 +401,12 @@ export function PrototypeDetail({ slug }) {
                   </Badge>
                 )}
                 {p.branch && (
-                  <Code variant="ghost" color="gray" highContrast className="hub-break">
+                  <Code
+                    variant="ghost"
+                    color="gray"
+                    highContrast
+                    className="hub-break"
+                  >
                     {p.branch}
                   </Code>
                 )}
@@ -359,7 +424,13 @@ export function PrototypeDetail({ slug }) {
                 </Button>
               )}
               {p.pr && (
-                <Button asChild size="3" variant="outline" color="gray" highContrast>
+                <Button
+                  asChild
+                  size="3"
+                  variant="outline"
+                  color="gray"
+                  highContrast
+                >
                   <a href={p.pr} target="_blank" rel="noreferrer">
                     Pull request <ExternalLinkIcon aria-hidden />
                   </a>
@@ -371,183 +442,296 @@ export function PrototypeDetail({ slug }) {
         </Flex>
       </Card>
 
-      <Grid columns={{ initial: "1", md: "3" }} gap="4" align="start">
-        <Flex direction="column" gap="4" gridColumn={{ md: "span 2" }}>
-          <Callout.Root color={isWaiting(p) ? undefined : "gray"} variant={isWaiting(p) ? "soft" : "surface"} highContrast size="2">
-            <Callout.Icon>
-              <InfoCircledIcon />
-            </Callout.Icon>
-            <Callout.Text>
-              <Strong>Now:</Strong> {p.now || "No status written yet."}
-              {isWaiting(p) && (
-                <>
-                  <br />
-                  <Strong>Waiting on:</Strong> {p.waitingOn}
-                </>
-              )}
-            </Callout.Text>
-          </Callout.Root>
-
-          <Panel title="Concepts" icon={<LayersIcon />}>
-            {p.concepts.length === 0 ? (
-              <Text size="2" color="gray">
-                No concepts yet. They're drafted in Exploration.
-              </Text>
-            ) : (
-              <Flex direction="column" gap="3">
-                {p.concepts.map((c) => (
-                  <Flex key={c.concept} align="center" gap="3">
-                    <Avatar
-                      size="3"
-                      variant="soft"
-                      color={c.status === "picked" ? undefined : "gray"}
-                      highContrast
-                      fallback={c.concept.toUpperCase()}
-                      aria-hidden
-                    />
-                    <Box flexGrow="1" minWidth="0">
-                      <ExternalLink href={fileUrl(c.file)} weight="medium" highContrast underline="hover" size="2">
-                        {c.name}
-                      </ExternalLink>
-                      <Text as="p" size="2" color="gray">
-                        {c.direction || "No bet written yet."}
-                      </Text>
-                    </Box>
-                    <Badge variant="soft" highContrast color={c.status === "picked" ? undefined : "gray"}>
-                      {cap(c.status)}
-                    </Badge>
-                  </Flex>
-                ))}
-              </Flex>
+      {
+        <Callout.Root
+          color={isWaiting(p) ? undefined : "gray"}
+          variant={isWaiting(p) ? "soft" : "surface"}
+          highContrast
+          size="2"
+        >
+          <Callout.Icon>
+            <InfoCircledIcon />
+          </Callout.Icon>
+          <Callout.Text>
+            <Strong>Now:</Strong> {p.now || "No status written yet."}
+            {isWaiting(p) && (
+              <>
+                <br />
+                <Strong>Waiting on:</Strong> {p.waitingOn}
+              </>
             )}
-          </Panel>
+          </Callout.Text>
+        </Callout.Root>
+      }
 
-          <Panel title="Decision log" icon={<ChatBubbleIcon />}>
-            {p.decisions.length === 0 ? (
-              <Text size="2" color="gray">
-                No decisions logged yet.
-              </Text>
-            ) : (
-              <Flex direction="column" gap="4">
-                {[...p.decisions].reverse().map((d, i) => (
-                  <Box key={i}>
-                    {i > 0 && <Separator size="4" mb="4" />}
-                    <Flex align="center" gap="2" wrap="wrap" mb="2">
-                      <Text weight="bold" size="3">
-                        {d.title}
-                      </Text>
-                      {d.phase && <PhaseBadge phase={d.phase} />}
-                      <Text size="1" color="gray">
-                        {d.date}
-                      </Text>
-                    </Flex>
-                    <DataList.Root size="1">
-                      {[
-                        ["Decided", d.decided],
-                        ["Why", d.why],
-                        ["Rejected", d.rejected],
-                        ["Rule exceptions", d.exceptions],
-                        ["By", d.by],
-                      ]
-                        .filter(([, v]) => v)
-                        .map(([k, v]) => (
-                          <DataList.Item key={k}>
-                            <DataList.Label minWidth="110px">{k}</DataList.Label>
-                            <DataList.Value>
-                              <Markdown>{v}</Markdown>
-                            </DataList.Value>
-                          </DataList.Item>
-                        ))}
-                    </DataList.Root>
-                  </Box>
-                ))}
-              </Flex>
-            )}
-          </Panel>
-
-          {p.history && (
-            <Panel title="History" icon={<ClockIcon />}>
-              <Markdown>{p.history}</Markdown>
-            </Panel>
+      <Tabs.Root
+        defaultValue={
+          p.phase === "discovery" && p.discovery?.journey
+            ? "journey"
+            : "overview"
+        }
+      >
+        <Tabs.List aria-label="Prototype">
+          <Tabs.Trigger value="overview">Overview</Tabs.Trigger>
+          {p.discovery?.journey && (
+            <Tabs.Trigger value="journey">Journey map</Tabs.Trigger>
           )}
-        </Flex>
-
-        <Flex direction="column" gap="4">
-          <Panel title="Gates" icon={<CheckCircledIcon />}>
-            <Flex direction="column" gap="2">
-              {Object.entries(p.gates).map(([g, v]) => (
-                <Flex key={g} gap="2" align="center" justify="between">
-                  <Text size="2">{g}</Text>
-                  <Badge variant="soft" highContrast color={v in GATE_COLOR ? GATE_COLOR[v] : "gray"}>
-                    {cap(String(v))}
-                  </Badge>
-                </Flex>
-              ))}
-              <Text size="1" color="gray" mt="1">
-                {p.mode === "ask-first" ? "Asks before every phase." : "Moves on its own between gates."}
-              </Text>
-            </Flex>
-          </Panel>
-
-          <Panel title="Testing" icon={<TargetIcon />}>
-            <Flex direction="column" gap="2">
-              {p.testLinks.length === 0 ? (
-                <Text size="2" color="gray">
-                  No test links yet. The test kit adds them in Test.
-                </Text>
-              ) : (
-                p.testLinks.map((l) => (
-                  <ExternalLink key={l.url} href={l.url} size="2">
-                    {l.label} <ExternalLinkIcon aria-hidden />
-                  </ExternalLink>
-                ))
+          {p.discovery?.brief && (
+            <Tabs.Trigger value="brief">Brief</Tabs.Trigger>
+          )}
+          {p.discovery?.states && (
+            <Tabs.Trigger value="states">
+              States
+              {p.discovery.stateCount > 0 && (
+                <Badge ml="2" size="1" variant="soft" color="gray" highContrast>
+                  {p.discovery.stateCount}
+                </Badge>
               )}
-              <Text size="1" color="gray">
-                {p.testSessions} {p.testSessions === 1 ? "session" : "sessions"} logged
-              </Text>
-            </Flex>
-          </Panel>
+            </Tabs.Trigger>
+          )}
+        </Tabs.List>
+        <Box pt="5">
+          <Tabs.Content value="overview">
+            <Grid columns={{ initial: "1", md: "3" }} gap="4" align="start">
+              <Flex direction="column" gap="4" gridColumn={{ md: "span 2" }}>
+                <Panel title="Concepts" icon={<LayersIcon />}>
+                  {p.concepts.length === 0 ? (
+                    <Text size="2" color="gray">
+                      No concepts yet. They're drafted in Exploration.
+                    </Text>
+                  ) : (
+                    <Flex direction="column" gap="3">
+                      {p.concepts.map((c) => (
+                        <Flex key={c.concept} align="center" gap="3">
+                          <Avatar
+                            size="3"
+                            variant="soft"
+                            color={c.status === "picked" ? undefined : "gray"}
+                            highContrast
+                            fallback={c.concept.toUpperCase()}
+                            aria-hidden
+                          />
+                          <Box flexGrow="1" minWidth="0">
+                            <ExternalLink
+                              href={fileUrl(c.file)}
+                              weight="medium"
+                              highContrast
+                              underline="hover"
+                              size="2"
+                            >
+                              {c.name}
+                            </ExternalLink>
+                            <Text as="p" size="2" color="gray">
+                              {c.direction || "No bet written yet."}
+                            </Text>
+                          </Box>
+                          <Badge
+                            variant="soft"
+                            highContrast
+                            color={c.status === "picked" ? undefined : "gray"}
+                          >
+                            {cap(c.status)}
+                          </Badge>
+                        </Flex>
+                      ))}
+                    </Flex>
+                  )}
+                </Panel>
 
-          <Panel title="Audits" icon={<ReaderIcon />}>
-            {p.audits.length === 0 ? (
-              <Text size="2" color="gray">
-                No audits yet.
-              </Text>
-            ) : (
-              <Flex direction="column" gap="2">
-                {p.audits.map((a) => (
-                  <Flex key={a.file} align="center" justify="between" gap="2">
-                    <ExternalLink href={fileUrl(a.file)} size="2">
-                      {a.name}
-                    </ExternalLink>
-                    {a.verdict && (
-                      <Badge variant="soft" highContrast color={a.verdict === "PASS" ? "gray" : undefined}>
-                        {a.verdict}
-                      </Badge>
-                    )}
+                <Panel title="Decision log" icon={<ChatBubbleIcon />}>
+                  {p.decisions.length === 0 ? (
+                    <Text size="2" color="gray">
+                      No decisions logged yet.
+                    </Text>
+                  ) : (
+                    <Flex direction="column" gap="4">
+                      {[...p.decisions].reverse().map((d, i) => (
+                        <Box key={i}>
+                          {i > 0 && <Separator size="4" mb="4" />}
+                          <Flex align="center" gap="2" wrap="wrap" mb="2">
+                            <Text weight="bold" size="3">
+                              {d.title}
+                            </Text>
+                            {d.phase && <PhaseBadge phase={d.phase} />}
+                            <Text size="1" color="gray">
+                              {d.date}
+                            </Text>
+                          </Flex>
+                          <DataList.Root size="1">
+                            {[
+                              ["Decided", d.decided],
+                              ["Why", d.why],
+                              ["Rejected", d.rejected],
+                              ["Rule exceptions", d.exceptions],
+                              ["By", d.by],
+                            ]
+                              .filter(([, v]) => v)
+                              .map(([k, v]) => (
+                                <DataList.Item key={k}>
+                                  <DataList.Label minWidth="110px">
+                                    {k}
+                                  </DataList.Label>
+                                  <DataList.Value>
+                                    <Markdown>{v}</Markdown>
+                                  </DataList.Value>
+                                </DataList.Item>
+                              ))}
+                          </DataList.Root>
+                        </Box>
+                      ))}
+                    </Flex>
+                  )}
+                </Panel>
+
+                {p.history && (
+                  <Panel title="History" icon={<ClockIcon />}>
+                    <Markdown>{p.history}</Markdown>
+                  </Panel>
+                )}
+              </Flex>
+
+              <Flex direction="column" gap="4">
+                <Panel title="Gates" icon={<CheckCircledIcon />}>
+                  <Flex direction="column" gap="2">
+                    {Object.entries(p.gates).map(([g, v]) => (
+                      <Flex key={g} gap="2" align="center" justify="between">
+                        <Text size="2">{g}</Text>
+                        <Badge
+                          variant="soft"
+                          highContrast
+                          color={v in GATE_COLOR ? GATE_COLOR[v] : "gray"}
+                        >
+                          {cap(String(v))}
+                        </Badge>
+                      </Flex>
+                    ))}
+                    <Text size="1" color="gray" mt="1">
+                      {p.mode === "ask-first"
+                        ? "Asks before every phase."
+                        : "Moves on its own between gates."}
+                    </Text>
                   </Flex>
-                ))}
-              </Flex>
-            )}
-          </Panel>
+                </Panel>
 
-          <Panel title="Linked work" icon={<CheckboxIcon />}>
-            {linked.length === 0 ? (
-              <Text size="2" color="gray">
-                No open tickets or PRs match this project's ticket or branch.
-              </Text>
-            ) : (
-              <Flex direction="column" gap="2">
-                {linked.map((i) => (
-                  <ExternalLink key={i.url} href={i.url} size="2">
-                    {i.key}: {i.title}
-                  </ExternalLink>
-                ))}
+                <Panel title="Testing" icon={<TargetIcon />}>
+                  <Flex direction="column" gap="2">
+                    {p.testLinks.length === 0 ? (
+                      <Text size="2" color="gray">
+                        No test links yet. The test kit adds them in Test.
+                      </Text>
+                    ) : (
+                      p.testLinks.map((l) => (
+                        <ExternalLink key={l.url} href={l.url} size="2">
+                          {l.label} <ExternalLinkIcon aria-hidden />
+                        </ExternalLink>
+                      ))
+                    )}
+                    <Text size="1" color="gray">
+                      {p.testSessions}{" "}
+                      {p.testSessions === 1 ? "session" : "sessions"} logged
+                    </Text>
+                  </Flex>
+                </Panel>
+
+                <Panel title="Audits" icon={<ReaderIcon />}>
+                  {p.audits.length === 0 ? (
+                    <Text size="2" color="gray">
+                      No audits yet.
+                    </Text>
+                  ) : (
+                    <Flex direction="column" gap="2">
+                      {p.audits.map((a) => (
+                        <Flex
+                          key={a.file}
+                          align="center"
+                          justify="between"
+                          gap="2"
+                        >
+                          <ExternalLink href={fileUrl(a.file)} size="2">
+                            {a.name}
+                          </ExternalLink>
+                          {a.verdict && (
+                            <Badge
+                              variant="soft"
+                              highContrast
+                              color={a.verdict === "PASS" ? "gray" : undefined}
+                            >
+                              {a.verdict}
+                            </Badge>
+                          )}
+                        </Flex>
+                      ))}
+                    </Flex>
+                  )}
+                </Panel>
+
+                <Panel title="Linked work" icon={<CheckboxIcon />}>
+                  {linked.length === 0 ? (
+                    <Text size="2" color="gray">
+                      No open tickets or PRs match this project's ticket or
+                      branch.
+                    </Text>
+                  ) : (
+                    <Flex direction="column" gap="2">
+                      {linked.map((i) => (
+                        <ExternalLink key={i.url} href={i.url} size="2">
+                          {i.key}: {i.title}
+                        </ExternalLink>
+                      ))}
+                    </Flex>
+                  )}
+                </Panel>
               </Flex>
-            )}
-          </Panel>
-        </Flex>
-      </Grid>
+            </Grid>
+          </Tabs.Content>
+          {p.discovery?.journey && (
+            <Tabs.Content value="journey">
+              <Flex direction="column" gap="5">
+                {p.discovery.journey.trigger && (
+                  <Text size="3">
+                    <Strong>Starts when:</Strong>{" "}
+                    {p.discovery.journey.trigger.replace(/\*\*/g, "")}
+                  </Text>
+                )}
+                <JourneyMap journey={p.discovery.journey} />
+                <Grid columns={{ initial: "1", md: "2" }} gap="4" align="start">
+                  {p.discovery.journey.questions && (
+                    <Panel title="Questions for you" icon={<ChatBubbleIcon />}>
+                      <Markdown>{p.discovery.journey.questions}</Markdown>
+                    </Panel>
+                  )}
+                  {p.discovery.journey.gaps && (
+                    <Panel
+                      title="Gaps in the research"
+                      icon={<InfoCircledIcon />}
+                    >
+                      <Markdown>{p.discovery.journey.gaps}</Markdown>
+                    </Panel>
+                  )}
+                </Grid>
+              </Flex>
+            </Tabs.Content>
+          )}
+          {p.discovery?.brief && (
+            <Tabs.Content value="brief">
+              <Card size="3">
+                <Markdown file={`${p.folder}/brief.md`}>
+                  {p.discovery.brief}
+                </Markdown>
+              </Card>
+            </Tabs.Content>
+          )}
+          {p.discovery?.states && (
+            <Tabs.Content value="states">
+              <Card size="3">
+                <Markdown file={`${p.folder}/states.md`}>
+                  {p.discovery.states}
+                </Markdown>
+              </Card>
+            </Tabs.Content>
+          )}
+        </Box>
+      </Tabs.Root>
     </Flex>
   );
 }

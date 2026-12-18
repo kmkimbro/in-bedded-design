@@ -170,6 +170,60 @@ function parseDecisions(text) {
   return out;
 }
 
+// A section whose heading starts with the given words ("Questions" matches "## Questions (most important first)").
+function sectionStarting(body, start) {
+  for (const m of (body || "").matchAll(/^##\s+(.+)$([\s\S]*?)(?=^##\s|(?![\s\S]))/gm)) {
+    if (m[1].trim().toLowerCase().startsWith(start.toLowerCase())) return m[2].trim();
+  }
+  return "";
+}
+
+// The rows of the first markdown table in a block of text, as objects keyed by the header.
+function tableRows(text) {
+  const lines = (text || "").split("\n").filter((l) => /^\s*\|/.test(l));
+  if (lines.length < 2) return [];
+  const cells = (l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+  const head = cells(lines[0]).map((h) => h.toLowerCase());
+  return lines.slice(2).map((l) => Object.fromEntries(cells(l).map((c, i) => [head[i] || `col${i}`, c])));
+}
+
+// Discovery's outputs, shown on the prototype's page: the brief, the journey map (stages parsed for the
+// visual map) and the states one-pager. Missing files give empty values.
+function loadDiscovery(dir) {
+  const md = (f) => {
+    const t = read(path.join(dir, f));
+    return t ? splitFrontmatter(t).body.replace(/<!--[\s\S]*?-->/g, "").trim() : "";
+  };
+  const journey = md("journey-map.md");
+  const stages = tableRows(section(journey, "Stages")).map((r) => ({
+    n: r["#"] || "",
+    stage: r.stage || "",
+    doing: r.doing || "",
+    thinking: r.thinking || "",
+    feeling: Number(String(r.feeling || "0").replace("+", "")) || 0,
+    pains: r["pain points"] || "",
+    opportunities: r.opportunities || "",
+    organisms: r.organisms || "",
+    source: r.source || "",
+  }));
+  const states = md("states.md");
+  return {
+    brief: md("brief.md"),
+    journey: journey
+      ? {
+          trigger: section(journey, "Trigger"),
+          stages,
+          problem: sectionStarting(journey, "Where the problem"),
+          outcome: section(journey, "Outcome"),
+          gaps: section(journey, "Gaps"),
+          questions: sectionStarting(journey, "Questions"),
+        }
+      : null,
+    states,
+    stateCount: tableRows(section(states, "States")).length,
+  };
+}
+
 function loadProject(dir, projectsRoot) {
   const projectFile = path.join(dir, "project.md");
   const text = read(projectFile);
@@ -221,6 +275,7 @@ function loadProject(dir, projectsRoot) {
     audits,
     decisions: parseDecisions(read(path.join(dir, "decisions.md"))),
     proposals: parseProposals(read(path.join(dir, "core-proposals.md"))),
+    discovery: loadDiscovery(dir),
     folder: rel(dir),
     sample: dir.startsWith(projectsRoot) ? false : true,
   };
