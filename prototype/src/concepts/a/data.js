@@ -13,8 +13,8 @@ export const SHOOT_TYPES = [
 
 export const typeLabel = (v) => SHOOT_TYPES.find((t) => t.value === v)?.label ?? "Shoot";
 
-// Suggested prep for each shoot type, so the first job is useful straight away (assumption: no research on what
-// photographers prepare per shoot type).
+// Suggested prep for each shoot type, so the first job is useful straight away. PLACEHOLDER CONTENT: invented for the
+// prototype, no research on what photographers prepare per shoot type. The UI labels it as placeholder (critique A-3).
 export const PREP = {
   wedding: ["Send the contract", "Collect the deposit", "Get the day's timeline", "Confirm the shot list"],
   engagement: ["Agree on a location", "Send the what-to-wear guide", "Confirm the time the day before"],
@@ -34,7 +34,15 @@ export const SAMPLE_JOBS = [
 export const SAMPLE_DRAFT = { client: "Ellie Brennan", date: "2027-02-06", type: "engagement" };
 
 export const IMPORTED_CLIENT_COUNT = 48;
-export const IMPORTED_SAMPLE = ["Abby Lund", "The Castillo family", "Marcus Hale", "Jo & Femi Adeyemi", "Rosa Whitford"];
+// What the pretend file brought in: a sample shown right after import (H-013), so people can see what landed.
+export const IMPORTED_PREVIEW = [
+  { name: "Abby Lund", contact: "abby.lund@example.com", last: "Portrait, Oct 2026" },
+  { name: "The Castillo family", contact: "07700 900412", last: "Family, Aug 2026" },
+  { name: "Marcus Hale", contact: "marcus.hale@example.com", last: "Portrait, Jun 2026" },
+  { name: "Jo & Femi Adeyemi", contact: "jo.adeyemi@example.com", last: "Wedding, May 2026" },
+  { name: "Rosa Whitford", contact: "No email or phone in the file", last: "Newborn, Mar 2026" },
+];
+export const IMPORTED_SAMPLE = IMPORTED_PREVIEW.map((c) => c.name);
 
 const toDate = (iso) => new Date(`${iso}T12:00:00`);
 export const formatDate = (iso) =>

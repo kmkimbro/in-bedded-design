@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AlertDialog, Button, Callout, Flex, Heading, RadioCards, Text, TextField } from "@radix-ui/themes";
-import { ArrowLeftIcon, ExclamationTriangleIcon } from "@radix-ui/react-icons";
-import { SHOOT_TYPES, TODAY } from "./data.js";
+import { ArrowLeftIcon, CheckCircledIcon, ExclamationTriangleIcon } from "@radix-ui/react-icons";
+import { SHOOT_TYPES, TODAY, formatDate } from "./data.js";
 
 // The only setup question in Concept A: who, when, what kind of shoot. Three fields, name and date required.
 // Composed from Radix (no organism for forms yet). Rules: H-005 visible labels, H-004 errors under the field,
@@ -36,7 +36,7 @@ const validate = (v) => {
   return e;
 };
 
-export function JobForm({ mode, initial, preset, failSave, onSaved, onCancel, onDraftChange }) {
+export function JobForm({ mode, initial, preset, lastSaved, failSave, onSaved, onCancel, onDone, onDraftChange }) {
   const [values, setValues] = useState(initial ?? { client: "", date: "", type: "" });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(preset === "saving");
@@ -98,6 +98,25 @@ export function JobForm({ mode, initial, preset, failSave, onSaved, onCancel, on
               : "Who, when and what kind of shoot. You can add contact details later."}
           </Text>
         </Flex>
+
+        {lastSaved && (
+          // After "Save and add another": say what was saved, and give a way out to the jobs list (critique A-1).
+          <Callout.Root color="green" role="status">
+            <Callout.Icon>
+              <CheckCircledIcon />
+            </Callout.Icon>
+            <Flex direction="column" gap="2">
+              <Callout.Text>
+                Saved {lastSaved.client}, {formatDate(lastSaved.date)}. Add the next one, or stop here.
+              </Callout.Text>
+              <Flex>
+                <Button type="button" variant="soft" color="gray" size="2" onClick={() => (dirty ? setConfirmLeave(true) : onDone())}>
+                  Done, see my jobs
+                </Button>
+              </Flex>
+            </Flex>
+          </Callout.Root>
+        )}
 
         <Field id="a-client" label="Client name" error={errors.client}>
           <TextField.Root

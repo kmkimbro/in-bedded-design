@@ -26,6 +26,7 @@ import {
   ExclamationTriangleIcon,
   InfoCircledIcon,
   PersonIcon,
+  PlusIcon,
 } from "@radix-ui/react-icons";
 import { IMPORTED_SAMPLE, PHOTOGRAPHER, PREP, formatDate, inDays, reminderDate, typeLabel } from "./data.js";
 import { SetupProgress } from "./SetupProgress.jsx";
@@ -114,6 +115,26 @@ export function LoadError({ what, onRetry }) {
   );
 }
 
+// Critique A-3: the prep lists are invented (data.js PREP), so the UI says so. Testers shouldn't judge placeholder copy
+// as the value moment. Prototype labelling, not product UI.
+function PrepHeading({ id }) {
+  return (
+    <Flex direction="column" gap="1">
+      <Flex gap="2" align="center" wrap="wrap">
+        <Text id={id} size="2" weight="medium">
+          Before the shoot
+        </Text>
+        <Badge variant="soft" color="gray" highContrast>
+          Placeholder steps
+        </Badge>
+      </Flex>
+      <Text size="1" color="gray">
+        Example steps written for this prototype, not based on research.
+      </Text>
+    </Flex>
+  );
+}
+
 function NextJobCard({ job, onToggle, onOpen }) {
   const prep = PREP[job.type] ?? PREP.other;
   return (
@@ -137,9 +158,7 @@ function NextJobCard({ job, onToggle, onOpen }) {
         </Flex>
         <Separator size="4" />
         <Flex direction="column" gap="2">
-          <Text id={`a-prep-${job.id}`} size="2" weight="medium">
-            Before the shoot
-          </Text>
+          <PrepHeading id={`a-prep-${job.id}`} />
           <CheckboxGroup.Root
             aria-labelledby={`a-prep-${job.id}`}
             value={job.done}
@@ -279,9 +298,7 @@ export function JobDetail({ job, onBack, onToggle }) {
         </DataList.Item>
       </DataList.Root>
       <Flex direction="column" gap="2">
-        <Text id="a-detail-prep" size="2" weight="medium">
-          Before the shoot
-        </Text>
+        <PrepHeading id="a-detail-prep" />
         <CheckboxGroup.Root aria-labelledby="a-detail-prep" value={job.done} onValueChange={(v) => onToggle(job.id, v)}>
           {prep.map((p) => (
             <CheckboxGroup.Item key={p} value={p}>
@@ -369,11 +386,20 @@ export function Home({
                   </Callout.Icon>
                   <Flex direction="column" gap="2">
                     <Callout.Text>{flash.text}</Callout.Text>
-                    {flash.undo && (
-                      <Flex>
-                        <Button variant="soft" color="gray" size="2" onClick={onUndoFlash}>
-                          {flash.undo}
-                        </Button>
+                    {(flash.undo || flash.addAnother) && (
+                      <Flex gap="3" wrap="wrap">
+                        {flash.addAnother && (
+                          // Critique A-1: right after a job saves, offer the next one inline, so "next few jobs"
+                          // (brief criterion 1) is one tap away. Soft, so "Open job" stays the one primary (H-010).
+                          <Button variant="soft" size="2" onClick={onAddJob}>
+                            <PlusIcon aria-hidden /> Add another job
+                          </Button>
+                        )}
+                        {flash.undo && (
+                          <Button variant="soft" color="gray" size="2" onClick={onUndoFlash}>
+                            {flash.undo}
+                          </Button>
+                        )}
                       </Flex>
                     )}
                   </Flex>

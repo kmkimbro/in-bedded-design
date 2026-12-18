@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Button, Callout, Dialog, Flex, Progress, RadioCards, Text } from "@radix-ui/themes";
-import { ExclamationTriangleIcon, FileTextIcon, LayersIcon, Pencil2Icon } from "@radix-ui/react-icons";
-import { IMPORTED_CLIENT_COUNT } from "./data.js";
+import { Button, Callout, Dialog, Flex, Progress, RadioCards, Table, Text } from "@radix-ui/themes";
+import { CheckCircledIcon, ExclamationTriangleIcon, FileTextIcon, LayersIcon, Pencil2Icon } from "@radix-ui/react-icons";
+import { IMPORTED_CLIENT_COUNT, IMPORTED_PREVIEW } from "./data.js";
 
 // "Bring in past clients", offered later from the setup checklist (stage 7), never up front.
 // Concept A keeps import light on purpose: one file in, no column matching shown (that's Concept B's bet).
@@ -13,9 +13,9 @@ const SOURCES = [
   { value: "paper", label: "Paper or memory", hint: "No typing now: add them as they come back", icon: Pencil2Icon },
 ];
 
-export function HistoryDialog({ open, onOpenChange, failImport, onImported, onAsYouGo, start }) {
+export function HistoryDialog({ open, onOpenChange, failImport, onImported, onAsYouGo, start, importedCount, onSeeAll, onUndo }) {
   const [source, setSource] = useState("");
-  const [phase, setPhase] = useState("choose"); // choose | file | reading | error
+  const [phase, setPhase] = useState("choose"); // choose | file | reading | error | done
   const [pct, setPct] = useState(0);
 
   useEffect(() => {
@@ -35,18 +35,22 @@ export function HistoryDialog({ open, onOpenChange, failImport, onImported, onAs
   useEffect(() => {
     if (phase === "reading" && pct >= 100) {
       if (failImport()) setPhase("error");
-      else onImported();
+      else {
+        onImported();
+        setPhase("done");
+      }
     }
   }, [pct, phase, failImport, onImported]);
 
   const fileName = source === "tool" ? "client-export.csv" : "clients-2026.xlsx";
+  const count = importedCount || IMPORTED_CLIENT_COUNT;
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Content size="3">
         <Dialog.Title>Bring in past clients</Dialog.Title>
         <Dialog.Description size="2" color="gray">
-          Optional. Your upcoming jobs already work without this.
+          {phase === "done" ? "Here's what came in." : "Optional. Your upcoming jobs already work without this."}
         </Dialog.Description>
 
         {phase === "choose" && (
@@ -137,6 +141,59 @@ export function HistoryDialog({ open, onOpenChange, failImport, onImported, onAs
               Reading {fileName}… {Math.round((pct / 100) * IMPORTED_CLIENT_COUNT)} of about {IMPORTED_CLIENT_COUNT} clients
             </Text>
             <Progress value={pct} color="gray" highContrast aria-label="Reading file" />
+          </Flex>
+        )}
+        {phase === "done" && (
+          // Critique A-2 / H-013: after import, show what came in (a sample with the count), not just a number.
+          // Undo sits right next to it (H-003). If the import was undone, this closes (see index.jsx).
+          <Flex direction="column" gap="3" mt="4">
+            <Callout.Root color="green" role="status" size="1">
+              <Callout.Icon>
+                <CheckCircledIcon />
+              </Callout.Icon>
+              <Callout.Text>
+                {count} past clients added from {fileName}. Here are the first {IMPORTED_PREVIEW.length}.
+              </Callout.Text>
+            </Callout.Root>
+            <Table.Root variant="surface" size="1" aria-label={`First ${IMPORTED_PREVIEW.length} of ${count} imported clients`}>
+              <Table.Header>
+                <Table.Row>
+                  <Table.ColumnHeaderCell>Client</Table.ColumnHeaderCell>
+                  <Table.ColumnHeaderCell>Last shoot</Table.ColumnHeaderCell>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {IMPORTED_PREVIEW.map((c) => (
+                  <Table.Row key={c.name}>
+                    <Table.RowHeaderCell>
+                      <Flex direction="column">
+                        <Text size="2" weight="medium">
+                          {c.name}
+                        </Text>
+                        <Text size="1" color="gray">
+                          {c.contact}
+                        </Text>
+                      </Flex>
+                    </Table.RowHeaderCell>
+                    <Table.Cell>
+                      <Text size="2">{c.last}</Text>
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
+            <Text size="2" color="gray">
+              and {count - IMPORTED_PREVIEW.length} more. Something look wrong? Undo removes only these {count}; jobs you
+              added stay.
+            </Text>
+            <Flex gap="3" justify="end" wrap="wrap">
+              <Button variant="soft" color="gray" size="2" onClick={onUndo}>
+                Undo import
+              </Button>
+              <Button size="2" onClick={onSeeAll}>
+                See all {count} clients
+              </Button>
+            </Flex>
           </Flex>
         )}
       </Dialog.Content>

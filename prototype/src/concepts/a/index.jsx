@@ -26,6 +26,7 @@ const STATES = [
     ["form-errors", "Form: missing name and date"],
     ["form-saving", "Form: saving"],
     ["form-offline", "Form: couldn't save, offline (row 57)"],
+    ["form-another-saved", "Form: one saved, adding the next"],
   ] },
   { group: "First real job (stage 6)", items: [
     ["home-first", "First job saved (success)"],
@@ -39,6 +40,7 @@ const STATES = [
     ["week-draft", "Back after leaving a job unsaved (row 48)"],
     ["week-setup-loading", "Setup progress loading (row 52)"],
     ["week-gallery-error", "Gallery tool didn't connect (row 39)"],
+    ["week-import-preview", "Past clients imported: what came in (H-013)"],
     ["week-import-error", "Past-clients file can't be read (row 12)"],
     ["week-hidden", "Setup progress hidden (row 51)"],
     ["week-complete", "Setup complete (row 50)"],
@@ -62,6 +64,7 @@ const fresh = () => ({
   draft: null,
   openJobId: null,
   tab: "jobs",
+  lastSaved: null, // the job just saved with "Save and add another", shown on the next blank form
 });
 
 let nextId = 10;
@@ -90,7 +93,7 @@ export function ConceptA() {
   const startForm = (mode, initial = null, preset = null) => {
     draftRef.current = null;
     setFormKey((k) => k + 1);
-    patch({ screen: "form", formMode: mode, formInitial: initial, formPreset: preset, flash: null });
+    patch({ screen: "form", formMode: mode, formInitial: initial, formPreset: preset, flash: null, lastSaved: null });
   };
 
   const addJob = () => startForm(s.jobs.length === 0 ? "first" : "another");
@@ -103,13 +106,16 @@ export function ConceptA() {
       jobs: [...c.jobs, saved].sort(byDate),
       draft: null,
       screen: addAnother ? "form" : "home",
+      formMode: addAnother ? "another" : c.formMode,
+      lastSaved: addAnother ? saved : null,
       tab: "jobs",
       flash: addAnother
         ? null
         : {
             text: wasFirst
-              ? `Your first job is in. ${saved.client}'s ${typeLabel(saved.type).toLowerCase()} shoot is on ${formatDate(saved.date)}, with the steps before it below.`
-              : `Saved ${saved.client}, ${formatDate(saved.date)}.`,
+              ? `Your first job is in. ${saved.client}'s ${typeLabel(saved.type).toLowerCase()} shoot is on ${formatDate(saved.date)}, with the steps before it below. Got more booked? Add them now while you're here.`
+              : `Saved ${saved.client}, ${formatDate(saved.date)}. ${c.jobs.length + 1} upcoming jobs so far.`,
+            addAnother: true, // critique A-1: offer the next job inline, straight after a save
           },
     }));
   };
@@ -140,12 +146,13 @@ export function ConceptA() {
     }
   };
 
+  // The dialog stays open on its "what came in" preview (critique A-2, H-013); the home message repeats the count and Undo.
   const onImported = () => {
-    setHistoryOpen(false);
     patch({
       history: "imported",
       importedCount: IMPORTED_CLIENT_COUNT,
       flash: { text: `${IMPORTED_CLIENT_COUNT} past clients added from your file. See them under Clients.`, undo: "Undo import" },
+      tab: "jobs",
     });
   };
 
@@ -171,7 +178,8 @@ export function ConceptA() {
       "form-errors": { ...base, screen: "form", formPreset: "errors" },
       "form-saving": { ...base, screen: "form", formPreset: "saving", formInitial: { client: "Hannah & Luis Moreno", date: "2027-01-10", type: "family" } },
       "form-offline": { ...base, screen: "form", formPreset: "offline", formInitial: { client: "Hannah & Luis Moreno", date: "2027-01-10", type: "family" } },
-      "home-first": { ...base, jobs: [withJobs.jobs[0]], flash: { text: "Your first job is in. Hannah & Luis Moreno's family shoot is on Sun 10 Jan 2027, with the steps before it below." } },
+      "home-first": { ...base, jobs: [withJobs.jobs[0]], flash: { text: "Your first job is in. Hannah & Luis Moreno's family shoot is on Sun 10 Jan 2027, with the steps before it below. Got more booked? Add them now while you're here.", addAnother: true } },
+      "form-another-saved": { ...base, screen: "form", formMode: "another", jobs: [withJobs.jobs[0], withJobs.jobs[1]], lastSaved: withJobs.jobs[1] },
       "home-several": withJobs,
       "home-loading": { ...withJobs, listState: "loading" },
       "home-nojobs": { ...base, history: "imported", importedCount: IMPORTED_CLIENT_COUNT },
@@ -181,6 +189,7 @@ export function ConceptA() {
       "week-setup-loading": { ...withJobs, setupLoading: true },
       "week-gallery-error": { ...withJobs, history: "imported", importedCount: IMPORTED_CLIENT_COUNT, gallery: "error" },
       "week-import-error": withJobs,
+      "week-import-preview": { ...withJobs, history: "imported", importedCount: IMPORTED_CLIENT_COUNT, flash: { text: `${IMPORTED_CLIENT_COUNT} past clients added from your file. See them under Clients.`, undo: "Undo import" } },
       "week-hidden": { ...withJobs, setupHidden: true },
       "week-complete": { ...withJobs, history: "imported", importedCount: IMPORTED_CLIENT_COUNT, gallery: "connected" },
     };
@@ -190,6 +199,10 @@ export function ConceptA() {
     if (key === "week-import-error") {
       fail.current.import = true;
       setHistoryStart({ source: "sheet", phase: "error" });
+      setHistoryOpen(true);
+    }
+    if (key === "week-import-preview") {
+      setHistoryStart({ source: "sheet", phase: "done" });
       setHistoryOpen(true);
     }
     if (key === "week-setup-loading") setTimeout(() => patch({ setupLoading: false }), 1500);
@@ -211,6 +224,8 @@ export function ConceptA() {
         key={formKey}
         mode={s.formMode}
         initial={s.formInitial}
+        lastSaved={s.lastSaved}
+        onDone={() => patch({ screen: "home", lastSaved: null, flash: { text: `${s.jobs.length} upcoming jobs saved.`, addAnother: true } })}
         preset={s.formPreset}
         failSave={() => {
           const f = fail.current.save;
@@ -316,6 +331,9 @@ export function ConceptA() {
           return f;
         }}
         onImported={onImported}
+        importedCount={s.importedCount}
+        onSeeAll={() => { setHistoryOpen(false); patch({ screen: "home", tab: "clients", flash: null }); }}
+        onUndo={() => setConfirmUndoImport(true)}
         onAsYouGo={onAsYouGo}
       />
 
@@ -334,13 +352,14 @@ export function ConceptA() {
             <AlertDialog.Action>
               <Button
                 color="red"
-                onClick={() =>
+                onClick={() => {
+                  setHistoryOpen(false);
                   patch((c) => ({
                     history: "none",
                     flash: { text: `Removed ${c.importedCount} imported clients.` },
                     importedCount: 0,
-                  }))
-                }
+                  }));
+                }}
               >
                 Remove {s.importedCount} clients
               </Button>
