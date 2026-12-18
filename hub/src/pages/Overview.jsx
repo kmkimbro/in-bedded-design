@@ -1,6 +1,6 @@
 import { Badge, Box, Card, Code, Flex, Grid, Heading, Link, Text } from "@radix-ui/themes";
 import { ArrowRightIcon } from "@radix-ui/react-icons";
-import { PageHeader, PhaseBadge, useHub } from "../components/shared.jsx";
+import { Command, PageHeader, PhaseBadge, useHub } from "../components/shared.jsx";
 import { PHASES, PHASE_LABEL, href, isWaiting, timeAgo } from "../lib.js";
 
 function Stat({ label, value, detail, to }) {
@@ -40,7 +40,7 @@ export function Overview() {
         <Stat
           label="Prototypes in flight"
           value={active.length}
-          detail={byPhase.length ? byPhase.map(([ph, n]) => `${n} in ${PHASE_LABEL[ph]}`).join(", ") : "None yet"}
+          detail={byPhase.length ? byPhase.map(([ph, n]) => `${n} in ${PHASE_LABEL[ph]}`).join(", ") : projects.length ? `${projects.length} done` : "None yet"}
           to={href("prototypes")}
         />
         <Stat label="Open work" value={work.items.length} detail={`${prs} pull requests, ${work.items.length - prs} tickets`} to={href("work")} />
@@ -53,9 +53,16 @@ export function Overview() {
           <Heading as="h2" size="4">
             Waiting on someone
           </Heading>
-          {active.length === 0 ? (
+          {projects.length === 0 ? (
+            <Flex direction="column" gap="2" align="start">
+              <Text size="2" color="gray">
+                No prototypes yet, so nothing is waiting. Start one in Claude Code:
+              </Text>
+              <Command>/discovery</Command>
+            </Flex>
+          ) : active.length === 0 ? (
             <Text size="2" color="gray">
-              No prototypes yet. Start one with <Code highContrast>/discovery</Code> in Claude Code.
+              Nothing in flight. {projects.length} {projects.length === 1 ? "prototype is" : "prototypes are"} done.
             </Text>
           ) : waiting.length === 0 ? (
             <Text size="2" color="gray">

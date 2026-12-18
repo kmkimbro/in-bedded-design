@@ -63,12 +63,12 @@ export function Work() {
 
       {work.items.length === 0 && !work.errors.length ? (
         <EmptyState
-          icon={<CheckCircledIcon width="32" height="32" />}
+          icon={<CheckCircledIcon />}
           title="No open work"
           why={`There are no open tickets or pull requests in ${work.sources.map(sourceName).join(" or ")}.`}
           action={
             repo?.url ? (
-              <Button asChild variant="soft">
+              <Button asChild variant="soft" highContrast>
                 <a href={`${repo.url}/issues/new`} target="_blank" rel="noreferrer">
                   Open an issue
                 </a>
@@ -99,6 +99,7 @@ export function Work() {
               action={
                 <Button
                   variant="soft"
+                  highContrast
                   onClick={() => {
                     setSearch("");
                     setActive([]);

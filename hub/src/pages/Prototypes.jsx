@@ -91,7 +91,7 @@ export function Prototypes() {
       <Flex direction="column" gap="4">
         {header}
         <EmptyState
-          icon={<LayersIcon width="32" height="32" />}
+          icon={<LayersIcon />}
           title="No prototypes yet"
           why="Every design project the pipeline runs shows up here, with its phase, test links and decision log. Start one in Claude Code."
           action={<Command>/discovery &lt;ticket, research file or problem&gt;</Command>}
@@ -122,6 +122,7 @@ export function Prototypes() {
           action={
             <Button
               variant="soft"
+              highContrast
               onClick={() => {
                 setSearch("");
                 setActive([]);
@@ -151,10 +152,11 @@ export function PrototypeDetail({ slug }) {
   if (!p) {
     return (
       <EmptyState
+        level="h2"
         title="This prototype isn't here"
         why={`There's no project called "${slug}". It may have been renamed or archived.`}
         action={
-          <Button asChild variant="soft">
+          <Button asChild variant="soft" highContrast>
             <a href={href("prototypes")}>See all prototypes</a>
           </Button>
         }
@@ -196,7 +198,7 @@ export function PrototypeDetail({ slug }) {
             </Button>
           )}
           {p.pr && (
-            <Button asChild variant="soft">
+            <Button asChild variant="soft" highContrast>
               <a href={p.pr} target="_blank" rel="noreferrer">
                 Pull request <ExternalLinkIcon aria-hidden />
               </a>

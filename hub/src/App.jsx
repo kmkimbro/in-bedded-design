@@ -31,7 +31,9 @@ function useHubData() {
         return r.json();
       })
       .catch((e) => {
-        throw e instanceof TypeError ? new Error("The hub couldn't reach its data file.") : e;
+        if (e instanceof TypeError) throw new Error("The hub couldn't reach its data file.");
+        if (e instanceof SyntaxError) throw new Error("The hub's data file isn't valid: the server sent something else, such as a web page.");
+        throw e;
       })
       .then((data) => setState({ status: "ready", data, error: null }))
       .catch((error) => setState((s) => ({ status: "error", data: s.data, error })));
@@ -51,7 +53,17 @@ export function App() {
   }, [pageKey]);
   useEffect(() => {
     const label = SECTIONS.find((s) => s.id === section)?.label || "Overview";
-    const detail = section === "prototypes" && route[1] ? data?.projects.find((p) => p.slug === route[1])?.name : route[2];
+    const coreItem =
+      section === "core" && route[2]
+        ? Object.values(data?.core || {})
+            .flat()
+            .find((i) => i?.slug === route[2])?.title
+        : null;
+    const coreSection = section === "core" ? (route[1] || "heuristics").replace("-", " ") : null;
+    const detail =
+      section === "prototypes" && route[1]
+        ? data?.projects.find((p) => p.slug === route[1])?.name
+        : coreItem || (coreSection && coreSection[0].toUpperCase() + coreSection.slice(1));
     document.title = [detail, label, data?.title || "Design hub"].filter(Boolean).join(" · ");
   }, [route, section, data]);
 
@@ -83,7 +95,14 @@ export function App() {
                       </Text>
                     )}
                   </Flex>
-                  <Button variant="ghost" color="gray" onClick={reload} loading={status === "loading" && Boolean(data)} aria-label="Refresh the hub's data">
+                  <Button
+                    variant="ghost"
+                    highContrast
+                    color="gray"
+                    onClick={reload}
+                    loading={status === "loading" && Boolean(data)}
+                    aria-label="Refresh the hub's data"
+                  >
                     <ReloadIcon aria-hidden /> Refresh
                   </Button>
                 </Flex>
@@ -108,7 +127,8 @@ export function App() {
                         <ExclamationTriangleIcon />
                       </Callout.Icon>
                       <Callout.Text>
-                        {error?.message} Check that the hub's server is still running (<Code>npm run dev</Code>, or wherever it's hosted), then press Refresh.
+                        {error?.message} Check that the hub's server is still running (<Code highContrast>npm run dev</Code>), or rebuild it with{" "}
+                        <Code highContrast>npm run build</Code> if it's hosted, then press Refresh.
                       </Callout.Text>
                     </Callout.Root>
                   )}

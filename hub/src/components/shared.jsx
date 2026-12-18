@@ -53,22 +53,27 @@ export function StarterBadge({ starter }) {
 
 /** Copies text, and shows that it worked right away (H-002). */
 export function CopyButton({ text, label }) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState(""); // "" | "copied" | "failed"
+  const copied = status === "copied";
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {}
+      setStatus("copied");
+      setTimeout(() => setStatus(""), 1500);
+    } catch {
+      setStatus("failed");
+      setTimeout(() => setStatus(""), 4000);
+    }
   };
+  const message = copied ? "Copied" : status === "failed" ? "Couldn't copy. Select the text and copy it." : "";
   return (
     <>
-      <Tooltip content={copied ? "Copied" : label}>
-        <IconButton size="1" variant="ghost" color={copied ? "grass" : "gray"} aria-label={label} onClick={copy}>
+      <Tooltip content={message || label}>
+        <IconButton size="1" variant="ghost" highContrast color={copied ? "grass" : "gray"} aria-label={label} onClick={copy}>
           {copied ? <CheckIcon /> : <CopyIcon />}
         </IconButton>
       </Tooltip>
-      <VisuallyHidden aria-live="polite">{copied ? "Copied" : ""}</VisuallyHidden>
+      <VisuallyHidden aria-live="polite">{message}</VisuallyHidden>
     </>
   );
 }
@@ -135,7 +140,11 @@ export function Markdown({ children, file }) {
         {children}
       </Text>
     ),
-    a: ({ href, children }) => <ExternalLink href={resolveHref(href, file, repo)}>{children}</ExternalLink>,
+    a: ({ href, children }) => (
+      <ExternalLink href={resolveHref(href, file, repo)} underline="always">
+        {children}
+      </ExternalLink>
+    ),
     strong: ({ children }) => <Strong>{children}</Strong>,
     em: ({ children }) => <Em>{children}</Em>,
     code: ({ children }) => (
@@ -143,16 +152,20 @@ export function Markdown({ children, file }) {
         {children}
       </Code>
     ),
-    pre: ({ node }) => <pre className="hub-pre">{node?.children?.[0]?.children?.[0]?.value ?? ""}</pre>,
+    pre: ({ node }) => (
+      <Box asChild m="0" p="3" overflowX="auto" className="hub-pre">
+        <pre>{node?.children?.[0]?.children?.[0]?.value ?? ""}</pre>
+      </Box>
+    ),
     blockquote: ({ children }) => <Blockquote size="2">{children}</Blockquote>,
     hr: () => <Separator size="4" my="2" />,
     ul: ({ children }) => (
-      <Box asChild className="hub-list">
+      <Box asChild m="0" pl="5">
         <ul>{children}</ul>
       </Box>
     ),
     ol: ({ children }) => (
-      <Box asChild className="hub-list">
+      <Box asChild m="0" pl="5">
         <ol>{children}</ol>
       </Box>
     ),

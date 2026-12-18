@@ -21,7 +21,7 @@ async function api(pathname) {
       headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "design-hub" },
     });
     if (res.ok) return res.json();
-    throw new Error(`GitHub ${res.status} on ${pathname}`);
+    throw new Error(`GitHub answered ${res.status} for ${pathname}. Check that GITHUB_TOKEN can read that repo, or run \`gh auth login\`.`);
   }
   throw new Error(`Couldn't reach GitHub (${cli.error}). Run \`gh auth login\` or set GITHUB_TOKEN.`);
 }

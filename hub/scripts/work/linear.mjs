@@ -21,9 +21,9 @@ export async function load(options, config) {
     headers: { Authorization: key, "Content-Type": "application/json" },
     body: JSON.stringify({ query, variables: { team } }),
   });
-  if (!res.ok) throw new Error(`Linear ${res.status}`);
+  if (!res.ok) throw new Error(`Linear answered ${res.status}. Check that LINEAR_API_KEY is a valid personal API key.`);
   const json = await res.json();
-  if (json.errors?.length) throw new Error(json.errors[0].message);
+  if (json.errors?.length) throw new Error(`${json.errors[0].message}. Check the team key in hub.work.linear.team.`);
   return json.data.issues.nodes.map((n) => ({
     source: "linear",
     kind: "ticket",

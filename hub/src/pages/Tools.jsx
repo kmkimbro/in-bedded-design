@@ -30,7 +30,7 @@ function ToolCard({ tool }) {
               </Button>
             )}
             {tool.repo && (
-              <Button asChild variant="soft" color="gray">
+              <Button asChild variant="soft" highContrast color="gray">
                 <a href={`https://github.com/${tool.repo}`} target="_blank" rel="noreferrer">
                   <GitHubLogoIcon aria-hidden /> Repo
                 </a>
@@ -83,10 +83,22 @@ export function Tools() {
       <PageHeader title="Tools">Internal apps. People open them here, and agents call them from the command line.</PageHeader>
       {tools.length === 0 ? (
         <EmptyState
-          icon={<MixIcon width="32" height="32" />}
+          icon={<MixIcon />}
           title="No internal tools yet"
           why="Tools you add to hub/tools.json show up here for people, and agents can call them."
-          action={<Command>hub/tools.json</Command>}
+          action={
+            repo?.url ? (
+              <Button asChild variant="soft" highContrast>
+                <a href={`${repo.url}/edit/${repo.branch}/hub/tools.json`} target="_blank" rel="noreferrer">
+                  Add a tool to tools.json
+                </a>
+              </Button>
+            ) : (
+              <Text size="2">
+                Add an entry to <Code highContrast>hub/tools.json</Code>, as described in <Code highContrast>hub/README.md</Code>.
+              </Text>
+            )
+          }
         />
       ) : (
         <Grid columns={{ initial: "1", md: "2" }} gap="3">
@@ -102,7 +114,11 @@ export function Tools() {
         <Callout.Text>
           Add a tool by adding an entry to <Code highContrast>hub/tools.json</Code>. Agents list every tool with{" "}
           <Code highContrast>node hub/scripts/tool.mjs</Code>.{" "}
-          {repo?.url && <ExternalLink href={`${repo.url}/blob/${repo.branch}/hub/README.md#adding-a-tool`}>How to add a tool</ExternalLink>}
+          {repo?.url && (
+            <ExternalLink href={`${repo.url}/blob/${repo.branch}/hub/README.md#adding-a-tool`} underline="always" highContrast>
+              How to add a tool
+            </ExternalLink>
+          )}
         </Callout.Text>
       </Callout.Root>
     </Flex>

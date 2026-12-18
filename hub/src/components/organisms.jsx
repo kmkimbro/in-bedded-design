@@ -32,83 +32,106 @@ export function FilterBar({ search, onSearch, searchLabel, searchId, options, ac
   const groups = [...new Set(options.map((o) => o.group))];
 
   return (
-    <Flex align="end" gap="2" wrap="wrap">
-      <SearchField id={inputId} label={searchLabel} value={search} onChange={onSearch} />
+    <Flex direction="column" gap="1">
+      <Text as="label" size="1" color="gray" htmlFor={inputId}>
+        {searchLabel}
+      </Text>
+      <Flex align="center" gap="2" wrap="wrap">
+        <SearchInput id={inputId} value={search} onChange={onSearch} />
 
-      {shown.map((key) => (
-        <Badge key={key} size="2" variant="soft" highContrast>
-          {labelOf(key)}
-          <IconButton size="1" variant="ghost" highContrast aria-label={`Remove filter ${labelOf(key)}`} onClick={() => removeChip(key)}>
-            <Cross2Icon />
-          </IconButton>
-        </Badge>
-      ))}
+        {shown.map((key) => (
+          <Badge key={key} size="2" variant="soft" highContrast>
+            {labelOf(key)}
+            <IconButton size="1" variant="ghost" highContrast aria-label={`Remove filter ${labelOf(key)}`} onClick={() => removeChip(key)}>
+              <Cross2Icon />
+            </IconButton>
+          </Badge>
+        ))}
 
-      {options.length > 0 && (
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger>
-            <Button variant="soft" color="gray" ref={filtersRef}>
-              <MixerHorizontalIcon aria-hidden />
-              {overflow > 0 ? `${overflow} more` : "Filters"}
-              <DropdownMenu.TriggerIcon />
-            </Button>
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Content>
-            {groups.map((group, i) => (
-              <DropdownMenu.Group key={group}>
-                {i > 0 && <DropdownMenu.Separator />}
-                <DropdownMenu.Label>{group}</DropdownMenu.Label>
-                {options
-                  .filter((o) => o.group === group)
-                  .map((o) => {
-                    const key = `${o.group}:${o.value}`;
-                    return (
-                      <DropdownMenu.CheckboxItem
-                        key={key}
-                        checked={active.includes(key)}
-                        onCheckedChange={() => toggle(key)}
-                        onSelect={(e) => e.preventDefault()}
-                      >
-                        {o.label}
-                      </DropdownMenu.CheckboxItem>
-                    );
-                  })}
-              </DropdownMenu.Group>
-            ))}
-          </DropdownMenu.Content>
-        </DropdownMenu.Root>
-      )}
-
-      {active.length >= 2 && (
-        <Button
-          variant="ghost"
-          onClick={() => {
-            onActive([]);
-            focusAfterRemove("search");
-          }}
-        >
-          Clear all
-        </Button>
-      )}
-
-      {sortOptions && (
-        <Flex ml="auto" align="center" gap="2">
-          <Text as="label" size="2" color="gray" htmlFor={sortId}>
-            Sort
-          </Text>
-          <Select.Root value={sort} onValueChange={onSort}>
-            <Select.Trigger id={sortId} variant="soft" color="gray" />
-            <Select.Content>
-              {sortOptions.map((o) => (
-                <Select.Item key={o.value} value={o.value}>
-                  {o.label}
-                </Select.Item>
+        {options.length > 0 && (
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger>
+              <Button variant="soft" highContrast color="gray" ref={filtersRef}>
+                <MixerHorizontalIcon aria-hidden />
+                {overflow > 0 ? `${overflow} more` : "Filters"}
+                <DropdownMenu.TriggerIcon />
+              </Button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Content>
+              {groups.map((group, i) => (
+                <DropdownMenu.Group key={group}>
+                  {i > 0 && <DropdownMenu.Separator />}
+                  <DropdownMenu.Label>
+                    <Text size="1" color="gray" highContrast>
+                      {group}
+                    </Text>
+                  </DropdownMenu.Label>
+                  {options
+                    .filter((o) => o.group === group)
+                    .map((o) => {
+                      const key = `${o.group}:${o.value}`;
+                      return (
+                        <DropdownMenu.CheckboxItem
+                          key={key}
+                          checked={active.includes(key)}
+                          onCheckedChange={() => toggle(key)}
+                          onSelect={(e) => e.preventDefault()}
+                        >
+                          {o.label}
+                        </DropdownMenu.CheckboxItem>
+                      );
+                    })}
+                </DropdownMenu.Group>
               ))}
-            </Select.Content>
-          </Select.Root>
-        </Flex>
-      )}
+            </DropdownMenu.Content>
+          </DropdownMenu.Root>
+        )}
+
+        {active.length >= 2 && (
+          <Button
+            variant="ghost"
+            highContrast
+            onClick={() => {
+              onActive([]);
+              focusAfterRemove("search");
+            }}
+          >
+            Clear all
+          </Button>
+        )}
+
+        {sortOptions && (
+          <Flex ml="auto" align="center" gap="2">
+            <Text as="label" size="2" color="gray" htmlFor={sortId}>
+              Sort
+            </Text>
+            <Select.Root value={sort} onValueChange={onSort}>
+              <Select.Trigger id={sortId} variant="soft" color="gray" />
+              <Select.Content>
+                {sortOptions.map((o) => (
+                  <Select.Item key={o.value} value={o.value}>
+                    {o.label}
+                  </Select.Item>
+                ))}
+              </Select.Content>
+            </Select.Root>
+          </Flex>
+        )}
+      </Flex>
     </Flex>
+  );
+}
+
+/** The search input inside FILTER-BAR. Its visible label sits above the bar. */
+function SearchInput({ id, value, onChange }) {
+  return (
+    <Box flexGrow="1" minWidth="220px" maxWidth="360px">
+      <TextField.Root id={id} type="search" value={value} onChange={(e) => onChange(e.target.value)}>
+        <TextField.Slot>
+          <MagnifyingGlassIcon aria-hidden />
+        </TextField.Slot>
+      </TextField.Root>
+    </Box>
   );
 }
 

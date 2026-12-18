@@ -62,7 +62,7 @@ function Collection({ section, slug }) {
   if (items.length === 0) {
     return (
       <EmptyState
-        icon={<ReaderIcon width="32" height="32" />}
+        icon={<ReaderIcon />}
         title={`No ${NOUN[section]} yet`}
         why={`Nothing has been added to the CORE's ${NOUN[section]}, so agents treat anything about them as a guess. Add the first one in Claude Code.`}
         action={<Command>{ADD_COMMAND[section]}</Command>}
@@ -81,6 +81,7 @@ function Collection({ section, slug }) {
             action={
               <Button
                 variant="soft"
+                highContrast
                 onClick={() => {
                   setQuery("");
                   focusById("core-search");
@@ -215,6 +216,7 @@ function DesignSystem({ slug }) {
               action={
                 <Button
                   variant="soft"
+                  highContrast
                   onClick={() => {
                     setQuery("");
                     focusById("component-search");
@@ -280,7 +282,7 @@ export function Core({ section = "heuristics", slug }) {
           </TabNav.Link>
         ))}
       </TabNav.Root>
-      {section === "design-system" ? <DesignSystem slug={slug} /> : <Collection section={section} slug={slug} />}
+      {section === "design-system" ? <DesignSystem slug={slug} /> : <Collection key={section} section={section} slug={slug} />}
     </Flex>
   );
 }

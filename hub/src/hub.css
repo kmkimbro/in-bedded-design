@@ -4,10 +4,8 @@
  */
 
 /* Code blocks in rendered CORE files: Radix has Code for inline code but no block. */
+/* Spacing and overflow are Box props; these have no prop. */
 .hub-pre {
-  margin: 0;
-  padding: var(--space-3);
-  overflow-x: auto;
   border-radius: var(--radius-3);
   background-color: var(--gray-a2);
   box-shadow: inset 0 0 0 1px var(--gray-a6);
@@ -15,12 +13,6 @@
   font-size: var(--font-size-1);
   line-height: var(--line-height-2);
   color: var(--gray-12);
-}
-
-/* Lists in rendered markdown keep their markers inside Radix's reset. */
-.hub-list {
-  margin: 0;
-  padding-left: var(--space-5);
 }
 
 /* Changing section uses motion.md's page-change pattern: a fade, --duration-4, in-out. */
