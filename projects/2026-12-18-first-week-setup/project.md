@@ -2,11 +2,11 @@
 name: First-week setup for photographers
 slug: 2026-12-18-first-week-setup
 ticket: none
-phase: discovery
+phase: exploration
 mode: auto
 branch: design/2026-12-18-first-week-setup
 sandbox: .sandboxes/2026-12-18-first-week-setup
-dev_url: ""
+dev_url: "https://claude.ai/artifact/RTDPbwXj72E9FrXpYKxeiE"
 cover: ""
 pr: ""
 created: 2026-12-18
@@ -21,10 +21,10 @@ gates:
 The PM keeps this file up to date. It's how any session picks the project back up.
 
 ## Now
-Discovery is done: brief, journey map (7 stages, 3 starting paths) and states one-pager (57 states on 10 screens). Next: Exploration, once the journey is approved.
+Exploration: concepts A, B and C are built, critiqued and audited (all fail H-007 and H-008 at exploration). Waiting for Kellee to pick which to test.
 
 ## Waiting on
-Your approval of the journey map and states one-pager (gate: journey-approved), and answers to the top open questions.
+Kellee: the concepts-picked gate, and whether to keep the tomato accent (solid buttons measure 3.87:1).
 
 ## Phase checklist
 
@@ -34,13 +34,13 @@ Your approval of the journey map and states one-pager (gate: journey-approved), 
 - [x] Sandbox on the latest base branch (test company branch; no product app yet)
 - [x] Journey map draft (`journey-map.md`) with gaps and questions
 - [x] States one-pager (`states.md`)
-- [ ] **Gate: journey-approved**
+- [x] **Gate: journey-approved** (skipped: removed from pipeline.gates)
 
 ### Exploration
-- [ ] Concept directions (`concepts/README.md`)
-- [ ] Concepts built in the sandbox (`concepts/a.md`, `b.md`, `c.md`)
-- [ ] Critic review (`concepts/critique.md`)
-- [ ] Audit of each concept
+- [x] Concept directions (`concepts/README.md`)
+- [x] Concepts built in the sandbox (`concepts/a.md`, `b.md`, `c.md`)
+- [x] Critic review (`concepts/critique.md`)
+- [x] Audit of each concept
 - [ ] **Gate: concepts-picked**
 
 ### Test
@@ -62,3 +62,5 @@ Your approval of the journey map and states one-pager (gate: journey-approved), 
 ## History
 - 2026-12-18: Project started from roadmap item #1 (roadmap/2026-12-18.md), on Kellee's /discovery.
 - 2026-12-18: Discovery drafted (journey map, sandbox, states). Waiting on the journey-approved gate.
+- 2026-12-18: Journey gate removed at Kellee's request. Exploration started on its own.
+- 2026-12-18: Concepts A, B and C built, critiqued (B sent back once) and audited. Waiting on the concepts-picked gate.
