@@ -1,5 +1,5 @@
 import { Badge, Box, Flex, Text, VisuallyHidden } from "@radix-ui/themes";
-import { HomeIcon, MixIcon } from "@radix-ui/react-icons";
+import { HomeIcon, MixIcon, SpeakerLoudIcon } from "@radix-ui/react-icons";
 import { PHASES, PHASE_LABEL, href, isWaiting } from "../lib.js";
 
 /**
@@ -8,7 +8,7 @@ import { PHASES, PHASE_LABEL, href, isWaiting } from "../lib.js";
  * its pull request (Work) merges back into it as Shipped, and what it taught us comes back as CORE updates.
  * New branches start from the Roadmap: problems the roadmap planner found in calls, Slack and Linear.
  * A solid accent dot marks a stop where something waits on you.
- * Overview sits above the graph and Tools below it, since they are not steps in it.
+ * Overview sits above the graph, and Tools and Marketing below it, since they are not steps in it.
  *
  * Each row has a rail with two lanes: main on the left, the branch on the right.
  * A lane can be empty, a line, a node or a small station on a line, a fork off main, or a merge back into it.
@@ -200,9 +200,10 @@ export function BranchNav({ route = [], data }) {
         />
       </Flex>
 
-      <Box mt="3">
+      <Flex direction="column" gap="1" mt="3">
         <Plain to={href("tools")} active={section === "tools"} icon={MixIcon} label="Tools" count={data?.tools.length} countLabel="tools" />
-      </Box>
+        <Plain to={href("marketing")} active={section === "marketing"} icon={SpeakerLoudIcon} label="Marketing" />
+      </Flex>
     </Flex>
   );
 }
