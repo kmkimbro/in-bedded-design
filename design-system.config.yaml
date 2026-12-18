@@ -15,7 +15,7 @@ design_system:
   package: "@radix-ui/themes"                 # styled components + tokens
   version: "^3.3.0"
   primitives_package: radix-ui                # unstyled Radix Primitives, only for what Themes doesn't have (Toast, Accordion, Toolbar...)
-  icons_package: "@radix-ui/react-icons"
+  icons_package: "@radix-ui/react-icons"       # the only icon library. No fallback set
   components_manifest: core/design-system/components.json   # every Radix component agents may use, with parts
   motion:                                     # see core/design-system/motion.md
     tokens: core/design-system/motion.css     # durations, easings, patterns, reduced motion. Import after Radix's styles

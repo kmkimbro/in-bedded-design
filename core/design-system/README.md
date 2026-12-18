@@ -37,6 +37,13 @@ Never:
 - restyle a Radix component's internals with class overrides (`.rt-Button { … }`)
 - use a color step for something it isn't for (see the scale in `tokens.md`)
 
+## Icons
+
+[Radix Icons](https://www.radix-ui.com/icons) (`@radix-ui/react-icons`) is the **only** icon library. No other icon set, no inline SVGs copied from elsewhere, no emoji as icons.
+- Icons are drawn on a 15 px grid. Use them at their native size inside `IconButton`, `Button`, `TextField.Slot` and `Callout.Icon`, which size them for you.
+- An icon that does something has an accessible name: `<IconButton aria-label="Remove filter">`. A decorative icon next to text gets `aria-hidden`.
+- If the icon you need doesn't exist, use a text label instead, or in exploration mark it **NOT IN SYSTEM** and say what's missing. Don't add another library.
+
 ## Components Radix doesn't have
 
 Radix Themes has no Chip, Toast, Accordion, Stepper, Date picker, Combobox or Pagination. When an organism needs one:
