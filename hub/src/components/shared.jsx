@@ -295,13 +295,13 @@ export function Person({ name, src, size = "1" }) {
 /** Focus a field after the control that had focus goes away (H-007). */
 export const focusById = (id) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
-// The rhythm of tile colours along a grid of pins: plain, then tinted. Attention always gets the solid accent.
-const TONES = ["gray", "soft"];
+// Every tile is plain gray. Colour only ever means something: the solid accent marks what needs you (or a blocking rule).
+const TONES = ["gray"];
 
 /**
  * A pin: a big, even card. Every pin is the same 4:3 tile: a picture, live component or big type on top, the title on
  * the tile's foot, and its badges in the top corners. Meta and description appear over the tile on hover or focus.
- * The tile's colour comes from its place in the grid (TONES), or the solid accent when it needs attention.
+ * The tile is plain gray, or the solid accent when it needs attention.
  * Composed from Radix layout and text; tiles and hover are tokens in hub.css.
  */
 export function Pin({ href: to, external, media, overlay, corner, title, level = "h3", meta, description, children, accent = false, tone, index = 0, label }) {

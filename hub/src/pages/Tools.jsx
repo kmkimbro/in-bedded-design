@@ -24,7 +24,6 @@ function ToolCard({ tool }) {
       href={tool.embed?.route ? href(...tool.embed.route.split("/")) : openUrl || undefined}
       external={!tool.embed?.route && !!openUrl}
       level="h2"
-      tone="soft"
       media={
         tool.cover ? (
           <Box className="hub-pin-shot">
