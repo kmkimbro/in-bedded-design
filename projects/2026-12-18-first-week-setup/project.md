@@ -6,7 +6,7 @@ phase: exploration
 mode: auto
 branch: design/2026-12-18-first-week-setup
 sandbox: .sandboxes/2026-12-18-first-week-setup
-dev_url: "https://claude.ai/artifact/RTDPbwXj72E9FrXpYKxeiE"
+dev_url: ""
 cover: ""
 pr: ""
 created: 2026-12-18
