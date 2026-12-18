@@ -122,8 +122,9 @@
   border-bottom-width: var(--stroke);
   border-bottom-left-radius: var(--radius-4);
 }
-/* The branch comes back: down the branch lane, curving into main. */
+/* The branch comes back: from the branch's last node, curving into main at the row's foot. */
 .hub-merge {
+  top: 50%;
   border-right-width: var(--stroke);
   border-bottom-width: var(--stroke);
   border-bottom-right-radius: var(--radius-4);
@@ -150,7 +151,11 @@
   border: 0;
   background-color: var(--gray-a8);
 }
-.hub-nav-item[data-active] .hub-node {
+.hub-node[data-bottom] {
+  top: 100%;
+}
+.hub-nav-item[data-current] > .hub-rail > .hub-node:not([data-small]),
+.hub-nav-item[data-active] > .hub-rail > .hub-node:not([data-bottom]) {
   background-color: var(--accent-9);
   border-color: var(--accent-9);
 }

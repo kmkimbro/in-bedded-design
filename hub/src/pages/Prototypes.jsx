@@ -162,8 +162,10 @@ function Board({ list }) {
   );
 }
 
-export function Prototypes() {
-  const { projects } = useHub();
+export function Prototypes({ phase }) {
+  const { projects: all } = useHub();
+  // A phase from the sidebar (#/prototypes/phase/<phase>) narrows the page to that phase.
+  const projects = phase ? all.filter((p) => p.phase === phase) : all;
   const [search, setSearch] = useSessionState("hub.prototypes.search", "");
   const [active, setActive] = useSessionState("hub.prototypes.filters", []);
   const [sort, setSort] = useSessionState("hub.prototypes.sort", "phase");
@@ -187,7 +189,8 @@ export function Prototypes() {
 
   const header = (
     <PageHeader
-      title="Prototypes"
+      eyebrow={phase ? "Prototypes" : undefined}
+      title={phase ? PHASE_LABEL[phase] || "Prototypes" : "Prototypes"}
       actions={
         projects.length > 0 && (
           <SegmentedControl.Root value={view} onValueChange={setView} aria-label="View">
@@ -197,7 +200,13 @@ export function Prototypes() {
         )
       }
     >
-      Every design project the pipeline runs, with its phase, tests and decisions.
+      {phase ? (
+        <>
+          Prototypes in {PHASE_LABEL[phase] || phase} right now. <Link href={href("prototypes")}>See all prototypes</Link>
+        </>
+      ) : (
+        "Every design project the pipeline runs, with its phase, tests and decisions."
+      )}
     </PageHeader>
   );
 
@@ -209,8 +218,12 @@ export function Prototypes() {
           <EmptyState
             level="h2"
             icon={<LayersIcon />}
-            title="No prototypes yet"
-            why="Every design project the pipeline runs shows up here, with its phase, test links and decision log. Start one in Claude Code."
+            title={phase ? `Nothing in ${PHASE_LABEL[phase] || phase}` : "No prototypes yet"}
+            why={
+              phase
+                ? "No prototype is in this phase right now. The others are under Prototypes."
+                : "Every design project the pipeline runs shows up here, with its phase, test links and decision log. Start one in Claude Code."
+            }
             action={<Command>/discovery &lt;ticket, research file or problem&gt;</Command>}
           />
         </Card>

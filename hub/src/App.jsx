@@ -79,7 +79,7 @@ export function App() {
   const section = route[0] || "";
   const full = !!SECTIONS.find((s) => s.id === section)?.full;
   // Remount (and fade in) only when the section changes, so picking something inside a page keeps focus and state.
-  const pageKey = section === "prototypes" && route[1] ? `prototypes/${route[1]}` : section;
+  const pageKey = section === "prototypes" && route[1] ? route.slice(0, 3).join("/") : section;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pageKey]);
@@ -101,7 +101,8 @@ export function App() {
 
   let page = null;
   if (data) {
-    if (section === "prototypes" && route[1]) page = <PrototypeDetail slug={route[1]} />;
+    if (section === "prototypes" && route[1] === "phase") page = <Prototypes key={route[2]} phase={route[2]} />;
+    else if (section === "prototypes" && route[1]) page = <PrototypeDetail slug={route[1]} />;
     else if (section === "prototypes") page = <Prototypes />;
     else if (section === "work") page = <Work />;
     else if (section === "tools") page = <Tools />;
@@ -154,7 +155,7 @@ export function App() {
               <Flex direction="column" gap="5" p="4" height="100%">
                 <Brand title={data?.title} />
                 <nav aria-label="Sections">
-                  <BranchNav section={section} data={data} />
+                  <BranchNav route={route} data={data} />
                 </nav>
                 <Flex mt="auto" align="center" justify="between" gap="2">
                   <Text size="1" color="gray">
