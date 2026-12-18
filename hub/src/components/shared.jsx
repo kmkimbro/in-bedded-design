@@ -295,12 +295,12 @@ export function Person({ name, src, size = "1" }) {
 /** Focus a field after the control that had focus goes away (H-007). */
 export const focusById = (id) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
-// The rhythm of tile colours along a grid of pins: plain, tinted, plain, ink. Attention always gets the solid accent.
-const TONES = ["gray", "soft", "gray", "ink"];
+// The rhythm of tile colours along a grid of pins: plain, then tinted. Attention always gets the solid accent.
+const TONES = ["gray", "soft"];
 
 /**
- * A pin: a big, image-first card. Every pin has the same shape: a 4:3 tile (picture, live component or big type),
- * badges over its top corners, then a title, one meta line and up to two lines of description on the page.
+ * A pin: a big, even card. Every pin is the same 4:3 tile: a picture, live component or big type on top, the title on
+ * the tile's foot, and its badges in the top corners. Meta and description appear over the tile on hover or focus.
  * The tile's colour comes from its place in the grid (TONES), or the solid accent when it needs attention.
  * Composed from Radix layout and text; tiles and hover are tokens in hub.css.
  */
@@ -308,13 +308,32 @@ export function Pin({ href: to, external, media, overlay, corner, title, level =
   const LinkTag = to ? "a" : "div";
   const linkProps = to ? { href: to, ...(external ? { target: "_blank", rel: "noreferrer" } : {}) } : {};
   const t = accent ? "accent" : tone || TONES[index % TONES.length];
+  const more = meta || description;
   return (
     <Flex direction="column" className="hub-pin">
-      <LinkTag {...linkProps} className="hub-pin-link" aria-label={label}>
+      <LinkTag {...linkProps} className="hub-pin-link" aria-label={label} tabIndex={to ? undefined : 0}>
         <Box position="relative" className="hub-pin-media" data-tone={t}>
           {media}
+          <Flex align="center" px="5" className="hub-pin-caption">
+            <Heading as={level} size="4" weight="bold" className="hub-pin-title" truncate>
+              {title}
+            </Heading>
+          </Flex>
+          {more && (
+            <Flex direction="column" justify="end" gap="2" p="5" className="hub-pin-more">
+              <Heading as="p" size="4" weight="bold">
+                {title}
+              </Heading>
+              {meta && (
+                <Text size="2" color="gray">
+                  {meta}
+                </Text>
+              )}
+              {description && <Text size="2">{description}</Text>}
+            </Flex>
+          )}
           {(overlay || corner) && (
-            <Flex position="absolute" top="0" left="0" right="0" p="4" gap="1" justify="between" align="start" data-accent-color={t === "gray" || t === "ink" ? "gray" : undefined}>
+            <Flex position="absolute" top="0" left="0" right="0" p="4" gap="1" justify="between" align="start" className="hub-pin-badges">
               <Flex gap="1" wrap="wrap" className="hub-pin-overlay">
                 {overlay}
               </Flex>
@@ -324,21 +343,6 @@ export function Pin({ href: to, external, media, overlay, corner, title, level =
             </Flex>
           )}
         </Box>
-        <Flex direction="column" gap="1" pt="4" px="1">
-          <Heading as={level} size="5" weight="bold" className="hub-pin-title" truncate>
-            {title}
-          </Heading>
-          {meta && (
-            <Text size="2" color="gray" truncate>
-              {meta}
-            </Text>
-          )}
-          {description && (
-            <Text size="2" className="hub-clamp-2">
-              {description}
-            </Text>
-          )}
-        </Flex>
       </LinkTag>
       {children && (
         <Flex direction="column" gap="3" pt="3" px="1">
@@ -362,7 +366,7 @@ export function Masonry({ children, min = "380px" }) {
 /** Big type on a tile, for pins that have no picture (a ticket number, a rule id). Fills the tile. */
 export function PinGlyph({ big, small, icon }) {
   return (
-    <Flex direction="column" justify="end" p="5" height="100%">
+    <Flex direction="column" justify="center" p="5" height="100%" className="hub-pin-glyph-wrap">
       <Flex align="end" justify="between" gap="3">
         <Box minWidth="0">
           <Text as="div" weight="bold" className="hub-pin-glyph">

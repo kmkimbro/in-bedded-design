@@ -28,7 +28,7 @@
       },
       "icon": "icons",
       "embed": {
-        "route": "icons",
+        "route": "core/icons",
         "label": "Icons",
         "files": [
           "index.html",

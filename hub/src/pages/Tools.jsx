@@ -21,7 +21,7 @@ function ToolCard({ tool }) {
   const Icon = TOOL_ICONS[tool.icon] || MixIcon;
   return (
     <Pin
-      href={tool.embed?.route ? href(tool.embed.route) : openUrl || undefined}
+      href={tool.embed?.route ? href(...tool.embed.route.split("/")) : openUrl || undefined}
       external={!tool.embed?.route && !!openUrl}
       level="h2"
       tone="soft"
@@ -41,12 +41,13 @@ function ToolCard({ tool }) {
       ))}
       title={tool.name}
       meta={tool.repo}
+      description={tool.description}
     >
       <Flex direction="column" gap="4">
         <Flex gap="2" wrap="wrap">
           {tool.embed?.route && (
             <Button asChild variant="soft" highContrast>
-              <a href={href(tool.embed.route)}>Open in the hub</a>
+              <a href={href(...tool.embed.route.split("/"))}>Open in the hub</a>
             </Button>
           )}
           {openUrl && !tool.embed && (
@@ -64,9 +65,19 @@ function ToolCard({ tool }) {
             </Button>
           )}
         </Flex>
+      </Flex>
+    </Pin>
+  );
+}
 
-        <Text size="3">{tool.description}</Text>
-
+/** How to run a tool outside the hub, for people and for agents. */
+function ToolUsage({ tool }) {
+  return (
+    <Flex direction="column" gap="2">
+      <Heading as="h3" size="3">
+        {tool.name}
+      </Heading>
+      <Flex direction="column">
         <Tabs.Root defaultValue="people">
           <Tabs.List size="1">
             <Tabs.Trigger value="people">Run it</Tabs.Trigger>
@@ -85,7 +96,7 @@ function ToolCard({ tool }) {
                 </Flex>
               ) : (
                 <Text size="2" color="gray">
-                  Open it with the button above.
+                  Open it from its card above.
                 </Text>
               )}
             </Tabs.Content>
@@ -109,7 +120,7 @@ function ToolCard({ tool }) {
           </Box>
         </Tabs.Root>
       </Flex>
-    </Pin>
+    </Flex>
   );
 }
 
@@ -162,6 +173,18 @@ export function Tools() {
             </Flex>
           </Box>
         </Masonry>
+      )}
+      {tools.length > 0 && (
+        <Flex direction="column" gap="4" pt="6">
+          <Heading as="h2" size="5">
+            Use them outside the hub
+          </Heading>
+          <Grid columns={{ initial: "1", md: "2" }} gap="6">
+            {tools.map((t) => (
+              <ToolUsage key={t.id} tool={t} />
+            ))}
+          </Grid>
+        </Flex>
       )}
     </Flex>
   );

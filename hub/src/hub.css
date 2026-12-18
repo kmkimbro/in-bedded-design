@@ -171,6 +171,14 @@
   box-shadow: inset 0 -1px 0 var(--gray-a6);
   background-color: var(--color-panel-translucent);
 }
+/* A tool inside a page (CORE > Icons): the tool's own frame, the height of the window less the page header. */
+.hub-embed-inline {
+  height: calc(100vh - var(--space-9) * 4);
+  min-height: calc(var(--space-9) * 8);
+  overflow: hidden;
+  border-radius: var(--radius-4);
+  box-shadow: 0 0 0 1px var(--gray-a6);
+}
 .hub-embed {
   display: block;
   flex: 1;
@@ -220,9 +228,29 @@ a.hub-pin-link:hover .hub-pin-media {
   transform: translateY(calc(var(--space-1) * -1));
   box-shadow: var(--shadow-5);
 }
-a.hub-pin-link:hover .hub-pin-title {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* The title sits on the tile's foot. */
+.hub-pin-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--space-9);
+}
+.hub-pin-glyph-wrap {
+  padding-bottom: var(--space-9);
+}
+/* More about the pin, over the tile on hover or keyboard focus. */
+.hub-pin-more {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-panel-solid);
+  color: var(--gray-12);
+  opacity: 0;
+  transition: opacity var(--duration-2) var(--ease-out);
+}
+.hub-pin-link:hover .hub-pin-more,
+.hub-pin-link:focus-visible .hub-pin-more {
+  opacity: 1;
 }
 .hub-pin-overlay .rt-Badge.rt-variant-soft {
   background-color: var(--color-panel-solid);
@@ -247,16 +275,19 @@ a.hub-pin-link:hover .hub-pin-title {
   opacity: 0.8;
   margin-top: var(--space-2);
 }
-/* A screen shot on its tile, like a product shot on a coloured ground: inset, cropped at the bottom. */
+/* A screen shot on its tile, like a product shot on a coloured ground. Every shot is the same size: it fills the
+   space between the badges and the caption, cropped from the top. */
 .hub-pin-shot {
   position: absolute;
-  inset: calc(var(--space-8) + var(--space-3)) var(--space-6) 0;
+  inset: calc(var(--space-8) + var(--space-3)) var(--space-6) var(--space-9);
 }
 .hub-pin-shot img {
   display: block;
   width: 100%;
-  height: auto;
-  border-radius: var(--radius-3) var(--radius-3) 0 0;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: var(--radius-3);
   box-shadow: var(--shadow-4);
 }
 /* A live component inside a tile (organisms, Radix components): centred, scaled down for organisms. */
@@ -266,7 +297,7 @@ a.hub-pin-link:hover .hub-pin-title {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-8) var(--space-5) var(--space-5);
+  padding: var(--space-8) var(--space-5) var(--space-9);
 }
 .hub-pin-live {
   pointer-events: none;
@@ -305,11 +336,11 @@ a.hub-pin-link:hover .hub-pin-title {
 }
 /* The one tile that needs you: inverted (gray-12 ground), the number in the accent. */
 .hub-tile[data-accent] {
-  background-color: var(--gray-12);
-  color: var(--gray-1);
+  background-color: var(--accent-a4);
+  color: var(--accent-12);
 }
 .hub-tile[data-accent]:hover {
-  background-color: var(--gray-11);
+  background-color: var(--accent-a5);
 }
 .hub-tile[data-accent] .hub-tile-number {
   color: var(--accent-9);

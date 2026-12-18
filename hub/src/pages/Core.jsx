@@ -3,6 +3,7 @@ import { Badge, Box, Button, Card, Code, DataList, Flex, Grid, Heading, Inset, L
 import { PREVIEWS } from "../components/ComponentPreviews.jsx";
 import { ArrowLeftIcon, ArrowRightIcon, ComponentInstanceIcon, MagnifyingGlassIcon, PersonIcon, ReaderIcon } from "@radix-ui/react-icons";
 import { BulkEdit } from "../covers/SampleScreens.jsx";
+import { EmbeddedTool } from "./EmbeddedTool.jsx";
 import { EmptyState, FilterBar, SearchField } from "../components/organisms.jsx";
 import {
   Command,
@@ -27,6 +28,7 @@ const SECTIONS = [
   { id: "journeys", label: "Journeys" },
   { id: "research", label: "Research" },
   { id: "design-system", label: "Design system" },
+  { id: "icons", label: "Icons" },
 ];
 
 const ADD_COMMAND = {
@@ -309,12 +311,15 @@ function DesignSystem({ slug }) {
               }
             />
           ) : (
-            <Masonry min="300px">
+            <Masonry>
               {components.map((c) => {
                 const Preview = PREVIEWS[c.name];
                 return (
                   <Pin
                     key={c.name}
+                    href={c.docs}
+                    external
+                    label={`${c.name}, open its Radix docs`}
                     media={
                       <Box className="hub-pin-stage">
                         <Box className="hub-pin-panel">
@@ -330,11 +335,8 @@ function DesignSystem({ slug }) {
                     }
                     title={c.name}
                     meta={(c.parts || []).length ? (c.parts || []).join(", ") : "Single component"}
-                  >
-                    <ExternalLink href={c.docs} size="2" aria-label={`${c.name} docs`}>
-                      Docs
-                    </ExternalLink>
-                  </Pin>
+                    description="Opens the Radix docs."
+                  />
                 );
               })}
             </Masonry>
@@ -351,7 +353,7 @@ function DesignSystem({ slug }) {
 
 export function Core({ section = "heuristics", slug }) {
   const { core } = useHub();
-  const count = (id) => (id === "design-system" ? core.designSystem.components.length : (core[id] || []).length);
+  const count = (id) => (id === "design-system" ? core.designSystem.components.length : id === "icons" ? null : (core[id] || []).length);
   return (
     <Flex direction="column" gap="4">
       <PageHeader title="CORE">What every design agent builds from and checks itself against.</PageHeader>
@@ -359,13 +361,21 @@ export function Core({ section = "heuristics", slug }) {
         {SECTIONS.map((s) => (
           <TabNav.Link key={s.id} href={href("core", s.id)} active={section === s.id}>
             {s.label}
-            <Badge ml="2" size="1" variant="soft" color="gray" highContrast>
-              {count(s.id)}
-            </Badge>
+            {count(s.id) !== null && (
+              <Badge ml="2" size="1" variant="soft" color="gray" highContrast>
+                {count(s.id)}
+              </Badge>
+            )}
           </TabNav.Link>
         ))}
       </TabNav.Root>
-      {section === "design-system" ? <DesignSystem slug={slug} /> : <Collection key={section} section={section} slug={slug} />}
+      {section === "design-system" ? (
+        <DesignSystem slug={slug} />
+      ) : section === "icons" ? (
+        <EmbeddedTool route="core/icons" inline />
+      ) : (
+        <Collection key={section} section={section} slug={slug} />
+      )}
     </Flex>
   );
 }

@@ -4,7 +4,6 @@ import {
   CheckboxIcon,
   ComponentInstanceIcon,
   MoonIcon,
-  StarIcon,
   SunIcon,
   ExclamationTriangleIcon,
   HomeIcon,
@@ -20,14 +19,12 @@ import { Prototypes, PrototypeDetail } from "./pages/Prototypes.jsx";
 import { Work } from "./pages/Work.jsx";
 import { Tools } from "./pages/Tools.jsx";
 import { Core } from "./pages/Core.jsx";
-import { EmbeddedTool } from "./pages/EmbeddedTool.jsx";
 import { CoverScreen } from "./covers/SampleScreens.jsx";
 
 const SECTIONS = [
   { id: "", label: "Overview", icon: HomeIcon },
   { id: "prototypes", label: "Prototypes", icon: LayersIcon, countLabel: "in flight", count: (d) => d.projects.filter((p) => p.phase !== "done").length },
   { id: "work", label: "Work", icon: CheckboxIcon, countLabel: "open", count: (d) => d.work.items.length },
-  { id: "icons", label: "Icons", icon: StarIcon, full: true },
   { id: "tools", label: "Tools", icon: MixIcon, countLabel: "tools", count: (d) => d.tools.length },
   { id: "core", label: "CORE", icon: ReaderIcon },
 ];
@@ -129,7 +126,7 @@ export function App() {
     else if (section === "work") page = <Work />;
     else if (section === "tools") page = <Tools />;
     else if (section === "core") page = <Core section={route[1]} slug={route[2]} />;
-    else if (section === "icons") page = <EmbeddedTool route="icons" />;
+    else if (section === "icons") page = <Core section="icons" />; // Icons live in the CORE; old links still work.
     else page = <Overview />;
   }
 
