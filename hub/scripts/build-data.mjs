@@ -109,6 +109,43 @@ function parseProposals(text) {
   return out;
 }
 
+// The roadmap planner's latest sweep (roadmap/YYYY-MM-DD.md): suggested problems worth a new project.
+function parseRoadmap(text) {
+  const items = [];
+  const body = section(text, "Suggested roadmap items") || "";
+  let cur = null;
+  for (const line of body.split("\n")) {
+    const h = line.match(/^###\s+(\d+)\.\s+(.+)$/);
+    if (h) {
+      const [title, size = "", conf = ""] = h[2].split("·").map((x) => x.trim());
+      cur = { rank: Number(h[1]), title, size, confidence: conf.replace(/^confidence\s*/i, ""), who: "", evidence: "", tracked: "", next: "" };
+      items.push(cur);
+      continue;
+    }
+    const b = cur && line.match(/^\s*-\s*(Who \/ where|Evidence|Already tracked|Next step):\s*(.*)$/i);
+    if (b) cur[{ "who / where": "who", evidence: "evidence", "already tracked": "tracked", "next step": "next" }[b[1].toLowerCase()]] = b[2].replace(/`/g, "").trim();
+  }
+  return items;
+}
+
+function loadRoadmap(roots) {
+  for (const dir of roots) {
+    if (!isDir(dir)) continue;
+    const files = fs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.md$/.test(f)).sort();
+    if (!files.length) continue;
+    const file = files[files.length - 1];
+    const text = read(path.join(dir, file));
+    return {
+      date: file.replace(/\.md$/, ""),
+      file: rel(path.join(dir, file)),
+      sources: (text.match(/^Sources:\s*(.+)$/m) || [])[1] || "",
+      items: parseRoadmap(text),
+      sample: !dir.startsWith(path.join(REPO_ROOT, "roadmap")),
+    };
+  }
+  return { date: "", file: "", sources: "", items: [], sample: false };
+}
+
 function parseDecisions(text) {
   if (!text) return [];
   const body = text.replace(/<!--[\s\S]*?-->/g, "");
@@ -305,7 +342,7 @@ function repoInfo(config) {
   return { slug, url: slug ? `https://github.com/${slug}` : "", branch: config.git?.base_branch || "main" };
 }
 
-export async function buildHubData({ work = true, extraProjectRoots = [] } = {}) {
+export async function buildHubData({ work = true, extraProjectRoots = [], extraRoadmapRoots = [] } = {}) {
   const config = loadConfig();
   const hub = config.hub || {};
   const projects = loadProjects(config, { extraRoots: extraProjectRoots });
@@ -331,6 +368,7 @@ export async function buildHubData({ work = true, extraProjectRoots = [] } = {})
     work: workData,
     tools: loadTools(),
     core: loadCore(config),
+    roadmap: loadRoadmap([path.join(REPO_ROOT, "roadmap"), ...extraRoadmapRoots]),
   };
 }
 

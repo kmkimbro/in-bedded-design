@@ -18,12 +18,14 @@ import { href, timeAgo, useAppearance, useRoute } from "./lib.js";
 import { Overview } from "./pages/Overview.jsx";
 import { Prototypes, PrototypeDetail } from "./pages/Prototypes.jsx";
 import { Work } from "./pages/Work.jsx";
+import { Roadmap } from "./pages/Roadmap.jsx";
 import { Tools } from "./pages/Tools.jsx";
 import { Core } from "./pages/Core.jsx";
 import { CoverScreen } from "./covers/SampleScreens.jsx";
 
 const SECTIONS = [
   { id: "", label: "Overview", icon: HomeIcon },
+  { id: "roadmap", label: "Roadmap", icon: MixIcon },
   { id: "prototypes", label: "Prototypes", icon: LayersIcon, countLabel: "in flight", count: (d) => d.projects.filter((p) => p.phase !== "done").length },
   { id: "work", label: "Work", icon: CheckboxIcon, countLabel: "open", count: (d) => d.work.items.length },
   { id: "tools", label: "Tools", icon: MixIcon, countLabel: "tools", count: (d) => d.tools.length },
@@ -105,6 +107,7 @@ export function App() {
     else if (section === "prototypes" && route[1]) page = <PrototypeDetail slug={route[1]} />;
     else if (section === "prototypes") page = <Prototypes />;
     else if (section === "work") page = <Work />;
+    else if (section === "roadmap") page = <Roadmap />;
     else if (section === "tools") page = <Tools />;
     else if (section === "core") page = <Core section={route[1]} slug={route[2]} />;
     else if (section === "icons") page = <Core section="icons" />; // Icons live in the CORE; old links still work.

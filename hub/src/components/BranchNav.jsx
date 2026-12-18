@@ -5,7 +5,8 @@ import { PHASES, PHASE_LABEL, href, isWaiting } from "../lib.js";
 /**
  * The sidebar, drawn as a branch graph, because that is how the work runs:
  * the CORE is main, every prototype branches off it and moves through the phases,
- * its pull request (Work) merges back into it as Shipped, and what it taught us comes back as CORE proposals.
+ * its pull request (Work) merges back into it as Shipped, and what it taught us comes back as CORE updates.
+ * New branches start from the Roadmap: problems the roadmap planner found in calls, Slack and Linear.
  * A solid accent dot marks a stop where something waits on you.
  * Overview sits above the graph and Tools below it, since they are not steps in it.
  *
@@ -140,6 +141,14 @@ export function BranchNav({ route = [], data }) {
           />
         ))}
         <Row
+          to={href("roadmap")}
+          active={section === "roadmap"}
+          main="node"
+          label="Roadmap"
+          count={data?.roadmap?.items.length}
+          countLabel="suggested"
+        />
+        <Row
           to={href("prototypes")}
           active={section === "prototypes" && !sub}
           current={section === "prototypes" && third !== "done"}
@@ -180,10 +189,10 @@ export function BranchNav({ route = [], data }) {
           small
         />
         <Row
-          to={href("core", "proposals")}
-          active={coreSub === "proposals"}
+          to={href("core", "updates")}
+          active={coreSub === "updates"}
           main="last"
-          label="CORE proposals"
+          label="CORE updates"
           count={openProposals}
           countLabel="waiting on you"
           waiting={openProposals > 0}

@@ -3,13 +3,14 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { buildHubData } from "./scripts/build-data.mjs";
 
-// HUB_SAMPLE=1 adds the sample prototype in hub/sample/projects, for demos.
+// HUB_SAMPLE=1 adds the sample prototypes (hub/sample/projects) and roadmap sweep (hub/sample/roadmap), for demos.
 const extraProjectRoots = process.env.HUB_SAMPLE ? [path.resolve(__dirname, "sample/projects")] : [];
+const extraRoadmapRoots = process.env.HUB_SAMPLE ? [path.resolve(__dirname, "sample/roadmap")] : [];
 
 // Serves /hub-data.json fresh on every request while developing, and bakes a snapshot
 // into the build. HUB_OFFLINE=1 skips the ticket source.
 function hubData() {
-  const options = () => ({ work: !process.env.HUB_OFFLINE, extraProjectRoots });
+  const options = () => ({ work: !process.env.HUB_OFFLINE, extraProjectRoots, extraRoadmapRoots });
   return {
     name: "hub-data",
     configureServer(server) {

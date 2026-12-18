@@ -55,7 +55,7 @@ const SECTIONS = [
   { id: "research", label: "Research" },
   { id: "design-system", label: "Design system" },
   { id: "icons", label: "Icons" },
-  { id: "proposals", label: "Proposals" },
+  { id: "updates", label: "CORE updates" },
 ];
 
 // One line under each section's title: what it is, and what builds from it.
@@ -71,7 +71,7 @@ const INTRO = {
     "Radix Themes: the theme, the guides and every component, live.",
   icons:
     "Every Radix icon in the design system. Copy one, edit it, and save it back as a new icon.",
-  proposals:
+  updates:
     "What shipped prototypes taught us, as proposed changes to the CORE. Nothing changes until you approve it: the PM asks at Delivery, or run /pm.",
 };
 
@@ -112,8 +112,8 @@ function Proposals() {
     return (
       <EmptyState
         level="h2"
-        title="No proposals yet"
-        why="At Delivery, the core-learner writes what a prototype taught us as proposed CORE changes. They show up here for you to approve."
+        title="No CORE updates yet"
+        why="At Delivery, the core-learner writes what a prototype taught us as proposed changes to the CORE. They show up here for you to approve."
       />
     );
   const pin = (x) => (
@@ -556,7 +556,7 @@ export function Core({ section = "heuristics", slug }) {
         <DesignSystem slug={slug} />
       ) : section === "icons" ? (
         <EmbeddedTool route="core/icons" inline />
-      ) : section === "proposals" ? (
+      ) : section === "updates" ? (
         <Proposals />
       ) : (
         <Collection key={section} section={section} slug={slug} />
