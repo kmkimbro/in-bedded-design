@@ -59,7 +59,7 @@ function Row({ to, active, current, main = "line", branch = "none", label, hint,
     <>
       <Rail main={main} branch={branch} waiting={waiting} />
       <Flex align="center" gap="2" flexGrow="1" minWidth="0" py={small ? "1" : "2"} pr="3">
-        <Text size={small ? "1" : "2"} weight={active ? "medium" : "regular"} truncate>
+        <Text size={small ? "1" : "2"} weight={small ? (active ? "medium" : "regular") : "bold"} truncate>
           {label}
         </Text>
         {hint && (
@@ -92,7 +92,7 @@ function Plain({ to, active, icon: Icon, label, count, countLabel }) {
     <Flex asChild align="center" gap="3" px="3" py="2" className="hub-nav-item">
       <a href={to} aria-current={active ? "page" : undefined} data-active={active || undefined}>
         <Icon aria-hidden />
-        <Text size="2" weight={active ? "medium" : "regular"}>
+        <Text size="2" weight="bold">
           {label}
         </Text>
         <Count n={count} label={countLabel} />
