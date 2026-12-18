@@ -35,3 +35,30 @@
 .b-proto {
   background-color: var(--gray-2);
 }
+
+/* Long problem text in a Badge wraps on a phone instead of running out of the card. */
+.b-badge-wrap {
+  white-space: normal;
+}
+
+/*
+ * Phone layouts (review card list, collapsed "Matched for you") switch with Radix responsive props at the
+ * viewport's sm breakpoint. The prototype shell also shows concepts in a phone-width frame on a wide screen,
+ * where the viewport is wide, so the same switch also follows the concept's own width.
+ * NOT IN SYSTEM (token gap): Radix has no breakpoint variables and container queries can't read custom
+ * properties, so 768px (Radix's sm) is written out here, once.
+ */
+.b-root {
+  container: b-concept / inline-size;
+}
+@container b-concept (max-width: 767px) {
+  .b-wide-only {
+    display: none !important;
+  }
+  .b-narrow-flex {
+    display: flex !important;
+  }
+  .b-narrow-block {
+    display: block !important;
+  }
+}

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Badge, Box, Button, Flex, Select, Separator, Text } from "@radix-ui/themes";
 import { Toast } from "radix-ui";
-import { COLUMNS, FILES, ROWS, isUpcoming, plural, sortRows } from "./data.js";
+import { COLUMNS, FILES, FIXTURES, ROWS, isUpcoming, plural, sortRows } from "./data.js";
+import { DRAFT_KEY, UNDO_TOAST_MS } from "./timing.js";
 import { AddByHand, Home, Source } from "./start.jsx";
 import { Upload } from "./upload.jsx";
 import { Match } from "./match.jsx";
@@ -20,7 +21,40 @@ import "./b.css";
 const FAKE_READ_MS = 1200;
 const FAKE_TICK_MS = 90;
 
-const freshRows = () => sortRows(ROWS).map((r) => ({ ...r, included: true, conflict: false }));
+// Which column set and rows a file uses. Pasted rows use the tidy rows.
+const columnsKeyFor = (f) => (f.kind === "export" ? "export" : f.fixture === "messy" ? "messy" : "spreadsheet");
+const sourceRows = (f, tab) => (f.fixture === "messy" ? FIXTURES.messy.rows(tab) : ROWS);
+const freshRows = (f = FILES.spreadsheet, tab = "Bookings") =>
+  sortRows(sourceRows(f, tab)).map((r) => ({ mergeInto: null, ...r, included: true, conflict: false }));
+
+// Draft import (states.md row 48, H-012): kept in localStorage so leaving, closing the tab or a reload doesn't lose it.
+const readDraft = () => {
+  try {
+    return JSON.parse(localStorage.getItem(DRAFT_KEY)) ?? null;
+  } catch {
+    return null;
+  }
+};
+const writeDraft = (d) => {
+  try {
+    d ? localStorage.setItem(DRAFT_KEY, JSON.stringify(d)) : localStorage.removeItem(DRAFT_KEY);
+  } catch {
+    /* storage blocked: the draft stays in memory only */
+  }
+};
+/** What a draft holds, in words, so discarding it can name what's lost (H-003). */
+export const draftSummary = (d) => {
+  const cols = COLUMNS[columnsKeyFor(d.file)];
+  const original = Object.fromEntries(sourceRows(d.file, d.tab).map((r) => [r.id, r]));
+  return {
+    changedColumns: cols.filter((c) => d.mapping[c.id] !== c.guess).length,
+    matchedColumns: cols.filter((c) => d.mapping[c.id] !== "skip").length,
+    totalColumns: cols.length,
+    fixed: d.rows.filter((r) => original[r.id]?.problem && !r.problem && r.included).length,
+    leftOut: d.rows.filter((r) => !r.included).length,
+    rows: d.rows.length,
+  };
+};
 const guessMapping = (key) => Object.fromEntries(COLUMNS[key].map((c) => [c.id, c.guess]));
 const ORIGIN = {
   spreadsheet: "Brought in from your spreadsheet. Nothing here was retyped.",
@@ -35,9 +69,14 @@ export function ConceptB() {
   const [source, setSource] = useState("spreadsheet");
   const [tool, setTool] = useState("");
   const [uploadStatus, setUploadStatus] = useState("default");
+  const [fixture, setFixture] = useState("tidy");
+  const fixtureRef = useRef("tidy");
+  const lastState = useRef("home-empty");
+  const [tab, setTab] = useState("Bookings");
   const [file, setFile] = useState(FILES.spreadsheet);
   const [mapping, setMapping] = useState(() => guessMapping("spreadsheet"));
-  const [rows, setRows] = useState(freshRows);
+  const [rows, setRows] = useState(() => freshRows());
+  const [draft, setDraft] = useState(readDraft);
   const [failedIds, setFailedIds] = useState([]);
   const [importStatus, setImportStatus] = useState("running");
   const [progress, setProgress] = useState({ done: 0, total: 0 });
@@ -47,9 +86,42 @@ export function ConceptB() {
   const [job, setJob] = useState(null);
   const [toast, setToast] = useState(null);
   const timer = useRef(null);
-  const columnsKey = file.kind === "export" ? "export" : "spreadsheet";
+  const columnsKey = columnsKeyFor(file);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Save the draft import on every change while matching or checking rows (H-012). Not after a partial failure:
+  // by then the rest is imported, and the failed rows stay on the review screen.
+  useEffect(() => {
+    if ((screen === "match" || screen === "review") && failedIds.length === 0) {
+      const d = { file, tab, mapping, rows, step: screen, savedAt: new Date().toISOString() };
+      setDraft(d);
+      writeDraft(d);
+    }
+  }, [screen, file, tab, mapping, rows, failedIds]);
+  const clearDraft = () => {
+    setDraft(null);
+    writeDraft(null);
+  };
+  const resumeDraft = () => {
+    stopTimers();
+    const fx = draft.file.fixture === "messy" ? "messy" : "tidy";
+    fixtureRef.current = fx;
+    setFixture(fx);
+    setFile(draft.file);
+    setSource(draft.file.kind === "export" ? "export" : "spreadsheet");
+    setTab(draft.tab);
+    setMapping(draft.mapping);
+    setRows(draft.rows);
+    setFailedIds([]);
+    setScreen(draft.step);
+  };
+  const discardDraft = () => {
+    const name = draft.file.name;
+    clearDraft();
+    setHomeStatus("empty");
+    notify(`Import of ${name} discarded. Your file isn't changed.`);
+  };
   const stopTimers = () => {
     clearTimeout(timer.current);
     clearInterval(timer.current);
@@ -58,14 +130,15 @@ export function ConceptB() {
   const notify = (message, undo) => setToast({ id: Date.now(), message, undo });
 
   // Step 1: pretend to read the file.
-  const chooseFile = (f = source === "export" ? FILES.export : FILES.spreadsheet) => {
+  const chooseFile = (f = source === "export" ? FILES.export : FIXTURES[fixtureRef.current].file) => {
     stopTimers();
     setFile(f);
     setUploadStatus("reading");
     setScreen("upload");
     timer.current = setTimeout(() => {
-      setMapping(guessMapping(f.kind === "export" ? "export" : "spreadsheet"));
-      setRows(freshRows());
+      setMapping(guessMapping(columnsKeyFor(f)));
+      setTab("Bookings");
+      setRows(freshRows(f, "Bookings"));
       setUploadStatus("default");
       setScreen("match");
     }, FAKE_READ_MS);
@@ -107,6 +180,7 @@ export function ConceptB() {
     };
     setImportInfo(info);
     setClientsStatus("default");
+    clearDraft();
     if (conflictIds.length) {
       setRows((rs) => rs.map((r) => (conflictIds.includes(r.id) ? { ...r, conflict: true } : r)));
       setFailedIds(conflictIds);
@@ -169,7 +243,9 @@ export function ConceptB() {
     export: ["4 · Export from another app", () => go("upload", { source: "export" })],
     match: ["4 · Match columns", () => go("match")],
     "match-noname": ["4 · Match columns, no name column", () => go("match", { noName: true })],
+    "match-messy": ["4 · Match columns, messy sheet", () => go("match", { fixture: "messy" })],
     review: ["4 · Check rows", () => go("review")],
+    "review-messy": ["4 · Check rows, messy sheet", () => go("review", { fixture: "messy" })],
     importing: ["4 · Importing", () => go("importing")],
     "import-failed": ["4 · Import stopped, connection lost", () => go("importing", { outcome: "failed" })],
     "import-partial": ["4 · Import partly failed", () => go("importing", { outcome: "partial" })],
@@ -178,23 +254,47 @@ export function ConceptB() {
     "clients-error": ["6 · Clients didn't load", () => go("clients", { clients: "error" })],
     "clients-nojobs": ["6 · No upcoming jobs", () => go("clients", { noJobs: true })],
     job: ["6 · Next job open", () => go("job")],
+    "resume-match": ["7 · Come back mid-import (was matching)", () => go("home", { draft: "match" })],
+    "resume-review": ["7 · Come back mid-import (was checking rows)", () => go("home", { draft: "review" })],
   };
 
   function go(target, opts = {}) {
     stopTimers();
     setToast(null);
+    if (opts.fixture) {
+      fixtureRef.current = opts.fixture;
+      setFixture(opts.fixture);
+    }
     const src = opts.source ?? "spreadsheet";
-    const f = src === "export" ? FILES.export : FILES.spreadsheet;
-    const base = freshRows();
+    const f = src === "export" ? FILES.export : FIXTURES[fixtureRef.current].file;
+    const base = freshRows(f, "Bookings");
+    setTab("Bookings");
     setSource(src);
     setFile(f);
     setUploadStatus(opts.upload ?? "default");
     setHomeStatus(opts.home ?? "empty");
     setFailedIds([]);
     setRows(base);
-    const map = guessMapping(src === "export" ? "export" : "spreadsheet");
-    if (opts.noName) map.c1 = "skip";
+    const map = guessMapping(columnsKeyFor(f));
+    if (opts.noName) COLUMNS[columnsKeyFor(f)].forEach((c) => ["name", "first", "last"].includes(c.guess) && (map[c.id] = "skip"));
     setMapping(map);
+    if (opts.draft) {
+      // Prototype: an import someone left part way. On "review" they'd fixed one row and left two out.
+      let draftRows = base;
+      if (opts.draft === "review") {
+        const firstDate = base.find((r) => r.problem?.kind === "date");
+        const outIds = base.filter((r) => !r.problem && !isUpcoming(r)).slice(-2).map((r) => r.id);
+        draftRows = base.map((r) =>
+          r.id === firstDate?.id ? { ...r, problem: null } : outIds.includes(r.id) ? { ...r, included: false } : r,
+        );
+      }
+      const savedAt = new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString();
+      const d = { file: f, tab: "Bookings", mapping: map, rows: draftRows, step: opts.draft, savedAt };
+      setDraft(d);
+      writeDraft(d);
+    } else {
+      clearDraft();
+    }
     setClientsStatus(opts.clients ?? "default");
     if (target === "importing") {
       setClients([]);
@@ -229,7 +329,17 @@ export function ConceptB() {
   let body;
   switch (screen) {
     case "home":
-      body = <Home status={homeStatus} onStart={() => setScreen("source")} onRetry={() => setHomeStatus("empty")} />;
+      body = (
+        <Home
+          status={homeStatus}
+          draft={draft}
+          draftSummary={draft && draftSummary(draft)}
+          onResume={resumeDraft}
+          onDiscard={discardDraft}
+          onStart={() => setScreen("source")}
+          onRetry={() => setHomeStatus("empty")}
+        />
+      );
       break;
     case "source":
       body = (
@@ -284,6 +394,14 @@ export function ConceptB() {
       body = (
         <Match
           columns={COLUMNS[columnsKey]}
+          rows={rows}
+          tabs={file.fixture === "messy" ? FIXTURES.messy.tabs : null}
+          tab={tab}
+          tabCounts={file.fixture === "messy" ? { Bookings: FIXTURES.messy.rows("Bookings").length, "Old clients": FIXTURES.messy.rows("Old clients").length, both: FIXTURES.messy.rows("both").length } : null}
+          onTabChange={(t) => {
+            setTab(t);
+            setRows(freshRows(file, t));
+          }}
           mapping={mapping}
           onChange={(id, v) => setMapping((m) => ({ ...m, [id]: v }))}
           onContinue={() => setScreen("review")}
@@ -347,8 +465,8 @@ export function ConceptB() {
   }
 
   return (
-    <Toast.Provider swipeDirection="down">
-      <Box>
+    <Toast.Provider swipeDirection="down" duration={UNDO_TOAST_MS}>
+      <Box className="b-root">
         {/* Prototype only: not product UI. */}
         <Box className="b-proto">
           <Flex align="center" gap="2" px="4" py="2" wrap="wrap">
@@ -361,13 +479,38 @@ export function ConceptB() {
             <Select.Root
               value=""
               size="1"
-              onValueChange={(v) => STATES[v]?.[1]()}
+              onValueChange={(v) => {
+                lastState.current = v;
+                STATES[v]?.[1]();
+              }}
             >
               <Select.Trigger id="b-state" variant="soft" color="gray" placeholder="Jump to a state" />
               <Select.Content>
                 {Object.entries(STATES).map(([k, [label]]) => (
                   <Select.Item key={k} value={k}>
                     {label}
+                  </Select.Item>
+                ))}
+              </Select.Content>
+            </Select.Root>
+            <Text as="label" htmlFor="b-fixture" size="1" color="gray">
+              Test file
+            </Text>
+            <Select.Root
+              value={fixture}
+              size="1"
+              onValueChange={(v) => {
+                fixtureRef.current = v;
+                setFixture(v);
+                // Show the same state again with the other file.
+                STATES[lastState.current]?.[1]();
+              }}
+            >
+              <Select.Trigger id="b-fixture" variant="soft" color="gray" />
+              <Select.Content>
+                {Object.entries(FIXTURES).map(([k, fx]) => (
+                  <Select.Item key={k} value={k}>
+                    {fx.label}
                   </Select.Item>
                 ))}
               </Select.Content>
