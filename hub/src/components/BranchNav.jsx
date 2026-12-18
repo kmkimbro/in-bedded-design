@@ -1,21 +1,24 @@
 import { Badge, Box, Flex, Text, VisuallyHidden } from "@radix-ui/themes";
 import { HomeIcon, MixIcon } from "@radix-ui/react-icons";
-import { PHASES, PHASE_LABEL, href } from "../lib.js";
+import { PHASES, PHASE_LABEL, href, isWaiting } from "../lib.js";
 
 /**
  * The sidebar, drawn as a branch graph, because that is how the work runs:
  * the CORE is main, every prototype branches off it and moves through the phases,
- * and its pull request (Work) merges back into it.
+ * its pull request (Work) merges back into it as Shipped, and what it taught us comes back as CORE proposals.
+ * A solid accent dot marks a stop where something waits on you.
  * Overview sits above the graph and Tools below it, since they are not steps in it.
  *
  * Each row has a rail with two lanes: main on the left, the branch on the right.
  * A lane can be empty, a line, a node or a small station on a line, a fork off main, or a merge back into it.
  * Composed from Radix layout, text and Badge; the lanes are drawn with tokens in hub.css.
  */
-function Rail({ main, branch }) {
+function Rail({ main, branch, waiting }) {
   return (
     <Box className="hub-rail" aria-hidden>
-      {main !== "none" && <span className="hub-lane" data-lane="main" data-start={main === "start" || undefined} data-end={main === "end" || undefined} />}
+      {main !== "none" && (
+        <span className="hub-lane" data-lane="main" data-start={main === "start" || undefined} data-end={main === "end" || main === "last" || undefined} />
+      )}
       {(branch === "line" || branch === "node" || branch === "station" || branch === "end") && (
         <span className="hub-lane" data-lane="branch" data-end={branch === "end" || undefined} />
       )}
@@ -29,13 +32,12 @@ function Rail({ main, branch }) {
         <>
           <span className="hub-lane" data-lane="branch" data-end />
           <span className="hub-merge" />
-          <span className="hub-node" data-lane="main" data-small data-bottom />
         </>
       )}
       {(main === "node" || main === "start" || main === "end") && <span className="hub-node" data-lane="main" />}
-      {main === "station" && <span className="hub-node" data-lane="main" data-small />}
+      {(main === "station" || main === "last") && <span className="hub-node" data-lane="main" data-small data-waiting={waiting || undefined} />}
       {(branch === "node" || branch === "fork" || branch === "merge") && <span className="hub-node" data-lane="branch" />}
-      {(branch === "station" || branch === "end") && <span className="hub-node" data-lane="branch" data-small />}
+      {(branch === "station" || branch === "end") && <span className="hub-node" data-lane="branch" data-small data-waiting={waiting || undefined} />}
     </Box>
   );
 }
@@ -51,10 +53,10 @@ function Count({ n, label }) {
 }
 
 /** One row of the graph. Rows with a link are nav items; rows without one are notes on the graph. */
-function Row({ to, active, current, main = "line", branch = "none", label, hint, count, countLabel, small }) {
+function Row({ to, active, current, main = "line", branch = "none", label, hint, count, countLabel, small, waiting }) {
   const content = (
     <>
-      <Rail main={main} branch={branch} />
+      <Rail main={main} branch={branch} waiting={waiting} />
       <Flex align="center" gap="2" flexGrow="1" minWidth="0" py={small ? "1" : "2"} pr="3">
         <Text size={small ? "1" : "2"} weight={active ? "medium" : "regular"} truncate>
           {label}
@@ -64,6 +66,7 @@ function Row({ to, active, current, main = "line", branch = "none", label, hint,
             {hint}
           </Text>
         )}
+        {waiting && <VisuallyHidden>, needs you</VisuallyHidden>}
         <Count n={count} label={countLabel} />
       </Flex>
     </>
@@ -112,6 +115,8 @@ export function BranchNav({ route = [], data }) {
   const projects = data?.projects || [];
   const phases = PHASES.filter((p) => p !== "done");
   const inPhase = (p) => projects.filter((x) => x.phase === p).length;
+  const waitingIn = (p) => projects.some((x) => x.phase === p && isWaiting(x));
+  const openProposals = projects.flatMap((p) => p.proposals || []).filter((x) => !x.done).length;
   const live = projects.filter((p) => p.phase !== "done").length;
   const core = data?.core;
   const coreCount = (id) => (!core ? 0 : id === "design-system" ? core.designSystem?.components.length : id === "icons" ? 0 : (core[id] || []).length);
@@ -137,7 +142,7 @@ export function BranchNav({ route = [], data }) {
         <Row
           to={href("prototypes")}
           active={section === "prototypes" && !sub}
-          current={section === "prototypes"}
+          current={section === "prototypes" && third !== "done"}
           branch="fork"
           label="Prototypes"
           count={live}
@@ -152,6 +157,7 @@ export function BranchNav({ route = [], data }) {
             label={PHASE_LABEL[p]}
             count={inPhase(p)}
             countLabel={`in ${PHASE_LABEL[p]}`}
+            waiting={waitingIn(p)}
             small
           />
         ))}
@@ -163,6 +169,25 @@ export function BranchNav({ route = [], data }) {
           hint="PRs"
           count={data?.work?.items.length}
           countLabel="open"
+        />
+        <Row
+          to={href("prototypes", "phase", "done")}
+          active={section === "prototypes" && sub === "phase" && third === "done"}
+          main="station"
+          label="Shipped"
+          count={inPhase("done")}
+          countLabel="shipped"
+          small
+        />
+        <Row
+          to={href("core", "proposals")}
+          active={coreSub === "proposals"}
+          main="last"
+          label="CORE proposals"
+          count={openProposals}
+          countLabel="waiting on you"
+          waiting={openProposals > 0}
+          small
         />
       </Flex>
 

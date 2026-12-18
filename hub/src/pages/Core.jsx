@@ -55,6 +55,7 @@ const SECTIONS = [
   { id: "research", label: "Research" },
   { id: "design-system", label: "Design system" },
   { id: "icons", label: "Icons" },
+  { id: "proposals", label: "Proposals" },
 ];
 
 // One line under each section's title: what it is, and what builds from it.
@@ -70,6 +71,8 @@ const INTRO = {
     "Radix Themes: the theme, the guides and every component, live.",
   icons:
     "Every Radix icon in the design system. Copy one, edit it, and save it back as a new icon.",
+  proposals:
+    "What shipped prototypes taught us, as proposed changes to the CORE. Nothing changes until you approve it: the PM asks at Delivery, or run /pm.",
 };
 
 const ADD_COMMAND = {
@@ -95,6 +98,67 @@ const SECTION_ICONS = {
   journeys: <ArrowRightIcon />,
   research: <MagnifyingGlassIcon />,
 };
+
+const PROPOSAL_NOUN = { organism: "Organism", heuristic: "Heuristic", persona: "Persona", journey: "Journey", research: "Research" };
+const proposalNoun = (group) => Object.entries(PROPOSAL_NOUN).find(([k]) => group.toLowerCase().includes(k))?.[1] || "Change";
+
+/** CORE changes proposed by finished prototypes (core-proposals.md). Open ones need you, so they get the accent. */
+function Proposals() {
+  const { projects } = useHub();
+  const all = projects.flatMap((p) => p.proposals.map((x, i) => ({ ...x, project: p, key: `${p.slug}-${i}` })));
+  const open = all.filter((x) => !x.done);
+  const applied = all.filter((x) => x.done);
+  if (all.length === 0)
+    return (
+      <EmptyState
+        level="h2"
+        title="No proposals yet"
+        why="At Delivery, the core-learner writes what a prototype taught us as proposed CORE changes. They show up here for you to approve."
+      />
+    );
+  const pin = (x) => (
+    <Pin
+      key={x.key}
+      href={href("prototypes", x.project.slug)}
+      accent={!x.done}
+      media={<PinGlyph big={proposalNoun(x.group)} small={cap(x.kind || "")} />}
+      overlay={
+        x.done ? (
+          <Badge variant="soft" color="gray" highContrast>
+            Applied
+          </Badge>
+        ) : (
+          <Badge variant="solid" color="gray" highContrast>
+            Needs you
+          </Badge>
+        )
+      }
+      corner={
+        x.project.sample && (
+          <Badge variant="soft" color="gray" highContrast>
+            Sample
+          </Badge>
+        )
+      }
+      title={x.title}
+      meta={[x.project.name, x.skill].filter(Boolean).join(" · ")}
+      description={x.text}
+    />
+  );
+  return (
+    <Flex direction="column" gap="7">
+      {open.length > 0 && <Masonry>{open.map(pin)}</Masonry>}
+      {applied.length > 0 && (
+        <Flex direction="column" gap="4">
+          <Heading as="h2" size="5">
+            Applied
+          </Heading>
+          <Masonry>{applied.map(pin)}</Masonry>
+        </Flex>
+      )}
+    </Flex>
+  );
+}
 
 const initials = (t = "") =>
   t
@@ -492,6 +556,8 @@ export function Core({ section = "heuristics", slug }) {
         <DesignSystem slug={slug} />
       ) : section === "icons" ? (
         <EmbeddedTool route="core/icons" inline />
+      ) : section === "proposals" ? (
+        <Proposals />
       ) : (
         <Collection key={section} section={section} slug={slug} />
       )}

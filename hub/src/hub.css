@@ -151,11 +151,14 @@
   border: 0;
   background-color: var(--gray-a8);
 }
-.hub-node[data-bottom] {
-  top: 100%;
+/* Something at this stop waits on you. */
+.hub-node[data-waiting] {
+  width: var(--space-3);
+  height: var(--space-3);
+  background-color: var(--accent-9);
 }
 .hub-nav-item[data-current] > .hub-rail > .hub-node:not([data-small]),
-.hub-nav-item[data-active] > .hub-rail > .hub-node:not([data-bottom]) {
+.hub-nav-item[data-active] > .hub-rail > .hub-node {
   background-color: var(--accent-9);
   border-color: var(--accent-9);
 }

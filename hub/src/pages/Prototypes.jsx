@@ -190,7 +190,7 @@ export function Prototypes({ phase }) {
   const header = (
     <PageHeader
       eyebrow={phase ? "Prototypes" : undefined}
-      title={phase ? PHASE_LABEL[phase] || "Prototypes" : "Prototypes"}
+      title={phase ? (phase === "done" ? "Shipped" : PHASE_LABEL[phase] || "Prototypes") : "Prototypes"}
       actions={
         projects.length > 0 && (
           <SegmentedControl.Root value={view} onValueChange={setView} aria-label="View">
@@ -202,7 +202,8 @@ export function Prototypes({ phase }) {
     >
       {phase ? (
         <>
-          Prototypes in {PHASE_LABEL[phase] || phase} right now. <Link href={href("prototypes")}>See all prototypes</Link>
+          {phase === "done" ? "Prototypes whose pull request merged." : `Prototypes in ${PHASE_LABEL[phase] || phase} right now.`}{" "}
+          <Link href={href("prototypes")}>See all prototypes</Link>
         </>
       ) : (
         "Every design project the pipeline runs, with its phase, tests and decisions."

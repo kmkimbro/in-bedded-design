@@ -89,6 +89,26 @@ function coverOf(dir, value) {
 
 const PHASES = ["discovery", "exploration", "test", "refinement", "delivery", "done"];
 
+// core-proposals.md (written by the core-learner at Delivery): one checkbox per proposed CORE change.
+// Unticked ones wait for a person; ticked ones were applied. Template: projects/_templates/core-proposals.md.
+function parseProposals(text) {
+  if (!text) return [];
+  const out = [];
+  let group = "";
+  for (const line of text.split("\n")) {
+    const h = line.match(/^##\s+(.+)/);
+    if (h) {
+      group = h[1].trim();
+      continue;
+    }
+    const m = line.match(/^\s*-\s*\[( |x|X)\]\s*\*\*(.+?)\*\*\s*(?:\(([^)]*)\))?:?\s*(.*)$/);
+    if (!m || /^<.*>$/.test(m[2])) continue;
+    const [what, skill] = m[4].split("→").map((x) => x.trim());
+    out.push({ group, title: m[2].trim(), kind: (m[3] || "").trim(), text: what.replace(/\.$/, ""), skill: (skill || "").replace(/`/g, ""), done: m[1] !== " " });
+  }
+  return out;
+}
+
 function parseDecisions(text) {
   if (!text) return [];
   const body = text.replace(/<!--[\s\S]*?-->/g, "");
@@ -163,6 +183,7 @@ function loadProject(dir, projectsRoot) {
     testSessions: isDir(sessionsDir) ? listMd(sessionsDir).length : 0,
     audits,
     decisions: parseDecisions(read(path.join(dir, "decisions.md"))),
+    proposals: parseProposals(read(path.join(dir, "core-proposals.md"))),
     folder: rel(dir),
     sample: dir.startsWith(projectsRoot) ? false : true,
   };
