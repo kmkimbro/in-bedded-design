@@ -105,7 +105,7 @@ export function Overview() {
             action={<Command>/discovery &lt;ticket, research file or problem&gt;</Command>}
           />
         ) : (
-          <Masonry min="260px">
+          <Masonry>
             {feed.map((p) => (
               <PrototypeCard key={p.slug} p={p} level="h3" />
             ))}
@@ -116,9 +116,9 @@ export function Overview() {
       {work.items.length > 0 && (
         <Flex direction="column" gap="4">
           <SectionHead title="Latest work" to={href("work")} link="All work" />
-          <Masonry min="260px">
+          <Masonry>
             {work.items.slice(0, 4).map((i) => (
-              <WorkPin key={i.url} item={i} level="h3" latest={i === work.items[0]} />
+              <WorkPin key={i.url} item={i} level="h3" />
             ))}
           </Masonry>
         </Flex>

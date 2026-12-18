@@ -200,7 +200,7 @@ function Collection({ section, slug }) {
           }
         />
       ) : (
-        <Masonry min="250px">
+        <Masonry>
           {list.map((i) => {
             const [meta] = itemMeta(section, i);
             const Live = section === "organisms" ? ORGANISM_PREVIEWS[i.id] : null;
@@ -211,29 +211,21 @@ function Collection({ section, slug }) {
                 accent={i.severity === "blocking"}
                 media={
                   Live ? (
-                    <Box p="4" pt="8" aria-hidden>
-                      <Box className="hub-pin-live">
+                    <Box className="hub-pin-stage" aria-hidden>
+                      <Box className="hub-pin-panel hub-pin-live">
                         <Live />
                       </Box>
                     </Box>
                   ) : (
-                    <PinGlyph
-                      icon={SECTION_ICONS[section]}
-                      big={i.id || initials(i.title)}
-                      small={cap(i.category || i.type || "")}
-                      tall={i.severity === "blocking"}
-                    />
+                    <PinGlyph icon={SECTION_ICONS[section]} big={i.id || initials(i.title)} small={cap(i.category || i.type || "")} />
                   )
                 }
                 overlay={<SeverityBadge severity={i.severity} />}
                 corner={<StarterBadge starter={i.starter} />}
                 title={i.title}
                 meta={[meta, section === "organisms" && `${i.rules.length} rules`].filter(Boolean).join(" · ")}
-              >
-                <Text size="2" color="gray">
-                  {summary(i.body)}
-                </Text>
-              </Pin>
+                description={summary(i.body)}
+              />
             );
           })}
         </Masonry>
@@ -317,22 +309,24 @@ function DesignSystem({ slug }) {
               }
             />
           ) : (
-            <Masonry min="260px">
+            <Masonry min="300px">
               {components.map((c) => {
                 const Preview = PREVIEWS[c.name];
                 return (
                   <Pin
                     key={c.name}
                     media={
-                      <Flex align="center" justify="center" p="5" minHeight="160px">
-                        {Preview ? (
-                          <Preview />
-                        ) : (
-                          <Text size="1" color="gray">
-                            No preview
-                          </Text>
-                        )}
-                      </Flex>
+                      <Box className="hub-pin-stage">
+                        <Box className="hub-pin-panel">
+                          {Preview ? (
+                            <Preview />
+                          ) : (
+                            <Text size="1" color="gray">
+                              No preview
+                            </Text>
+                          )}
+                        </Box>
+                      </Box>
                     }
                     title={c.name}
                     meta={(c.parts || []).length ? (c.parts || []).join(", ") : "Single component"}

@@ -92,13 +92,14 @@ function Cover({ p, tall }) {
   );
 }
 
-/** A prototype as a pin: its screen on a tile, phase over the top, name and progress underneath. */
-export function PrototypeCard({ p, level = "h2" }) {
+/** A prototype as a pin: its screen on a tile, phase over the top, name and status underneath. */
+export function PrototypeCard({ p, level = "h2", index }) {
   const waiting = isWaiting(p);
   return (
     <Pin
       href={href("prototypes", p.slug)}
       level={level}
+      index={index}
       accent={waiting}
       media={
         p.cover ? (
@@ -124,15 +125,9 @@ export function PrototypeCard({ p, level = "h2" }) {
         )
       }
       title={p.name}
-      meta={[p.ticket, `${p.concepts.length} concepts`, `${p.testSessions} sessions`].filter(Boolean).join(" · ")}
-    >
-      {waiting && (
-        <Text size="2">
-          <Strong>Waiting on:</Strong> {p.waitingOn}
-        </Text>
-      )}
-      <PhaseStepper phase={p.phase} />
-    </Pin>
+      meta={[p.ticket, `${p.concepts.length} concepts`, `${p.testSessions} test sessions`].filter(Boolean).join(" · ")}
+      description={waiting ? `Waiting on: ${p.waitingOn}` : p.now || "No status written yet."}
+    />
   );
 }
 
@@ -260,7 +255,7 @@ export function Prototypes() {
       ) : view === "board" ? (
         <Board list={list} />
       ) : (
-        <Masonry min="260px">
+        <Masonry>
           {list.map((p) => (
             <PrototypeCard key={p.slug} p={p} />
           ))}

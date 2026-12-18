@@ -1,4 +1,4 @@
-import { useState, useContext, createContext } from "react";
+import { Children, cloneElement, createContext, isValidElement, useContext, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -10,6 +10,7 @@ import {
   DataList,
   Em,
   Flex,
+  Grid,
   Heading,
   IconButton,
   Link,
@@ -294,68 +295,81 @@ export function Person({ name, src, size = "1" }) {
 /** Focus a field after the control that had focus goes away (H-007). */
 export const focusById = (id) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
+// The rhythm of tile colours along a grid of pins: plain, tinted, plain, ink. Attention always gets the solid accent.
+const TONES = ["gray", "soft", "gray", "ink"];
+
 /**
- * A pin: an image-first card, Pinterest style. The media sits on a tonal tile (gray, or the accent when
- * it needs attention), with badges laid over its top corners; the words sit underneath, on the page.
- * Use inside <Masonry>. Composed from Radix layout and text; the tile and hover are tokens in hub.css.
+ * A pin: a big, image-first card. Every pin has the same shape: a 4:3 tile (picture, live component or big type),
+ * badges over its top corners, then a title, one meta line and up to two lines of description on the page.
+ * The tile's colour comes from its place in the grid (TONES), or the solid accent when it needs attention.
+ * Composed from Radix layout and text; tiles and hover are tokens in hub.css.
  */
-export function Pin({ href: to, external, media, overlay, corner, title, level = "h3", meta, children, accent = false, tone, label }) {
+export function Pin({ href: to, external, media, overlay, corner, title, level = "h3", meta, description, children, accent = false, tone, index = 0, label }) {
   const LinkTag = to ? "a" : "div";
   const linkProps = to ? { href: to, ...(external ? { target: "_blank", rel: "noreferrer" } : {}) } : {};
+  const t = accent ? "accent" : tone || TONES[index % TONES.length];
   return (
-    <Box className="hub-pin">
+    <Flex direction="column" className="hub-pin">
       <LinkTag {...linkProps} className="hub-pin-link" aria-label={label}>
-        <Box position="relative" className="hub-pin-media" data-accent-color={accent ? undefined : "gray"} data-tone={tone}>
+        <Box position="relative" className="hub-pin-media" data-tone={t}>
           {media}
           {(overlay || corner) && (
-            <Flex position="absolute" top="0" left="0" right="0" p="3" gap="1" justify="between" align="start" className="hub-pin-overlay">
-              <Flex gap="1" wrap="wrap">
+            <Flex position="absolute" top="0" left="0" right="0" p="4" gap="1" justify="between" align="start" data-accent-color={t === "gray" || t === "ink" ? "gray" : undefined}>
+              <Flex gap="1" wrap="wrap" className="hub-pin-overlay">
                 {overlay}
               </Flex>
-              <Flex gap="1">{corner}</Flex>
+              <Flex gap="1" className="hub-pin-overlay">
+                {corner}
+              </Flex>
             </Flex>
           )}
         </Box>
-        <Flex direction="column" gap="1" pt="3" px="1">
-          <Heading as={level} size="3" weight="bold" className="hub-pin-title">
+        <Flex direction="column" gap="1" pt="4" px="1">
+          <Heading as={level} size="5" weight="bold" className="hub-pin-title" truncate>
             {title}
           </Heading>
           {meta && (
-            <Text size="1" color="gray">
+            <Text size="2" color="gray" truncate>
               {meta}
+            </Text>
+          )}
+          {description && (
+            <Text size="2" className="hub-clamp-2">
+              {description}
             </Text>
           )}
         </Flex>
       </LinkTag>
       {children && (
-        <Flex direction="column" gap="2" pt="2" px="1">
+        <Flex direction="column" gap="3" pt="3" px="1">
           {children}
         </Flex>
       )}
-    </Box>
+    </Flex>
   );
 }
 
-/** Masonry columns for pins: each column at least `min` wide, cards keep their own height. */
-export function Masonry({ children, min = "240px" }) {
+/** An even grid of big pins: every card the same width and tile shape. Passes each pin its place, for the tone rhythm. */
+export function Masonry({ children, min = "380px" }) {
+  let i = 0;
   return (
-    <Box className="hub-masonry" style={{ "--hub-masonry-min": min }}>
-      {children}
-    </Box>
+    <Grid columns={`repeat(auto-fill, minmax(min(${min}, 100%), 1fr))`} gapX="5" gapY="7">
+      {Children.map(children, (c) => (isValidElement(c) && typeof c.type === "function" ? cloneElement(c, { index: i++ }) : c))}
+    </Grid>
   );
 }
 
-/** Big type on a tile, for pins that have no picture (a ticket number, a rule id). `height` varies the rhythm of the masonry. */
-export function PinGlyph({ big, small, icon, tall = false, height }) {
+/** Big type on a tile, for pins that have no picture (a ticket number, a rule id). Fills the tile. */
+export function PinGlyph({ big, small, icon }) {
   return (
-    <Flex direction="column" justify="end" p="4" pt="8" minHeight={height || (tall ? "220px" : "160px")}>
+    <Flex direction="column" justify="end" p="5" height="100%">
       <Flex align="end" justify="between" gap="3">
         <Box minWidth="0">
-          <Text as="div" size="8" weight="bold" className="hub-pin-glyph">
+          <Text as="div" weight="bold" className="hub-pin-glyph">
             {big}
           </Text>
           {small && (
-            <Text as="div" size="2" className="hub-pin-glyph-small">
+            <Text as="div" size="3" className="hub-pin-glyph-small">
               {small}
             </Text>
           )}

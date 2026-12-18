@@ -24,13 +24,14 @@ function ToolCard({ tool }) {
       href={tool.embed?.route ? href(tool.embed.route) : openUrl || undefined}
       external={!tool.embed?.route && !!openUrl}
       level="h2"
+      tone="soft"
       media={
         tool.cover ? (
           <Box className="hub-pin-shot">
             <img src={tool.cover} alt="" />
           </Box>
         ) : (
-          <PinGlyph icon={<Icon />} big={tool.name} tall />
+          <PinGlyph icon={<Icon />} big={tool.name} />
         )
       }
       overlay={(tool.tags || []).map((t) => (
@@ -135,12 +136,12 @@ export function Tools() {
           }
         />
       ) : (
-        <Masonry min="340px">
+        <Masonry>
           {tools.map((t) => (
             <ToolCard key={t.id} tool={t} />
           ))}
           <Box className="hub-add-card" p="5" mt="0">
-            <Flex direction="column" align="center" justify="center" gap="3" height="100%" py="8">
+            <Flex direction="column" align="center" justify="center" gap="3" height="100%">
               <Avatar size="4" variant="soft" color="gray" highContrast fallback={<PlusIcon />} aria-hidden />
               <Heading as="h2" size="4">
                 Add a tool

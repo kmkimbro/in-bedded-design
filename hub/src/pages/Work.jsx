@@ -14,19 +14,17 @@ const SORTS = [
 ];
 
 /** A ticket or pull request as a pin: its prototype's screen when it has one, else its number, big. */
-export function WorkPin({ item: i, level = "h2", latest = false }) {
+export function WorkPin({ item: i, level = "h2", index }) {
   const { projects } = useHub();
   const project = i.project ? projects.find((p) => p.slug === i.project) : null;
   const number = i.key.split("#").pop();
-  // The most recently updated item gets the ink tile. Heights vary with the number, for the masonry's rhythm.
-  const height = ["160px", "200px", "240px"][Number(number) % 3 || 0];
   return (
     <Pin
       href={i.url}
       external
       level={level}
+      index={index}
       accent={!!project && isWaiting(project)}
-      tone={!project?.cover && latest && !(project && isWaiting(project)) ? "ink" : undefined}
       media={
         project?.cover ? (
           <Box className="hub-pin-shot">
@@ -37,7 +35,6 @@ export function WorkPin({ item: i, level = "h2", latest = false }) {
             icon={i.kind === "pr" ? <CommitIcon /> : <CheckboxIcon />}
             big={i.key.includes("#") ? `#${number}` : i.key}
             small={i.repo?.split("/").pop()}
-            height={height}
           />
         )
       }
@@ -47,23 +44,9 @@ export function WorkPin({ item: i, level = "h2", latest = false }) {
         </Badge>
       }
       title={i.title}
-      meta={`${i.key} · updated ${timeAgo(i.updatedAt)}`}
-    >
-      {i.excerpt && (
-        <Text size="2" color="gray">
-          {i.excerpt}
-        </Text>
-      )}
-      <Flex align="center" gap="2" wrap="wrap">
-        <Person name={i.author} src={i.authorAvatar} size="1" />
-        <Text size="1">{i.author}</Text>
-        {project && (
-          <Link href={href("prototypes", project.slug)} size="1" weight="medium">
-            {project.name}
-          </Link>
-        )}
-      </Flex>
-    </Pin>
+      meta={[i.author, project?.name, `updated ${timeAgo(i.updatedAt)}`].filter(Boolean).join(" · ")}
+      description={i.excerpt}
+    />
   );
 }
 
@@ -91,7 +74,6 @@ export function Work() {
     (i, group) => (group === "Type" ? [i.kind] : group === "Repo" ? [i.repo] : [i.draft ? "draft" : "", i.project ? "linked" : ""]),
   ).sort((a, b) => (sort === "key" ? a.key.localeCompare(b.key, undefined, { numeric: true }) : (b.updatedAt || "").localeCompare(a.updatedAt || "")));
 
-  const newest = work.items.reduce((a, b) => ((b.updatedAt || "") > (a?.updatedAt || "") ? b : a), null);
   const projectName = (slug) => projects.find((p) => p.slug === slug)?.name || slug;
 
   return (
@@ -179,9 +161,9 @@ export function Work() {
               }
             />
           ) : view === "pins" ? (
-            <Masonry min="260px">
+            <Masonry>
               {list.map((i) => (
-                <WorkPin key={i.url} item={i} latest={i === newest} />
+                <WorkPin key={i.url} item={i} />
               ))}
             </Masonry>
           ) : (
