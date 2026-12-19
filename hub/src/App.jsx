@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Avatar, Box, Callout, Code, Container, Flex, IconButton, Spinner, TabNav, Text, Theme, Tooltip } from "@radix-ui/themes";
+import { Avatar, Box, Callout, Code, Container, Dialog, Flex, IconButton, Spinner, Text, Theme, Tooltip, VisuallyHidden } from "@radix-ui/themes";
 import {
   CheckboxIcon,
   ComponentInstanceIcon,
+  HamburgerMenuIcon,
   MoonIcon,
   SunIcon,
   ExclamationTriangleIcon,
@@ -119,6 +120,11 @@ export function App() {
     else page = <Overview />;
   }
 
+  // Phones get the branch tree in a menu; it closes when you pick a page.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const routeKey = route.join("/");
+  useEffect(() => setMenuOpen(false), [routeKey]);
+
   const updated = data ? timeAgo(data.generatedAt) : "";
   const [appearance, setAppearance] = useAppearance();
   const next = appearance === "dark" ? "light" : "dark";
@@ -186,15 +192,27 @@ export function App() {
                 <Flex gap="3" align="center">
                   {themeToggle}
                   {refresh}
+                  <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
+                    <Dialog.Trigger>
+                      <IconButton variant="soft" color="gray" highContrast aria-label="Open the menu">
+                        <HamburgerMenuIcon />
+                      </IconButton>
+                    </Dialog.Trigger>
+                    <Dialog.Content align="start" maxWidth="85vw" className="hub-drawer" aria-describedby={undefined}>
+                      <VisuallyHidden>
+                        <Dialog.Title>Menu</Dialog.Title>
+                      </VisuallyHidden>
+                      <Flex direction="column" gap="5">
+                        <Brand title={data?.title} />
+                        <nav aria-label="Sections">
+                          <BranchNav route={route} data={data} />
+                        </nav>
+                      </Flex>
+                    </Dialog.Content>
+                  </Dialog.Root>
                 </Flex>
               </Flex>
-              <TabNav.Root mt="3" aria-label="Sections">
-                {SECTIONS.map((s) => (
-                  <TabNav.Link key={s.id} href={href(s.id)} active={section === s.id}>
-                    {s.label}
-                  </TabNav.Link>
-                ))}
-              </TabNav.Root>
+
             </Box>
 
             <Box asChild px={full ? "0" : { initial: "4", md: "7" }} py={full ? "0" : { initial: "5", md: "7" }}>
