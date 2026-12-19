@@ -524,3 +524,10 @@ a.hub-pin-link:hover .hub-pin-media {
 .hub-jm-dot[data-low] {
   background-color: var(--accent-9);
 }
+
+/* Phones: the branch tree opens in a menu on the left. */
+.hub-drawer {
+  margin-left: 0;
+  margin-right: auto;
+  width: calc(var(--space-9) * 4.5);
+}
