@@ -1,0 +1,41 @@
+{
+  "note": "Internal tools. The hub lists them for people; agents find them here and call them through `node hub/scripts/tool.mjs`. See hub/README.md → Adding a tool. Optional: embed ({route, label, files}) runs the tool inside the hub at #/<route>, copied in by `node hub/scripts/sync-tools.mjs`; cover (an image under hub/public/, e.g. covers/<id>.jpg) is its card picture; icon (icons | color | tokens | text | image) sets its card icon. Cards use the theme accent and gray only.",
+  "tools": [
+    {
+      "id": "icon-restyler",
+      "name": "Icon Restyler",
+      "description": "Every Radix icon in the design system, in one place. Copy one, edit it on the drawing board and save it back as a new icon in the library. Also compares the same icon across nine other open-source libraries.",
+      "repo": "kmkimbro/icon-restyler",
+      "url": "",
+      "run": "git clone https://github.com/kmkimbro/icon-restyler && cd icon-restyler && python3 -m http.server 8000",
+      "local_url": "http://localhost:8000",
+      "tags": [
+        "icons",
+        "exploration"
+      ],
+      "agent": {
+        "summary": "Get an SVG for an icon Radix Icons doesn't have, in a chosen library and style. Exploration only: label it NOT IN SYSTEM, because Radix Icons is the only icon library in production.",
+        "commands": [
+          {
+            "usage": "node hub/scripts/tool.mjs icon-restyler list",
+            "does": "Lists libraries, icon names and styles."
+          },
+          {
+            "usage": "node hub/scripts/tool.mjs icon-restyler svg <icon> [--library radix] [--style outline] [--size 15]",
+            "does": "Prints one icon as an SVG that uses currentColor."
+          }
+        ]
+      },
+      "icon": "icons",
+      "embed": {
+        "route": "core/icons",
+        "label": "Icons",
+        "files": [
+          "index.html",
+          "icons.json"
+        ]
+      },
+      "cover": "covers/icon-restyler.jpg"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ mode: auto                      # auto | ask-first (overrides pipeline.mode for 
 branch: ""                      # design/... branch the prototype lives on
 sandbox: ""                     # path to the sandbox checkout, e.g. .sandboxes/<slug>
 dev_url: ""                     # where the running prototype is, e.g. http://localhost:3000/concepts/a
+cover: ""                       # optional screenshot (URL or path) shown on the project's card in the design hub
 pr: ""                          # draft PR link, once Delivery opens it
 created: YYYY-MM-DD
 gates:
