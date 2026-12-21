@@ -500,7 +500,41 @@
       "note": "Unstyled. Style only with Radix tokens (var(--space-3), var(--gray-a6)...), never raw values."
     }
   ],
-  "app_components": [],
+  "app_components": [
+    {
+      "name": "Pin",
+      "built_from": [
+        "Flex",
+        "Box",
+        "Text",
+        "Badge"
+      ],
+      "path": "hub/src/components/shared.jsx",
+      "organism": "BENTO-CARD"
+    },
+    {
+      "name": "PageHeader",
+      "built_from": [
+        "Flex",
+        "Box",
+        "Heading",
+        "Text"
+      ],
+      "path": "hub/src/components/shared.jsx",
+      "organism": "TITLE-CARD"
+    },
+    {
+      "name": "Tiles",
+      "built_from": [
+        "Grid",
+        "Flex",
+        "Box",
+        "Text"
+      ],
+      "path": "hub/src/components/Tiles.jsx",
+      "organism": "OVERVIEW-TILE"
+    }
+  ],
   "primitives_note": "Radix Primitives (package radix-ui) that Radix Themes doesn't have a styled version of. Use a Themes component whenever one exists.",
   "app_components_note": "Your app's own components built from Radix, e.g. { \"name\": \"FilterChip\", \"built_from\": [\"Badge\", \"IconButton\"], \"path\": \"src/components/filter-chip.tsx\" }. Add them as you make them."
 }
