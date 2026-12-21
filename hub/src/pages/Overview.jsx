@@ -1,4 +1,4 @@
-import { Grid, Badge, Box, Flex, Heading, Link, Text } from "@radix-ui/themes";
+import { Badge, Box, Flex, Heading, Link, Text } from "@radix-ui/themes";
 import { ArrowRightIcon, LayersIcon } from "@radix-ui/react-icons";
 import { EmptyState } from "../components/organisms.jsx";
 import { Command, Masonry, PageHeader, useHub } from "../components/shared.jsx";
@@ -66,7 +66,7 @@ export function Overview() {
           : "Everything the design team has in flight, in one place."}
       </PageHeader>
 
-      <Grid columns={{ initial: "2", md: "4" }} gap="4">
+      <Masonry>
         <Tile
           label="Waiting on you"
           value={waiting.length}
@@ -82,7 +82,7 @@ export function Overview() {
           detail={`${core.heuristics.length} heuristics, ${core.organisms.length} organisms, ${tools.length} tools`}
           to={href("core", "heuristics")}
         />
-      </Grid>
+      </Masonry>
 
       <Flex direction="column" gap="4">
         <SectionHead title="In flight" to={href("prototypes")} link="All prototypes" />
