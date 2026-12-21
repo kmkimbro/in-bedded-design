@@ -37,6 +37,20 @@ Never:
 - restyle a Radix component's internals with class overrides (`.rt-Button { … }`)
 - use a color step for something it isn't for (see the scale in `tokens.md`)
 
+## House style: filled, not outlined
+
+Our look is soft fills and no borders. Everything is a filled surface; nothing is drawn with an outline. Each rule has an id for audits.
+
+| Id | Rule | In Radix props |
+|---|---|---|
+| **DS-01** | Inputs have no border. | `TextField.Root`, `TextArea` and `Select.Trigger`: `variant="soft" color="gray"`. Never `surface` or `classic`, which are the defaults, so always set it. |
+| **DS-02** | Controls have no border. | `Checkbox`, `Radio`, `Switch` and `Slider`: `variant="soft"`. `SegmentedControl`, `RadioCards` and `CheckboxCards` have no soft variant, so they stay on their default `surface`. |
+| **DS-03** | Buttons are solid, soft or ghost, never outlined. | `Button` and `IconButton`: `solid` for the one primary action (H-010), `soft` or `ghost` for the rest. Never `outline`, `surface` or `classic`. |
+| **DS-04** | Surfaces are fills, not frames. | Cards and panels are a solid fill (`--color-panel-solid`, or one gray step off the surface they sit on) with `--radius-5` and no border or shadow line. Don't use `Card` with `surface` or `classic`; `Callout` is `soft`; `Table` is `ghost`; `Badge` is `soft` or `solid`, never `outline` or `surface`. |
+| **DS-05** | Titles are neutral. | A page's title card is gray, like every other card. The accent is only for something that needs the person (a waiting prototype, a blocking rule), never for decoration. |
+
+Breaking one of these on purpose needs a line in the project's `decisions.md` with the id and the reason, like any other rule.
+
 ## Icons
 
 [Radix Icons](https://www.radix-ui.com/icons) (`@radix-ui/react-icons`) is the **only** icon library. No other icon set, no inline SVGs copied from elsewhere, no emoji as icons.

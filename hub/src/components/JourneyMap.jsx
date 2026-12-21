@@ -163,7 +163,7 @@ export function JourneyMap({ journey }) {
         {stages.map((s, i) => (
           <Cell key={i}>
             {isAssumption(s.source) ? (
-              <Badge variant="outline" color="gray" highContrast>
+              <Badge variant="soft" color="gray" highContrast>
                 Assumption
               </Badge>
             ) : (
