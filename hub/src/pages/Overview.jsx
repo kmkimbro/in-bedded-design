@@ -1,4 +1,4 @@
-import { Badge, Box, Flex, Heading, Link, Text } from "@radix-ui/themes";
+import { Grid, Badge, Box, Flex, Heading, Link, Text } from "@radix-ui/themes";
 import { ArrowRightIcon, LayersIcon } from "@radix-ui/react-icons";
 import { EmptyState } from "../components/organisms.jsx";
 import { Command, Masonry, PageHeader, useHub } from "../components/shared.jsx";
@@ -14,10 +14,10 @@ function greeting() {
 /** A big-number tile. The one that needs you is inverted, its number in the accent. */
 function Tile({ label, value, detail, to, accent }) {
   return (
-    <Flex asChild direction="column" justify="between" gap="5" p="5" className="hub-tile" data-accent={accent || undefined}>
+    <Flex asChild direction="column" justify="between" gap="3" p="4" className="hub-tile" data-accent={accent || undefined}>
       <a href={to}>
         <Flex justify="between" align="start" gap="3">
-          <Text size="4" weight="bold">
+          <Text size="3" weight="bold">
             {label}
           </Text>
           <ArrowRightIcon aria-hidden />
@@ -26,7 +26,7 @@ function Tile({ label, value, detail, to, accent }) {
           <Text as="div" weight="bold" className="hub-tile-number hub-pin-glyph">
             {value}
           </Text>
-          <Text as="div" size="3" className="hub-pin-glyph-small">
+          <Text as="div" size="2" className="hub-pin-glyph-small">
             {detail}
           </Text>
         </Box>
@@ -66,7 +66,7 @@ export function Overview() {
           : "Everything the design team has in flight, in one place."}
       </PageHeader>
 
-      <Masonry>
+      <Grid columns={{ initial: "2", md: "4" }} gap="4">
         <Tile
           label="Waiting on you"
           value={waiting.length}
@@ -82,7 +82,7 @@ export function Overview() {
           detail={`${core.heuristics.length} heuristics, ${core.organisms.length} organisms, ${tools.length} tools`}
           to={href("core", "heuristics")}
         />
-      </Masonry>
+      </Grid>
 
       <Flex direction="column" gap="4">
         <SectionHead title="In flight" to={href("prototypes")} link="All prototypes" />

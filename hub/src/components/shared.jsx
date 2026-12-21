@@ -314,14 +314,19 @@ export function Pin({ href: to, external, media, overlay, corner, title, level =
       <LinkTag {...linkProps} className="hub-pin-link" aria-label={label} tabIndex={to ? undefined : 0}>
         <Box position="relative" className="hub-pin-media" data-tone={t}>
           {media}
-          <Flex align="center" px="5" className="hub-pin-caption">
-            <Heading as={level} size="4" weight="bold" className="hub-pin-title" truncate>
+          <Flex direction="column" justify="center" gap="1" px="4" className="hub-pin-caption">
+            <Heading as={level} size="3" weight="bold" className="hub-pin-title" truncate>
               {title}
             </Heading>
+            {meta && (
+              <Text size="1" color="gray" truncate>
+                {meta}
+              </Text>
+            )}
           </Flex>
           {more && (
-            <Flex direction="column" justify="end" gap="2" p="5" className="hub-pin-more">
-              <Heading as="p" size="4" weight="bold">
+            <Flex direction="column" justify="end" gap="2" p="4" className="hub-pin-more">
+              <Heading as="p" size="3" weight="bold">
                 {title}
               </Heading>
               {meta && (
@@ -354,10 +359,10 @@ export function Pin({ href: to, external, media, overlay, corner, title, level =
 }
 
 /** An even grid of big pins: every card the same width and tile shape. Passes each pin its place, for the tone rhythm. */
-export function Masonry({ children, min = "380px" }) {
+export function Masonry({ children, min = "240px" }) {
   let i = 0;
   return (
-    <Grid columns={`repeat(auto-fill, minmax(min(${min}, 100%), 1fr))`} gapX="5" gapY="7">
+    <Grid columns={`repeat(auto-fill, minmax(min(${min}, 100%), 1fr))`} gap="4">
       {Children.map(children, (c) => (isValidElement(c) && typeof c.type === "function" ? cloneElement(c, { index: i++ }) : c))}
     </Grid>
   );
@@ -366,7 +371,7 @@ export function Masonry({ children, min = "380px" }) {
 /** Big type on a tile, for pins that have no picture (a ticket number, a rule id). Fills the tile. */
 export function PinGlyph({ big, small, icon }) {
   return (
-    <Flex direction="column" justify="center" p="5" height="100%" className="hub-pin-glyph-wrap">
+    <Flex direction="column" justify="center" p="4" height="100%" className="hub-pin-glyph-wrap">
       <Flex align="end" justify="between" gap="3">
         <Box minWidth="0">
           <Text as="div" weight="bold" className="hub-pin-glyph">

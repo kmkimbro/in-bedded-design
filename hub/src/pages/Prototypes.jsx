@@ -11,7 +11,6 @@ import {
   Flex,
   Grid,
   Heading,
-  Inset,
   Link,
   ScrollArea,
   SegmentedControl,
@@ -69,43 +68,6 @@ const SORTS = [
   { value: "newest", label: "Newest" },
   { value: "name", label: "Name" },
 ];
-
-/** The top of a prototype card: a screenshot when project.md names one, else a gray wash (accent when it waits on someone). */
-function Cover({ p, tall }) {
-  return (
-    <Box
-      position="relative"
-      height={tall ? "calc(var(--space-9) * 3)" : "calc(var(--space-9) * 1.75)"}
-      className="hub-cover"
-      data-accent-color={isWaiting(p) ? undefined : "gray"}
-    >
-      {p.cover ? (
-        <img src={p.cover} alt="" className="hub-cover-image" />
-      ) : (
-        <Flex position="absolute" bottom="0" left="0" p="3" gap="1" aria-hidden>
-          {p.concepts.map((c) => (
-            <Avatar
-              key={c.concept}
-              size="2"
-              variant="soft"
-              color={c.status === "picked" ? undefined : "gray"}
-              highContrast
-              fallback={c.concept.toUpperCase()}
-            />
-          ))}
-        </Flex>
-      )}
-      <Flex position="absolute" top="0" right="0" p="3" gap="1">
-        {p.sample && (
-          <Badge color="gray" variant="surface" highContrast>
-            Sample
-          </Badge>
-        )}
-        <PhaseBadge phase={p.phase} />
-      </Flex>
-    </Box>
-  );
-}
 
 /** A prototype as a pin: its screen on a tile, phase over the top, name and status underneath. */
 export function PrototypeCard({ p, level = "h2", index }) {
@@ -387,12 +349,9 @@ export function PrototypeDetail({ slug }) {
 
       <Card size="3">
         <Flex direction="column" gap="5">
-          <Inset side="top" pb="current">
-            <Cover p={p} tall />
-          </Inset>
           <Flex justify="between" align="start" gap="4" wrap="wrap">
             <Box>
-              <Heading as="h1" size="8">
+              <Heading as="h1" size="7">
                 {p.name}
               </Heading>
               <Flex gap="3" mt="2" align="center" wrap="wrap">
