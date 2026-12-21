@@ -296,11 +296,11 @@
   outline: 2px solid var(--focus-8);
   outline-offset: 3px;
 }
-/* The tile: one shape for every pin (4:3), flat colour, no border. */
+/* The tile: one shape for every pin (3:2), flat colour, no border. */
 .hub-pin-media {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
-  border-radius: var(--radius-5);
+  border-radius: var(--radius-4);
   transition:
     transform var(--duration-3) var(--ease-out),
     box-shadow var(--duration-3) var(--ease-out);
@@ -332,6 +332,8 @@ a.hub-pin-link:hover .hub-pin-media {
   right: 0;
   bottom: 0;
   height: var(--space-9);
+  background-color: var(--color-panel-solid);
+  box-shadow: inset 0 1px 0 var(--gray-a4);
 }
 .hub-pin-glyph-wrap {
   padding-bottom: var(--space-9);
@@ -356,27 +358,27 @@ a.hub-pin-link:hover .hub-pin-media {
 }
 /* Big type: scales with the card, set in the display size of the type scale. */
 .hub-pin-glyph {
-  font-size: clamp(var(--font-size-8), 9cqi, var(--font-size-9));
-  letter-spacing: var(--letter-spacing-9);
+  font-size: clamp(var(--font-size-6), 8cqi, var(--font-size-8));
+  letter-spacing: var(--letter-spacing-8);
   line-height: 1;
 }
 .hub-pin-media {
   container-type: inline-size;
 }
 .hub-pin-glyph-icon svg {
-  width: var(--space-7);
-  height: var(--space-7);
+  width: var(--space-5);
+  height: var(--space-5);
   opacity: 0.75;
 }
 .hub-pin-glyph-small {
   opacity: 0.8;
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
 }
 /* A screen shot on its tile, like a product shot on a coloured ground. Every shot is the same size: it fills the
    space between the badges and the caption, cropped from the top. */
 .hub-pin-shot {
   position: absolute;
-  inset: calc(var(--space-8) + var(--space-3)) var(--space-6) var(--space-9);
+  inset: var(--space-8) var(--space-5) calc(var(--space-9) + var(--space-3));
 }
 .hub-pin-shot img {
   display: block;
@@ -394,11 +396,11 @@ a.hub-pin-link:hover .hub-pin-media {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-8) var(--space-5) var(--space-9);
+  padding: var(--space-7) var(--space-4) var(--space-9);
 }
 .hub-pin-live {
   pointer-events: none;
-  zoom: 0.62;
+  zoom: 0.5;
   width: 100%;
 }
 /* The white (panel) sheet a live component sits on, like a screen shot on a coloured ground. */
@@ -423,9 +425,9 @@ a.hub-pin-link:hover .hub-pin-media {
 /* Tonal stat tiles on the Overview. */
 /* Same shape and size as a pin's tile, so the Overview reads as one even grid. */
 .hub-tile {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   container-type: inline-size;
-  border-radius: var(--radius-5);
+  border-radius: var(--radius-4);
   background-color: var(--gray-a3);
   color: inherit;
   text-decoration: none;
