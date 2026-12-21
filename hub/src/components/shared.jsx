@@ -229,10 +229,11 @@ export function Frontmatter({ data, skip = [] }) {
 }
 
 /** The page's h1, with an optional line under it and actions on the right. */
-export function PageHeader({ title, children, eyebrow, actions }) {
+export function PageHeader({ title, children, eyebrow, actions, icon }) {
+  // The page's title as one big bento card: the node this page is on the branch map.
   return (
-    <Flex justify="between" align="end" gap="4" wrap="wrap">
-      <Flex direction="column" gap="2">
+    <Flex justify="between" align="stretch" gap="5" p={{ initial: "4", md: "5" }} wrap="wrap" className="hub-card hub-title-card">
+      <Flex direction="column" justify="end" gap="2" flexBasis="0" flexGrow="1" minWidth="0">
         {eyebrow && (
           <Text size="2" weight="medium" color="gray">
             {eyebrow}
@@ -247,9 +248,18 @@ export function PageHeader({ title, children, eyebrow, actions }) {
           </Text>
         )}
       </Flex>
-      {actions && (
-        <Flex gap="2" align="center">
-          {actions}
+      {(icon || actions) && (
+        <Flex direction="column" justify="between" align="end" gap="4">
+          {icon && (
+            <Box className="hub-pin-art" aria-hidden>
+              {icon}
+            </Box>
+          )}
+          {actions && (
+            <Flex gap="2" align="center" wrap="wrap" justify="end">
+              {actions}
+            </Flex>
+          )}
         </Flex>
       )}
     </Flex>

@@ -2,9 +2,10 @@ import { Badge, Box, Button, Flex, Grid, Heading, Tabs, Text } from "@radix-ui/t
 import {
   ColorWheelIcon,
   ComponentInstanceIcon,
+  GearIcon,
   ImageIcon,
-  PlusIcon,
   MixIcon,
+  PlusIcon,
   TextIcon,
   TokensIcon,
 } from "@radix-ui/react-icons";
@@ -101,7 +102,7 @@ export function Tools() {
   const { tools, repo } = useHub();
   return (
     <Flex direction="column" gap="4">
-      <PageHeader title="Tools">Internal apps. People open them here, and agents call them from the command line.</PageHeader>
+      <PageHeader title="Tools" icon={<GearIcon />}>Internal apps. People open them here, and agents call them from the command line.</PageHeader>
       {tools.length === 0 ? (
         <EmptyState
           icon={<MixIcon />}
