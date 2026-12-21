@@ -371,6 +371,15 @@ export function loadCore(config) {
       confidence: d.confidence || "",
       sources: d.sources || [],
     })),
+    // The icon library (Radix Icons), as the embedded Icon Restyler serves it.
+    iconCount: (() => {
+      try {
+        const lib = JSON.parse(read(path.join(HERE, "..", "public", "tools", "icon-restyler", "icons.json")) || "{}").radix || [];
+        return Array.isArray(lib) ? lib.length : Object.keys(lib).length;
+      } catch {
+        return 0;
+      }
+    })(),
     designSystem: {
       docs: listMd(designSystem).map((f) => ({
         file: rel(f),

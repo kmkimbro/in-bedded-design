@@ -1,5 +1,15 @@
 import { Badge, Box, Flex, Heading, Link, Text } from "@radix-ui/themes";
-import { ArrowRightIcon, ImageIcon, LayersIcon } from "@radix-ui/react-icons";
+import {
+  ArrowRightIcon,
+  BlendingModeIcon,
+  CheckboxIcon,
+  ComponentInstanceIcon,
+  LayersIcon,
+  MagnifyingGlassIcon,
+  PaperPlaneIcon,
+  PersonIcon,
+  StarIcon,
+} from "@radix-ui/react-icons";
 import { CORE_SECTIONS } from "../components/BranchNav.jsx";
 import { EmptyState } from "../components/organisms.jsx";
 import { Command, Masonry, PageHeader, Pin, PinGlyph, useHub } from "../components/shared.jsx";
@@ -29,6 +39,17 @@ function SectionHead({ title, to, link }) {
   );
 }
 
+// A picture per Roots section, in the middle of its card.
+const ROOT_ICON = {
+  "design-system": <BlendingModeIcon />,
+  organisms: <ComponentInstanceIcon />,
+  icons: <StarIcon />,
+  heuristics: <CheckboxIcon />,
+  personas: <PersonIcon />,
+  journeys: <PaperPlaneIcon />,
+  research: <MagnifyingGlassIcon />,
+};
+
 // One line per Roots section, for its quick link on the Overview.
 const ROOT_DETAIL = {
   "design-system": "Radix components, live",
@@ -45,7 +66,7 @@ export function Overview() {
   const active = projects.filter((p) => p.phase !== "done");
   const waiting = active.filter(isWaiting);
   const prs = work.items.filter((i) => i.kind === "pr").length;
-  const rootCount = (id) => (id === "icons" ? null : id === "design-system" ? core.designSystem?.components.length || 0 : (core[id] || []).length);
+  const rootCount = (id) => (id === "icons" ? core.iconCount || 0 : id === "design-system" ? core.designSystem?.components.length || 0 : (core[id] || []).length);
   const sample = projects.some((p) => p.sample);
   // Waiting first, then furthest along.
   const feed = [...active].sort((a, b) => Number(isWaiting(b)) - Number(isWaiting(a)) || b.phaseIndex - a.phaseIndex);
@@ -113,7 +134,8 @@ export function Overview() {
               key={id}
               href={href("core", id)}
               title={label}
-              media={<PinGlyph big={rootCount(id) ?? <ImageIcon aria-hidden />} small={ROOT_DETAIL[id]} />}
+              art={ROOT_ICON[id]}
+              media={<PinGlyph big={rootCount(id)} small={ROOT_DETAIL[id]} />}
             />
           ))}
         </Masonry>

@@ -300,12 +300,12 @@ const TONES = ["gray"];
 
 /**
  * A pin: every card in the hub. One 3:2 tile, one layout (the Overview stat card's): the title and an arrow on top,
- * the picture or live component in the middle, and at the foot the big value (for PinGlyph media), the badges and one
+ * the picture, live component or a big icon (art) in the middle, and at the foot the big value (for PinGlyph media), the badges and one
  * line of detail. Meta and description also appear over the tile on hover or focus.
  * The tile is plain gray, or the accent tint when it needs attention.
  * Composed from Radix layout and text; tiles and hover are tokens in hub.css.
  */
-export function Pin({ href: to, external, media, overlay, corner, title, level = "h3", meta, description, children, accent = false, tone, index = 0, label }) {
+export function Pin({ href: to, external, media, art, overlay, corner, title, level = "h3", meta, description, children, accent = false, tone, index = 0, label }) {
   const LinkTag = to ? "a" : "div";
   const linkProps = to ? { href: to, ...(external ? { target: "_blank", rel: "noreferrer" } : {}) } : {};
   const t = accent ? "accent" : tone || TONES[index % TONES.length];
@@ -329,6 +329,11 @@ export function Pin({ href: to, external, media, overlay, corner, title, level =
             <Box position="relative" flexGrow="1" minHeight="0">
               {media}
             </Box>
+          )}
+          {art && (
+            <Flex flexGrow="1" align="center" justify="center" minHeight="0" className="hub-pin-art" aria-hidden>
+              {art}
+            </Flex>
           )}
           <Box minWidth="0">
             {glyph && (
