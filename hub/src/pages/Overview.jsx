@@ -1,7 +1,7 @@
 import { Badge, Box, Flex, Heading, Link, Text } from "@radix-ui/themes";
 import { ArrowRightIcon, LayersIcon } from "@radix-ui/react-icons";
 import { EmptyState } from "../components/organisms.jsx";
-import { Command, Masonry, PageHeader, useHub } from "../components/shared.jsx";
+import { Command, Masonry, PageHeader, Pin, PinGlyph, useHub } from "../components/shared.jsx";
 import { href, isWaiting } from "../lib.js";
 import { PrototypeCard } from "./Prototypes.jsx";
 import { WorkPin } from "./Work.jsx";
@@ -13,26 +13,7 @@ function greeting() {
 
 /** A big-number tile. The one that needs you is inverted, its number in the accent. */
 function Tile({ label, value, detail, to, accent }) {
-  return (
-    <Flex asChild direction="column" justify="between" gap="3" p="4" className="hub-tile" data-accent={accent || undefined}>
-      <a href={to}>
-        <Flex justify="between" align="start" gap="3">
-          <Text size="3" weight="bold">
-            {label}
-          </Text>
-          <ArrowRightIcon aria-hidden />
-        </Flex>
-        <Box>
-          <Text as="div" weight="bold" className="hub-tile-number hub-pin-glyph">
-            {value}
-          </Text>
-          <Text as="div" size="2" className="hub-pin-glyph-small">
-            {detail}
-          </Text>
-        </Box>
-      </a>
-    </Flex>
-  );
+  return <Pin href={to} title={label} accent={accent} media={<PinGlyph big={value} small={detail} />} />;
 }
 
 function SectionHead({ title, to, link }) {

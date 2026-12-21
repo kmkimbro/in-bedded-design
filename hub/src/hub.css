@@ -314,8 +314,18 @@
   color: var(--accent-12);
 }
 .hub-pin-media[data-tone="accent"] {
-  background-color: var(--accent-9);
-  color: var(--accent-contrast);
+  background-color: var(--accent-a4);
+  color: var(--accent-12);
+}
+.hub-pin-media[data-tone="accent"] .hub-pin-glyph {
+  color: var(--accent-9);
+}
+/* The detail line at a pin's foot, like the Overview stat card's. */
+.hub-pin-sub {
+  opacity: 0.8;
+}
+.hub-pin-arrow {
+  line-height: 0;
 }
 .hub-pin-media[data-tone="ink"] {
   background-color: var(--gray-12);
@@ -326,18 +336,6 @@ a.hub-pin-link:hover .hub-pin-media {
   box-shadow: var(--shadow-5);
 }
 /* The title sits on the tile's foot. */
-.hub-pin-caption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--space-9);
-  background-color: var(--color-panel-solid);
-  box-shadow: inset 0 1px 0 var(--gray-a4);
-}
-.hub-pin-glyph-wrap {
-  padding-bottom: var(--space-9);
-}
 /* More about the pin, over the tile on hover or keyboard focus. */
 .hub-pin-more {
   position: absolute;
@@ -358,27 +356,18 @@ a.hub-pin-link:hover .hub-pin-media {
 }
 /* Big type: scales with the card, set in the display size of the type scale. */
 .hub-pin-glyph {
-  font-size: clamp(var(--font-size-6), 8cqi, var(--font-size-8));
+  font-size: var(--font-size-7);
   letter-spacing: var(--letter-spacing-8);
   line-height: 1;
 }
 .hub-pin-media {
   container-type: inline-size;
 }
-.hub-pin-glyph-icon svg {
-  width: var(--space-5);
-  height: var(--space-5);
-  opacity: 0.75;
-}
-.hub-pin-glyph-small {
-  opacity: 0.8;
-  margin-top: var(--space-1);
-}
 /* A screen shot on its tile, like a product shot on a coloured ground. Every shot is the same size: it fills the
    space between the badges and the caption, cropped from the top. */
 .hub-pin-shot {
   position: absolute;
-  inset: var(--space-8) var(--space-5) calc(var(--space-9) + var(--space-3));
+  inset: 0;
 }
 .hub-pin-shot img {
   display: block;
@@ -396,7 +385,7 @@ a.hub-pin-link:hover .hub-pin-media {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-7) var(--space-4) var(--space-9);
+  padding: 0;
 }
 .hub-pin-live {
   pointer-events: none;
@@ -532,4 +521,9 @@ a.hub-pin-link:hover .hub-pin-media {
   margin-left: 0;
   margin-right: auto;
   width: calc(var(--space-9) * 4.5);
+}
+/* An icon as a pin's big value (Add a tool): the size of the big type. */
+.hub-pin-glyph svg {
+  width: 1em;
+  height: 1em;
 }

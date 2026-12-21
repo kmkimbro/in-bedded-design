@@ -1,9 +1,7 @@
-import { Avatar, Badge, Box, Button, Card, Code, Flex, Grid, Heading, Inset, Tabs, Text } from "@radix-ui/themes";
+import { Badge, Box, Button, Flex, Grid, Heading, Tabs, Text } from "@radix-ui/themes";
 import {
   ColorWheelIcon,
   ComponentInstanceIcon,
-  ExternalLinkIcon,
-  GitHubLogoIcon,
   ImageIcon,
   PlusIcon,
   MixIcon,
@@ -11,7 +9,7 @@ import {
   TokensIcon,
 } from "@radix-ui/react-icons";
 import { EmptyState } from "../components/organisms.jsx";
-import { Command, ExternalLink, Masonry, PageHeader, Pin, PinGlyph, useHub } from "../components/shared.jsx";
+import { Command, Masonry, PageHeader, Pin, PinGlyph, useHub } from "../components/shared.jsx";
 import { href } from "../lib.js";
 
 const TOOL_ICONS = { icons: ComponentInstanceIcon, color: ColorWheelIcon, tokens: TokensIcon, text: TextIcon, image: ImageIcon };
@@ -41,31 +39,7 @@ function ToolCard({ tool }) {
       title={tool.name}
       meta={tool.repo}
       description={tool.description}
-    >
-      <Flex direction="column" gap="4">
-        <Flex gap="2" wrap="wrap">
-          {tool.embed?.route && (
-            <Button asChild variant="soft" highContrast>
-              <a href={href(...tool.embed.route.split("/"))}>Open in the hub</a>
-            </Button>
-          )}
-          {openUrl && !tool.embed && (
-            <Button asChild variant="soft" highContrast>
-              <a href={openUrl} target="_blank" rel="noreferrer">
-                {tool.url ? "Open" : "Open locally"} <ExternalLinkIcon aria-hidden />
-              </a>
-            </Button>
-          )}
-          {tool.repo && (
-            <Button asChild variant="outline" highContrast color="gray">
-              <a href={`https://github.com/${tool.repo}`} target="_blank" rel="noreferrer">
-                <GitHubLogoIcon aria-hidden /> Repo
-              </a>
-            </Button>
-          )}
-        </Flex>
-      </Flex>
-    </Pin>
+    />
   );
 }
 
@@ -150,27 +124,14 @@ export function Tools() {
           {tools.map((t) => (
             <ToolCard key={t.id} tool={t} />
           ))}
-          <Box className="hub-add-card" p="5" mt="0">
-            <Flex direction="column" align="center" justify="center" gap="3" height="100%">
-              <Avatar size="4" variant="soft" color="gray" highContrast fallback={<PlusIcon />} aria-hidden />
-              <Heading as="h2" size="4">
-                Add a tool
-              </Heading>
-              <Text size="2" color="gray" align="center">
-                Any internal app: an entry in <Code highContrast>hub/tools.json</Code> puts it here, and a command in{" "}
-                <Code highContrast>hub/scripts/tool.mjs</Code> lets agents use it.
-              </Text>
-              {repo?.url ? (
-                <Button asChild variant="soft" highContrast>
-                  <a href={`${repo.url}/blob/${repo.branch}/hub/README.md#adding-a-tool`} target="_blank" rel="noreferrer">
-                    How to add a tool <ExternalLinkIcon aria-hidden />
-                  </a>
-                </Button>
-              ) : (
-                <Command>hub/tools.json</Command>
-              )}
-            </Flex>
-          </Box>
+          <Pin
+            href={repo?.url ? `${repo.url}/blob/${repo.branch}/hub/README.md#adding-a-tool` : undefined}
+            external
+            level="h2"
+            title="Add a tool"
+            media={<PinGlyph big={<PlusIcon aria-hidden />} small="An entry in hub/tools.json puts it here" />}
+            description="Any internal app: an entry in hub/tools.json puts it here, and a command in hub/scripts/tool.mjs lets agents use it."
+          />
         </Masonry>
       )}
       {tools.length > 0 && (
