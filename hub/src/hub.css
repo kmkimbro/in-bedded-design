@@ -538,3 +538,9 @@ a.hub-pin-link:hover .hub-pin-media {
   background-color: var(--accent-a3);
   color: var(--accent-11);
 }
+/* An empty board column: a dashed slot the size of a card. */
+.hub-board-empty {
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-4);
+  border: 1px dashed var(--gray-a6);
+}
