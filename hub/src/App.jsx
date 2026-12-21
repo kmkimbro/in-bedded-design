@@ -221,7 +221,12 @@ export function App() {
               </aside>
             </Box>
 
-            <Box position={{ initial: "static", md: "sticky" }} top="var(--space-4)" width={{ initial: "auto", md: "calc(var(--space-9) * 4)" }}>
+            <Box
+              position={{ initial: "static", md: "sticky" }}
+              top="var(--space-4)"
+              width={{ initial: "auto", md: "calc(var(--space-9) * 4)" }}
+              height={{ md: "calc(100vh - var(--space-4) * 2)" }}
+            >
               <Tiles data={data} route={route} />
             </Box>
 

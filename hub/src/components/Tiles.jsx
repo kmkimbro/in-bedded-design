@@ -31,14 +31,16 @@ export function Tiles({ data, route }) {
     { id: "tools", label: "Tools", value: data.tools.length, icon: <GearIcon />, to: href("tools"), on: section === "tools" },
   ];
   return (
-    <Grid columns={{ initial: "3", md: "2" }} gap="3" asChild>
+    <Grid columns={{ initial: "3", md: "2" }} rows={{ md: "3" }} height={{ md: "100%" }} gap="3" asChild>
       <nav aria-label="Overview">
         {tiles.map((t) => (
           <Flex
             key={t.id}
             asChild
             direction="column"
-            justify="between"
+            align="center"
+            justify="center"
+            gap="3"
             p="3"
             className="hub-tile"
             data-active={t.on || undefined}
@@ -48,11 +50,11 @@ export function Tiles({ data, route }) {
               <Box className="hub-tile-glyph" aria-hidden>
                 {t.icon}
               </Box>
-              <Box>
-                <Text as="div" size="6" weight="bold" className="hub-big">
+              <Box maxWidth="100%">
+                <Text as="div" size="7" weight="bold" align="center" className="hub-big">
                   {t.value}
                 </Text>
-                <Text as="div" size="1" weight="medium" truncate>
+                <Text as="div" size="2" weight="medium" align="center" color="gray" highContrast truncate>
                   {t.label}
                 </Text>
               </Box>

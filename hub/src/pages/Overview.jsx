@@ -1,4 +1,4 @@
-import { Badge, Box, Button, Flex, Grid, Heading, Link, Text } from "@radix-ui/themes";
+import { Badge, Box, Button, Flex, Grid, Heading, Link, Text, VisuallyHidden } from "@radix-ui/themes";
 import {
   ArrowRightIcon,
   ArrowTopRightIcon,
@@ -6,13 +6,8 @@ import {
   MixIcon,
   TargetIcon,
 } from "@radix-ui/react-icons";
-import { IconTile, PageHeader, useHub } from "../components/shared.jsx";
+import { IconTile, useHub } from "../components/shared.jsx";
 import { PHASES, PHASE_LABEL, cap, href, isWaiting } from "../lib.js";
-
-function greeting() {
-  const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-}
 
 /** A bento card: a white panel on the canvas. As a link, it lifts on hover. */
 function BentoCard({ to, children, className = "", ...props }) {
@@ -234,30 +229,12 @@ export function Overview() {
   const waiting = active.filter(isWaiting);
   const hero = waiting[0] || [...active].sort((a, b) => b.phaseIndex - a.phaseIndex)[0];
   const upNext = (roadmap?.items || []).filter((it) => !it.tracked || /^no\b/i.test(it.tracked));
-  const today = new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 
   return (
     <Flex direction="column" gap="5">
-      <PageHeader
-        eyebrow={greeting()}
-        title={title || "Canopy"}
-        actions={
-          <>
-            <Badge size="3" variant="surface" color="gray" highContrast radius="full">
-              {today}
-            </Badge>
-            <Button asChild size="3" radius="full" highContrast>
-              <a href={href("roadmap")}>
-                Start a prototype <ArrowRightIcon aria-hidden />
-              </a>
-            </Button>
-          </>
-        }
-      >
-        {waiting.length
-          ? `${waiting.length} ${waiting.length === 1 ? "prototype is" : "prototypes are"} waiting on you. Everything else is moving on its own.`
-          : "Everything the design team has in flight, in one place."}
-      </PageHeader>
+      <VisuallyHidden>
+        <h1>{title || "Canopy"}</h1>
+      </VisuallyHidden>
 
       <Grid columns={{ initial: "1", md: "12" }} gap="4">
         <Box gridColumn={{ md: "span 7" }}>
