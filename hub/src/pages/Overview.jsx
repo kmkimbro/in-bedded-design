@@ -1,13 +1,19 @@
-import { Badge, Box, Button, Flex, Grid, Heading, Link, Text, VisuallyHidden } from "@radix-ui/themes";
+import { Badge, Box, Button, Flex, Grid, Heading, Link, Text } from "@radix-ui/themes";
 import {
   ArrowRightIcon,
   ArrowTopRightIcon,
+  HomeIcon,
   LayersIcon,
   MixIcon,
   TargetIcon,
 } from "@radix-ui/react-icons";
-import { IconTile, useHub } from "../components/shared.jsx";
+import { IconTile, PageHeader, useHub } from "../components/shared.jsx";
 import { PHASES, PHASE_LABEL, cap, href, isWaiting } from "../lib.js";
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
 
 /** A bento card: a white panel on the canvas. As a link, it lifts on hover. */
 function BentoCard({ to, children, className = "", ...props }) {
@@ -37,7 +43,7 @@ function CardHead({ icon, title, sub, to, link = "See all" }) {
         </Box>
       </Flex>
       {to && (
-        <Button asChild size="1" variant="surface" color="gray" highContrast radius="full">
+        <Button asChild size="1" variant="soft" color="gray" highContrast radius="full">
           <a href={to}>{link}</a>
         </Button>
       )}
@@ -232,9 +238,11 @@ export function Overview() {
 
   return (
     <Flex direction="column" gap="5">
-      <VisuallyHidden>
-        <h1>{title || "Canopy"}</h1>
-      </VisuallyHidden>
+      <PageHeader eyebrow={greeting()} title={title || "Canopy"} icon={<HomeIcon />}>
+        {waiting.length
+          ? `${waiting.length} ${waiting.length === 1 ? "prototype is" : "prototypes are"} waiting on you. Everything else is moving on its own.`
+          : "Everything the design team has in flight, in one place."}
+      </PageHeader>
 
       <Grid columns={{ initial: "1", md: "12" }} gap="4">
         <Box gridColumn={{ md: "span 7" }}>

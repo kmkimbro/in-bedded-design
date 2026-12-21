@@ -104,7 +104,7 @@ export function Work() {
       ))}
 
       {ticketsTool && !work.sources.includes(ticketsTool) && (
-        <Callout.Root color="gray" variant="surface" highContrast>
+        <Callout.Root color="gray" variant="soft" highContrast>
           <Callout.Text>
             Your pipeline files tickets in {sourceName(ticketsTool)}, and this list shows {work.sources.map(sourceName).join(" and ")}. To include them, add{" "}
             <Code highContrast>{ticketsTool}</Code> to <Code highContrast>hub.work.sources</Code> in <Code highContrast>design-system.config.yaml</Code>.

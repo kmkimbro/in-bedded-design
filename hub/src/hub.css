@@ -101,13 +101,13 @@
   --color-panel-solid: var(--gray-3);
 }
 
-/* A page's title card: the big node at the top of the stage, filled with the accent wash like the Overview hero. */
+/* A page's title card: the big node at the top of the stage. Neutral, like the other cards. */
 .hub-title-card.hub-card {
   height: auto;
-  background-color: var(--accent-3);
 }
 .hub-title-card .hub-pin-art > svg {
-  background-color: var(--accent-a4);
+  background-color: var(--gray-a3);
+  color: var(--gray-12);
 }
 
 @keyframes hub-drop-in {

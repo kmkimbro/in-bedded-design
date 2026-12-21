@@ -126,7 +126,7 @@ export function FilterBar({ search, onSearch, searchLabel, searchId, options, ac
 function SearchInput({ id, value, onChange, maxWidth = "360px" }) {
   return (
     <Box flexGrow="1" minWidth="220px" maxWidth={maxWidth}>
-      <TextField.Root id={id} type="search" value={value} onChange={(e) => onChange(e.target.value)}>
+      <TextField.Root id={id} type="search" variant="soft" color="gray" value={value} onChange={(e) => onChange(e.target.value)}>
         <TextField.Slot>
           <MagnifyingGlassIcon aria-hidden />
         </TextField.Slot>
