@@ -1,10 +1,10 @@
 import { Badge, Box, Flex, Heading, Link, Text } from "@radix-ui/themes";
-import { ArrowRightIcon, LayersIcon } from "@radix-ui/react-icons";
+import { ArrowRightIcon, ImageIcon, LayersIcon } from "@radix-ui/react-icons";
+import { CORE_SECTIONS } from "../components/BranchNav.jsx";
 import { EmptyState } from "../components/organisms.jsx";
 import { Command, Masonry, PageHeader, Pin, PinGlyph, useHub } from "../components/shared.jsx";
 import { href, isWaiting } from "../lib.js";
 import { PrototypeCard } from "./Prototypes.jsx";
-import { WorkPin } from "./Work.jsx";
 
 function greeting() {
   const h = new Date().getHours();
@@ -29,12 +29,23 @@ function SectionHead({ title, to, link }) {
   );
 }
 
+// One line per Roots section, for its quick link on the Overview.
+const ROOT_DETAIL = {
+  "design-system": "Radix components, live",
+  organisms: "Components with rules",
+  icons: "Copy, edit, save back",
+  heuristics: "UX rules, pass or fail",
+  personas: "Who we build for",
+  journeys: "How they get a job done",
+  research: "Findings from calls",
+};
+
 export function Overview() {
-  const { projects, work, tools, core, title } = useHub();
+  const { projects, work, core, roadmap, title } = useHub();
   const active = projects.filter((p) => p.phase !== "done");
   const waiting = active.filter(isWaiting);
   const prs = work.items.filter((i) => i.kind === "pr").length;
-  const rules = core.heuristics.length + core.organisms.reduce((n, o) => n + o.rules.length, 0);
+  const rootCount = (id) => (id === "icons" ? null : id === "design-system" ? core.designSystem?.components.length || 0 : (core[id] || []).length);
   const sample = projects.some((p) => p.sample);
   // Waiting first, then furthest along.
   const feed = [...active].sort((a, b) => Number(isWaiting(b)) - Number(isWaiting(a)) || b.phaseIndex - a.phaseIndex);
@@ -58,10 +69,10 @@ export function Overview() {
         <Tile label="In flight" value={active.length} detail="Prototypes in the pipeline" to={href("prototypes")} />
         <Tile label="Open work" value={work.items.length} detail={`${prs} pull requests, ${work.items.length - prs} tickets`} to={href("work")} />
         <Tile
-          label="Roots rules"
-          value={rules}
-          detail={`${core.heuristics.length} heuristics, ${core.organisms.length} organisms, ${tools.length} tools`}
-          to={href("core", "heuristics")}
+          label="Roadmap"
+          value={roadmap?.items?.length || 0}
+          detail="Problems worth a prototype"
+          to={href("roadmap")}
         />
       </Masonry>
 
@@ -94,16 +105,19 @@ export function Overview() {
         )}
       </Flex>
 
-      {work.items.length > 0 && (
-        <Flex direction="column" gap="4">
-          <SectionHead title="Latest work" to={href("work")} link="All work" />
-          <Masonry>
-            {work.items.slice(0, 4).map((i) => (
-              <WorkPin key={i.url} item={i} level="h3" />
-            ))}
-          </Masonry>
-        </Flex>
-      )}
+      <Flex direction="column" gap="4">
+        <SectionHead title="Roots" to={href("core")} link="All of Roots" />
+        <Masonry>
+          {CORE_SECTIONS.map(([id, label]) => (
+            <Pin
+              key={id}
+              href={href("core", id)}
+              title={label}
+              media={<PinGlyph big={rootCount(id) ?? <ImageIcon aria-hidden />} small={ROOT_DETAIL[id]} />}
+            />
+          ))}
+        </Masonry>
+      </Flex>
     </Flex>
   );
 }

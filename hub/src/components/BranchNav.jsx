@@ -101,7 +101,7 @@ function Plain({ to, active, icon: Icon, label, count, countLabel }) {
   );
 }
 
-const CORE_SECTIONS = [
+export const CORE_SECTIONS = [
   ["design-system", "Design system"],
   ["organisms", "Organisms"],
   ["icons", "Icons"],
