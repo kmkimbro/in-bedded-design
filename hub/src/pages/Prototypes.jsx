@@ -388,7 +388,7 @@ export function PrototypeDetail({ slug }) {
                 <Button
                   asChild
                   size="3"
-                  variant="outline"
+                  variant="soft"
                   color="gray"
                   highContrast
                 >
