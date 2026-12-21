@@ -20,10 +20,6 @@ function greeting() {
 }
 
 /** A big-number tile. The one that needs you is inverted, its number in the accent. */
-function Tile({ label, value, detail, to, accent }) {
-  return <Pin href={to} title={label} accent={accent} media={<PinGlyph big={value} small={detail} />} />;
-}
-
 function SectionHead({ title, to, link }) {
   return (
     <Flex justify="between" align="baseline" gap="3">
@@ -131,10 +127,9 @@ function PhaseBoard({ projects, upNext }) {
 }
 
 export function Overview() {
-  const { projects, work, core, roadmap, title } = useHub();
+  const { projects, core, roadmap, title } = useHub();
   const active = projects.filter((p) => p.phase !== "done");
   const waiting = active.filter(isWaiting);
-  const prs = work.items.filter((i) => i.kind === "pr").length;
   const rootCount = (id) => (id === "icons" ? core.iconCount || 0 : id === "design-system" ? core.designSystem?.components.length || 0 : (core[id] || []).length);
   const sample = projects.some((p) => p.sample);
   // Waiting first, then furthest along.
@@ -148,24 +143,6 @@ export function Overview() {
           ? `${waiting.length} ${waiting.length === 1 ? "prototype is" : "prototypes are"} waiting on someone. Everything else is moving on its own.`
           : "Everything the design team has in flight, in one place."}
       </PageHeader>
-
-      <Masonry>
-        <Tile
-          label="Waiting on you"
-          value={waiting.length}
-          detail={waiting.length ? "Prototypes stopped at a gate" : "Nothing is blocked"}
-          to={href("prototypes")}
-          accent={waiting.length > 0}
-        />
-        <Tile label="In flight" value={active.length} detail="Prototypes in the pipeline" to={href("prototypes")} />
-        <Tile label="Open work" value={work.items.length} detail={`${prs} pull requests, ${work.items.length - prs} tickets`} to={href("work")} />
-        <Tile
-          label="Roadmap"
-          value={roadmap?.items?.length || 0}
-          detail="Problems worth a prototype"
-          to={href("roadmap")}
-        />
-      </Masonry>
 
       <Flex direction="column" gap="4">
         <SectionHead title="What we're working on" to={href("prototypes")} link="All prototypes" />
