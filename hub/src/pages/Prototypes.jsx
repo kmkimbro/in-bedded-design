@@ -5,7 +5,6 @@ import {
   Box,
   Button,
   Callout,
-  Card,
   Code,
   DataList,
   Flex,
@@ -230,7 +229,7 @@ export function Prototypes({ phase }) {
     return (
       <Flex direction="column" gap="5">
         {header}
-        <Card size="3">
+        <Box p="5" className="hub-card hub-panel">
           <EmptyState
             level="h2"
             icon={<LayersIcon />}
@@ -250,7 +249,7 @@ export function Prototypes({ phase }) {
               </Command>
             }
           />
-        </Card>
+        </Box>
       </Flex>
     );
   }
@@ -305,7 +304,7 @@ export function Prototypes({ phase }) {
 /** A titled card for one part of a page. */
 function Panel({ title, icon, children }) {
   return (
-    <Card size="3">
+    <Box p="5" className="hub-card hub-panel">
       <Flex direction="column" gap="4">
         <Flex align="center" gap="3">
           <IconTile icon={icon} size="2" />
@@ -315,7 +314,7 @@ function Panel({ title, icon, children }) {
         </Flex>
         {children}
       </Flex>
-    </Card>
+    </Box>
   );
 }
 
@@ -348,7 +347,7 @@ export function PrototypeDetail({ slug }) {
         <ArrowLeftIcon aria-hidden /> All prototypes
       </Link>
 
-      <Card size="3">
+      <Box p="5" className="hub-card hub-panel">
         <Flex direction="column" gap="5">
           <Flex justify="between" align="start" gap="4" wrap="wrap">
             <Box>
@@ -401,7 +400,7 @@ export function PrototypeDetail({ slug }) {
           </Flex>
           <PhaseStepper phase={p.phase} labels />
         </Flex>
-      </Card>
+      </Box>
 
       {
         <Callout.Root
@@ -694,20 +693,20 @@ export function PrototypeDetail({ slug }) {
           )}
           {p.discovery?.brief && (
             <Tabs.Content value="brief">
-              <Card size="3">
+              <Box p="5" className="hub-card hub-panel">
                 <Markdown file={`${p.folder}/brief.md`}>
                   {p.discovery.brief}
                 </Markdown>
-              </Card>
+              </Box>
             </Tabs.Content>
           )}
           {p.discovery?.states && (
             <Tabs.Content value="states">
-              <Card size="3">
+              <Box p="5" className="hub-card hub-panel">
                 <Markdown file={`${p.folder}/states.md`}>
                   {p.discovery.states}
                 </Markdown>
-              </Card>
+              </Box>
             </Tabs.Content>
           )}
         </Box>

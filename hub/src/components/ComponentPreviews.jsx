@@ -126,7 +126,7 @@ export const PREVIEWS = {
       <Badge variant="soft" color="gray" highContrast>
         Test
       </Badge>
-      <Badge variant="outline" color="gray" highContrast>
+      <Badge variant="soft" color="gray" highContrast>
         Draft
       </Badge>
     </Flex>
@@ -135,11 +135,11 @@ export const PREVIEWS = {
   Box: () => <Fill>Box</Fill>,
   Button: () => (
     <Flex gap="2" wrap="wrap" justify="center">
-      <Button variant="soft" highContrast>
-        Soft
+      <Button variant="solid" highContrast>
+        Solid
       </Button>
-      <Button variant="outline" color="gray" highContrast>
-        Outline
+      <Button variant="soft" color="gray" highContrast>
+        Soft
       </Button>
       <Button variant="ghost" color="gray" highContrast>
         Ghost
@@ -155,7 +155,7 @@ export const PREVIEWS = {
     </Callout.Root>
   ),
   Card: () => (
-    <Card size="1">
+    <Card size="1" variant="ghost">
       <Text as="div" size="2" weight="bold">
         Card title
       </Text>
@@ -167,7 +167,7 @@ export const PREVIEWS = {
   Checkbox: () => (
     <Text as="label" size="2">
       <Flex gap="2" align="center">
-        <Checkbox defaultChecked highContrast /> Remember me
+        <Checkbox variant="soft" defaultChecked highContrast /> Remember me
       </Flex>
     </Text>
   ),
@@ -178,7 +178,7 @@ export const PREVIEWS = {
     </CheckboxCards.Root>
   ),
   CheckboxGroup: () => (
-    <CheckboxGroup.Root defaultValue={["1"]} size="2" highContrast>
+    <CheckboxGroup.Root variant="soft" defaultValue={["1"]} size="2" highContrast>
       <CheckboxGroup.Item value="1">Discovery</CheckboxGroup.Item>
       <CheckboxGroup.Item value="2">Exploration</CheckboxGroup.Item>
     </CheckboxGroup.Root>
@@ -236,7 +236,7 @@ export const PREVIEWS = {
         <Dialog.Description size="2" mb="3">
           This is a preview dialog.
         </Dialog.Description>
-        <TextField.Root defaultValue="Kellee" aria-label="Name" />
+        <TextField.Root variant="soft" color="gray" defaultValue="Kellee" aria-label="Name" />
         <Flex gap="3" mt="4" justify="end">
           <Dialog.Close>
             <Button variant="soft" color="gray" highContrast>
@@ -307,7 +307,7 @@ export const PREVIEWS = {
       <IconButton variant="soft" highContrast aria-label="Star">
         <StarIcon />
       </IconButton>
-      <IconButton variant="outline" color="gray" highContrast aria-label="Search">
+      <IconButton variant="soft" color="gray" highContrast aria-label="Search">
         <MagnifyingGlassIcon />
       </IconButton>
       <IconButton variant="ghost" color="gray" highContrast aria-label="Bookmark">
@@ -317,7 +317,7 @@ export const PREVIEWS = {
   ),
   Inset: () => (
     <Box width="160px">
-      <Card size="1">
+      <Card size="1" variant="ghost">
         <Inset side="top" pb="current">
           <Box height="48px" className="hub-fill" />
         </Inset>
@@ -343,7 +343,7 @@ export const PREVIEWS = {
         </Button>
       </Popover.Trigger>
       <Popover.Content size="1" width="260px">
-        <TextArea placeholder="Write a comment…" aria-label="Comment" />
+        <TextArea variant="soft" color="gray" placeholder="Write a comment…" aria-label="Comment" />
       </Popover.Content>
     </Popover.Root>
   ),
@@ -361,12 +361,12 @@ export const PREVIEWS = {
     <Flex gap="3">
       <Text as="label" size="2">
         <Flex gap="2" align="center">
-          <Radio name="preview-radio" value="1" defaultChecked highContrast /> Grid
+          <Radio variant="soft" name="preview-radio" value="1" defaultChecked highContrast /> Grid
         </Flex>
       </Text>
       <Text as="label" size="2">
         <Flex gap="2" align="center">
-          <Radio name="preview-radio" value="2" highContrast /> Board
+          <Radio variant="soft" name="preview-radio" value="2" highContrast /> Board
         </Flex>
       </Text>
     </Flex>
@@ -378,7 +378,7 @@ export const PREVIEWS = {
     </RadioCards.Root>
   ),
   RadioGroup: () => (
-    <RadioGroup.Root defaultValue="1" size="2" highContrast aria-label="Density">
+    <RadioGroup.Root variant="soft" defaultValue="1" size="2" highContrast aria-label="Density">
       <RadioGroup.Item value="1">Comfortable</RadioGroup.Item>
       <RadioGroup.Item value="2">Compact</RadioGroup.Item>
     </RadioGroup.Root>
@@ -413,7 +413,7 @@ export const PREVIEWS = {
   ),
   Select: () => (
     <Select.Root defaultValue="test">
-      <Select.Trigger aria-label="Phase" />
+      <Select.Trigger variant="soft" color="gray" aria-label="Phase" />
       <Select.Content>
         <Select.Item value="discovery">Discovery</Select.Item>
         <Select.Item value="test">Test</Select.Item>
@@ -439,7 +439,7 @@ export const PREVIEWS = {
   ),
   Slider: () => (
     <Box width="180px">
-      <Slider defaultValue={[40]} aria-label="Volume" />
+      <Slider variant="soft" defaultValue={[40]} aria-label="Volume" />
     </Box>
   ),
   Spinner: () => (
@@ -459,18 +459,18 @@ export const PREVIEWS = {
     <Flex direction="column" gap="2">
       <Text as="label" size="2">
         <Flex gap="2" align="center">
-          <Switch defaultChecked highContrast /> Notifications
+          <Switch variant="soft" defaultChecked highContrast /> Notifications
         </Flex>
       </Text>
       <Text as="label" size="2">
         <Flex gap="2" align="center">
-          <Switch highContrast /> Weekly digest
+          <Switch variant="soft" highContrast /> Weekly digest
         </Flex>
       </Text>
     </Flex>
   ),
   Table: () => (
-    <Table.Root size="1" variant="surface">
+    <Table.Root size="1" variant="ghost">
       <Table.Header>
         <Table.Row>
           <Table.ColumnHeaderCell>Name</Table.ColumnHeaderCell>
@@ -527,11 +527,11 @@ export const PREVIEWS = {
   ),
   TextArea: () => (
     <Box width="200px">
-      <TextArea placeholder="Leave a note…" aria-label="Note" />
+      <TextArea variant="soft" color="gray" placeholder="Leave a note…" aria-label="Note" />
     </Box>
   ),
   TextField: () => (
-    <TextField.Root placeholder="Search…" aria-label="Search">
+    <TextField.Root variant="soft" color="gray" placeholder="Search…" aria-label="Search">
       <TextField.Slot>
         <MagnifyingGlassIcon />
       </TextField.Slot>

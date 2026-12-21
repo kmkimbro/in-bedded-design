@@ -168,7 +168,7 @@ export function Work() {
               ))}
             </Masonry>
           ) : (
-            <Table.Root variant="surface" size="3">
+            <Table.Root variant="ghost" size="3">
               <Table.Header>
                 <Table.Row>
                   <Table.ColumnHeaderCell>Title</Table.ColumnHeaderCell>
@@ -201,12 +201,12 @@ export function Work() {
                           {KIND_LABEL[i.kind] || i.kind}
                         </Badge>
                         {i.draft && (
-                          <Badge variant="outline" color="gray" highContrast>
+                          <Badge variant="soft" color="gray" highContrast>
                             Draft
                           </Badge>
                         )}
                         {i.kind === "ticket" && i.state && (
-                          <Badge variant="outline" color="gray" highContrast>
+                          <Badge variant="soft" color="gray" highContrast>
                             {i.state}
                           </Badge>
                         )}

@@ -186,7 +186,7 @@ export function Markdown({ children, file }) {
     ),
     table: ({ children }) => (
       <Box overflowX="auto">
-        <Table.Root size="1" variant="surface">
+        <Table.Root size="1" variant="ghost">
           {children}
         </Table.Root>
       </Box>

@@ -101,6 +101,12 @@
   --color-panel-solid: var(--gray-3);
 }
 
+/* A panel: a filled card that holds content instead of linking somewhere (DS-04, in place of Radix Card's bordered variants). */
+.hub-panel.hub-card {
+  height: auto;
+  overflow: visible;
+}
+
 /* A page's title card: the big node at the top of the stage. Neutral, like the other cards. */
 .hub-title-card.hub-card {
   height: auto;
@@ -519,11 +525,6 @@ a.hub-pin-link:hover .hub-pin-media {
 .hub-pin-link:focus-visible .hub-pin-more {
   opacity: 1;
 }
-.hub-pin-overlay .rt-Badge.rt-variant-soft {
-  background-color: var(--color-panel-solid);
-  color: var(--gray-12);
-  box-shadow: var(--shadow-2);
-}
 /* Big type: scales with the card, set in the display size of the type scale. */
 .hub-pin-glyph {
   font-size: var(--font-size-7);
@@ -562,16 +563,15 @@ a.hub-pin-link:hover .hub-pin-media {
   zoom: 0.5;
   width: 100%;
 }
-/* The white (panel) sheet a live component sits on, like a screen shot on a coloured ground. */
+/* The sheet a live component sits on: a plain fill one step off the card, no shadow or border (DS-04). */
 .hub-pin-panel {
   max-width: 100%;
   max-height: 100%;
   overflow: hidden;
   padding: var(--space-5);
   border-radius: var(--radius-4);
-  background-color: var(--color-panel-solid);
+  background-color: var(--color-background);
   color: var(--gray-12);
-  box-shadow: var(--shadow-4);
 }
 .hub-clamp-2 {
   display: -webkit-box;

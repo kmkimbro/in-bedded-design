@@ -3,9 +3,7 @@ import {
   Badge,
   Box,
   Button,
-  Card,
   Code,
-  DataList,
   Flex,
   Grid,
   Heading,
@@ -85,7 +83,7 @@ const INTRO = {
   journeys: "The stages each persona goes through to get a job done.",
   research: "Findings from customer calls, each with its sources.",
   "design-system":
-    "Radix Themes: the theme, the guides and every component, live.",
+    "Radix Themes: the guides and every component, live.",
   icons:
     "Every Radix icon in the design system. Copy one, edit it, and save it back as a new icon.",
   updates:
@@ -287,7 +285,7 @@ function Collection({ section, slug }) {
         <Link href={href("core", section)} size="2" weight="medium">
           <ArrowLeftIcon aria-hidden /> All {NOUN[section]}
         </Link>
-        <Card size="4">
+        <Box p="6" className="hub-card hub-panel">
           <Flex direction="column" gap="4">
             <Flex justify="between" align="start" gap="3" wrap="wrap">
               <Flex align="center" gap="2" wrap="wrap">
@@ -327,7 +325,7 @@ function Collection({ section, slug }) {
             />
             <Markdown file={selected.file}>{selected.body}</Markdown>
           </Flex>
-        </Card>
+        </Box>
       </Flex>
     );
   }
@@ -403,7 +401,7 @@ function Collection({ section, slug }) {
 }
 
 function DesignSystem({ slug }) {
-  const { core, theme, repo } = useHub();
+  const { core, repo } = useHub();
   const ds = core.designSystem;
   const [view, setView] = useState(
     slug && slug !== "components" ? "docs" : "components",
@@ -419,27 +417,6 @@ function DesignSystem({ slug }) {
 
   return (
     <Flex direction="column" gap="4">
-      <Card>
-        <Flex direction="column" gap="2">
-          <Text size="2" weight="medium">
-            Theme (set once, on the root)
-          </Text>
-          <DataList.Root
-            size="1"
-            orientation={{ initial: "vertical", sm: "horizontal" }}
-          >
-            {Object.entries(theme).map(([k, v]) => (
-              <DataList.Item key={k}>
-                <DataList.Label minWidth="140px">{k}</DataList.Label>
-                <DataList.Value>
-                  <Code highContrast>{String(v)}</Code>
-                </DataList.Value>
-              </DataList.Item>
-            ))}
-          </DataList.Root>
-        </Flex>
-      </Card>
-
       <SegmentedControl.Root value={view} onValueChange={setView}>
         <SegmentedControl.Item value="docs">Guides</SegmentedControl.Item>
         <SegmentedControl.Item value="components">
@@ -463,9 +440,9 @@ function DesignSystem({ slug }) {
             ))}
           </Flex>
           {doc && (
-            <Card size="3">
+            <Box p="5" className="hub-card hub-panel">
               <Markdown file={doc.file}>{doc.body}</Markdown>
-            </Card>
+            </Box>
           )}
         </Grid>
       ) : (
