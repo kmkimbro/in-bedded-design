@@ -2,18 +2,10 @@ import { Badge, Box, Button, Flex, Grid, Heading, Link, Text } from "@radix-ui/t
 import {
   ArrowRightIcon,
   ArrowTopRightIcon,
-  BlendingModeIcon,
-  CheckboxIcon,
-  ComponentInstanceIcon,
   LayersIcon,
-  MagnifyingGlassIcon,
   MixIcon,
-  PaperPlaneIcon,
-  PersonIcon,
-  StarIcon,
   TargetIcon,
 } from "@radix-ui/react-icons";
-import { CORE_SECTIONS } from "../components/BranchNav.jsx";
 import { IconTile, PageHeader, useHub } from "../components/shared.jsx";
 import { PHASES, PHASE_LABEL, cap, href, isWaiting } from "../lib.js";
 
@@ -21,17 +13,6 @@ function greeting() {
   const h = new Date().getHours();
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
-
-// A picture and one line per Roots section, for its tile on the Overview.
-const ROOT_ICON = {
-  "design-system": <BlendingModeIcon />,
-  organisms: <ComponentInstanceIcon />,
-  icons: <StarIcon />,
-  heuristics: <CheckboxIcon />,
-  personas: <PersonIcon />,
-  journeys: <PaperPlaneIcon />,
-  research: <MagnifyingGlassIcon />,
-};
 
 /** A bento card: a white panel on the canvas. As a link, it lifts on hover. */
 function BentoCard({ to, children, className = "", ...props }) {
@@ -66,38 +47,6 @@ function CardHead({ icon, title, sub, to, link = "See all" }) {
         </Button>
       )}
     </Flex>
-  );
-}
-
-/** A small metric card: icon, label and a status badge, then the number and one line under it. */
-function Metric({ icon, label, value, unit, note, badge, to }) {
-  return (
-    <BentoCard to={to} justify="between">
-      <Flex align="center" justify="between" gap="2">
-        <Flex align="center" gap="2" minWidth="0">
-          <IconTile icon={icon} size="2" />
-          <Text size="2" weight="medium" truncate>
-            {label}
-          </Text>
-        </Flex>
-        {badge}
-      </Flex>
-      <Box>
-        <Flex align="baseline" gap="1">
-          <Text size="8" weight="bold" className="hub-big">
-            {value}
-          </Text>
-          {unit && (
-            <Text size="2" color="gray">
-              {unit}
-            </Text>
-          )}
-        </Flex>
-        <Text as="p" size="1" color="gray" mt="1" truncate>
-          {note}
-        </Text>
-      </Box>
-    </BentoCard>
   );
 }
 
@@ -279,40 +228,12 @@ function UpNext({ items }) {
   );
 }
 
-/** Roots as one card of quick links: an icon, the count and the name of each section. */
-function Roots({ count }) {
-  return (
-    <BentoCard gap="4">
-      <CardHead icon={<BlendingModeIcon />} title="Roots" sub="What every build follows and every audit checks" to={href("core")} link="Open Roots" />
-      <Grid columns={{ initial: "2", sm: "4", md: "7" }} gap="3">
-        {CORE_SECTIONS.map(([id, label]) => (
-          <Flex key={id} asChild direction="column" align="center" gap="2" p="3" className="hub-board-item">
-            <a href={href("core", id)}>
-              <Box className="hub-pin-art" aria-hidden>
-                {ROOT_ICON[id]}
-              </Box>
-              <Text size="5" weight="bold">
-                {count(id)}
-              </Text>
-              <Text size="1" color="gray" align="center">
-                {label}
-              </Text>
-            </a>
-          </Flex>
-        ))}
-      </Grid>
-    </BentoCard>
-  );
-}
-
 export function Overview() {
-  const { projects, work, core, roadmap, title } = useHub();
+  const { projects, roadmap, title } = useHub();
   const active = projects.filter((p) => p.phase !== "done");
   const waiting = active.filter(isWaiting);
   const hero = waiting[0] || [...active].sort((a, b) => b.phaseIndex - a.phaseIndex)[0];
-  const prs = work.items.filter((i) => i.kind === "pr").length;
   const upNext = (roadmap?.items || []).filter((it) => !it.tracked || /^no\b/i.test(it.tracked));
-  const rootCount = (id) => (id === "icons" ? core.iconCount || 0 : id === "design-system" ? core.designSystem?.components.length || 0 : (core[id] || []).length);
   const today = new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 
   return (
@@ -339,36 +260,14 @@ export function Overview() {
       </PageHeader>
 
       <Grid columns={{ initial: "1", md: "12" }} gap="4">
-        <Box gridColumn={{ md: "span 5" }} gridRow={{ md: "span 2" }}>
+        <Box gridColumn={{ md: "span 7" }}>
           <Hero p={hero} />
         </Box>
-        <Grid gridColumn={{ md: "span 7" }} columns={{ initial: "1", sm: "3" }} gap="4">
-          <Metric
-            icon={<LayersIcon />}
-            label="In flight"
-            value={active.length}
-            unit="prototypes"
-            note={`${waiting.length} waiting on you`}
-            badge={
-              waiting.length > 0 && (
-                <Badge variant="soft" highContrast radius="full">
-                  Needs you
-                </Badge>
-              )
-            }
-            to={href("prototypes")}
-          />
-          <Metric icon={<ComponentInstanceIcon />} label="Open work" value={work.items.length} unit="open" note={`${prs} pull requests`} to={href("work")} />
-          <Metric icon={<MixIcon />} label="Roadmap" value={upNext.length} unit="to start" note={`${roadmap?.items?.length || 0} problems found`} to={href("roadmap")} />
-        </Grid>
-        <Box gridColumn={{ md: "span 7" }}>
+        <Box gridColumn={{ md: "span 5" }}>
           <UpNext items={upNext} />
         </Box>
         <Box gridColumn={{ md: "span 12" }}>
           <Board projects={active} upNext={upNext} />
-        </Box>
-        <Box gridColumn={{ md: "span 12" }}>
-          <Roots count={rootCount} />
         </Box>
       </Grid>
     </Flex>
