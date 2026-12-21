@@ -39,7 +39,7 @@ export function ConceptCard({ p, c }) {
         )
       }
       overlay={<ConceptBadges c={c} />}
-      meta={c.embed ? "Opens here, clickable" : "Not bundled yet: run npm run prototypes in hub/"}
+      meta={c.embed ? undefined : "Not bundled into Canopy yet"}
       description={c.direction}
     />
   );

@@ -21,7 +21,7 @@ import {
   Tooltip,
   VisuallyHidden,
 } from "@radix-ui/themes";
-import { CheckCircledIcon, CheckIcon, CircleIcon, CopyIcon, CrossCircledIcon } from "@radix-ui/react-icons";
+import { ArrowRightIcon, CheckCircledIcon, CheckIcon, CircleIcon, CopyIcon, CrossCircledIcon, ExternalLinkIcon } from "@radix-ui/react-icons";
 import { PHASES, PHASE_LABEL, SEVERITY_COLOR, cap } from "../lib.js";
 
 export const HubData = createContext(null);
@@ -299,55 +299,71 @@ export const focusById = (id) => requestAnimationFrame(() => document.getElement
 const TONES = ["gray"];
 
 /**
- * A pin: a big, even card. Every pin is the same 4:3 tile: a picture, live component or big type on top, the title on
- * the tile's foot, and its badges in the top corners. Meta and description appear over the tile on hover or focus.
- * The tile is plain gray, or the solid accent when it needs attention.
+ * A pin: every card in the hub. One 3:2 tile, one layout (the Overview stat card's): the title and an arrow on top,
+ * the picture or live component in the middle, and at the foot the big value (for PinGlyph media), the badges and one
+ * line of detail. Meta and description also appear over the tile on hover or focus.
+ * The tile is plain gray, or the accent tint when it needs attention.
  * Composed from Radix layout and text; tiles and hover are tokens in hub.css.
  */
 export function Pin({ href: to, external, media, overlay, corner, title, level = "h3", meta, description, children, accent = false, tone, index = 0, label }) {
   const LinkTag = to ? "a" : "div";
   const linkProps = to ? { href: to, ...(external ? { target: "_blank", rel: "noreferrer" } : {}) } : {};
   const t = accent ? "accent" : tone || TONES[index % TONES.length];
-  const more = meta || description;
+  const glyph = isValidElement(media) && media.type === PinGlyph ? media.props : null;
+  const line = glyph ? [glyph.small, meta].filter(Boolean).join(" · ") : meta;
   return (
     <Flex direction="column" className="hub-pin">
       <LinkTag {...linkProps} className="hub-pin-link" aria-label={label} tabIndex={to ? undefined : 0}>
-        <Box position="relative" className="hub-pin-media" data-tone={t}>
-          {media}
-          <Flex direction="column" justify="center" gap="1" px="4" className="hub-pin-caption">
-            <Heading as={level} size="3" weight="bold" className="hub-pin-title" truncate>
+        <Flex position="relative" direction="column" justify="between" gap="3" p="4" className="hub-pin-media" data-tone={t}>
+          <Flex justify="between" align="start" gap="3">
+            <Heading as={level} size="3" weight="bold" truncate>
               {title}
             </Heading>
-            {meta && (
-              <Text size="1" color="gray" truncate>
-                {meta}
-              </Text>
+            {to && (
+              <Box flexShrink="0" className="hub-pin-arrow">
+                {external ? <ExternalLinkIcon aria-hidden /> : <ArrowRightIcon aria-hidden />}
+              </Box>
             )}
           </Flex>
-          {more && (
+          {!glyph && media && (
+            <Box position="relative" flexGrow="1" minHeight="0">
+              {media}
+            </Box>
+          )}
+          <Box minWidth="0">
+            {glyph && (
+              <Text as="div" weight="bold" className="hub-pin-glyph">
+                {glyph.big}
+              </Text>
+            )}
+            <Flex align="center" gap="2" minWidth="0" mt={glyph ? "1" : "0"}>
+              {(overlay || corner) && (
+                <Flex gap="1" flexShrink="0" className="hub-pin-overlay">
+                  {overlay}
+                  {corner}
+                </Flex>
+              )}
+              {line && (
+                <Text size="2" className="hub-pin-sub" truncate>
+                  {line}
+                </Text>
+              )}
+            </Flex>
+          </Box>
+          {description && (
             <Flex direction="column" justify="end" gap="2" p="4" className="hub-pin-more">
               <Heading as="p" size="3" weight="bold">
                 {title}
               </Heading>
-              {meta && (
+              {line && (
                 <Text size="2" color="gray">
-                  {meta}
+                  {line}
                 </Text>
               )}
-              {description && <Text size="2">{description}</Text>}
+              <Text size="2">{description}</Text>
             </Flex>
           )}
-          {(overlay || corner) && (
-            <Flex position="absolute" top="0" left="0" right="0" p="4" gap="1" justify="between" align="start" className="hub-pin-badges">
-              <Flex gap="1" wrap="wrap" className="hub-pin-overlay">
-                {overlay}
-              </Flex>
-              <Flex gap="1" className="hub-pin-overlay">
-                {corner}
-              </Flex>
-            </Flex>
-          )}
-        </Box>
+        </Flex>
       </LinkTag>
       {children && (
         <Flex direction="column" gap="3" pt="3" px="1">
@@ -368,27 +384,7 @@ export function Masonry({ children, min = "240px" }) {
   );
 }
 
-/** Big type on a tile, for pins that have no picture (a ticket number, a rule id). Fills the tile. */
-export function PinGlyph({ big, small, icon }) {
-  return (
-    <Flex direction="column" justify="center" p="4" height="100%" className="hub-pin-glyph-wrap">
-      <Flex align="end" justify="between" gap="3">
-        <Box minWidth="0">
-          <Text as="div" weight="bold" className="hub-pin-glyph">
-            {big}
-          </Text>
-          {small && (
-            <Text as="div" size="3" className="hub-pin-glyph-small">
-              {small}
-            </Text>
-          )}
-        </Box>
-        {icon && (
-          <Text className="hub-pin-glyph-icon" aria-hidden>
-            {icon}
-          </Text>
-        )}
-      </Flex>
-    </Flex>
-  );
+/** Big type at a pin's foot, for pins that have no picture (a count, a ticket number, a rule id). Pin lays it out. */
+export function PinGlyph() {
+  return null;
 }
