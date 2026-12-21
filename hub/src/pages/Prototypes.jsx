@@ -125,7 +125,7 @@ export function PrototypeCard({ p, level = "h2", index }) {
 function Board({ list }) {
   return (
     <ScrollArea type="auto" scrollbars="horizontal">
-      <Grid columns="repeat(5, minmax(220px, 1fr))" gap="5" pb="3">
+      <Grid columns="repeat(5, minmax(240px, 1fr))" gap="4" pb="3">
         {PHASES.slice(0, 5).map((ph) => {
           const inPhase = list.filter((p) => p.phase === ph);
           return (

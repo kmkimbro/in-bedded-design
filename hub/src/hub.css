@@ -198,9 +198,9 @@
 
 /* The "Add a tool" card: a dashed outline marks it as a slot, not a tool. */
 .hub-add-card {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
   align-self: start;
-  border-radius: var(--radius-5);
+  border-radius: var(--radius-4);
   border: 1px dashed var(--gray-a7);
 }
 
@@ -425,7 +425,7 @@ a.hub-pin-link:hover .hub-pin-media {
 /* Tonal stat tiles on the Overview. */
 /* Same shape and size as a pin's tile, so the Overview reads as one even grid. */
 .hub-tile {
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 3 / 2;
   container-type: inline-size;
   border-radius: var(--radius-4);
   background-color: var(--gray-a3);
