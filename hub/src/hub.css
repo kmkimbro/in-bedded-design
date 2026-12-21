@@ -24,17 +24,99 @@
 
 /* ---------- App shell ---------- */
 
-/* One soft accent wash across the top of the page, as on radix-ui.com, behind the translucent panels. */
+/* Bento shell: a tinted canvas, and everything on it is a card, the sidebar included. */
 .hub-app {
-  background: radial-gradient(ellipse 90% 40% at 50% 0%, var(--accent-a3), transparent 70%), var(--color-background);
+  background-color: var(--gray-3);
+}
+:is(.dark, .dark-theme) .hub-app {
+  background-color: var(--color-background);
 }
 
 .hub-sidebar {
   position: sticky;
-  top: 0;
-  height: 100vh;
-  background-color: var(--color-panel-translucent);
-  box-shadow: inset -1px 0 0 var(--gray-a6);
+  top: var(--space-3);
+  height: calc(100vh - var(--space-3) * 2);
+  margin: var(--space-3) 0 var(--space-3) var(--space-3);
+  border-radius: var(--radius-5);
+  background-color: var(--color-panel-solid);
+  overflow-y: auto;
+}
+
+/* A bento card: a panel on the canvas, no border. Links lift a little on hover. */
+.hub-card {
+  position: relative;
+  height: 100%;
+  border-radius: var(--radius-5);
+  background-color: var(--color-panel-solid);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition:
+    transform var(--duration-3) var(--ease-out),
+    box-shadow var(--duration-3) var(--ease-out);
+}
+a.hub-card:hover {
+  transform: translateY(calc(var(--space-1) * -1));
+  box-shadow: var(--shadow-4);
+}
+a.hub-card:focus-visible,
+.hub-board-item:focus-visible,
+.hub-row:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: 2px;
+}
+.hub-big {
+  letter-spacing: var(--letter-spacing-8);
+  line-height: 1;
+}
+/* The hero: a screen filling a tall card, with chips floating over it. */
+.hub-hero {
+  min-height: calc(var(--space-9) * 6);
+  background-color: var(--accent-a3);
+}
+/* The screen sits framed on the tinted card, between the top chip and the foot bar. */
+.hub-hero-image {
+  position: absolute;
+  top: calc(var(--space-9) + var(--space-3));
+  left: var(--space-7);
+  right: var(--space-7);
+  bottom: calc(var(--space-9) * 1.75);
+  width: calc(100% - var(--space-7) * 2);
+  height: calc(100% - var(--space-9) * 2.75 - var(--space-3));
+  object-fit: cover;
+  object-position: top;
+  border-radius: var(--radius-4);
+  box-shadow: var(--shadow-5);
+}
+.hub-chip {
+  border-radius: var(--radius-4);
+  background-color: var(--color-panel-solid);
+  box-shadow: var(--shadow-3);
+}
+/* Small cards inside a card (board items, Roots tiles, list rows). */
+.hub-board-item,
+.hub-row {
+  border-radius: var(--radius-4);
+  background-color: var(--gray-a2);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--duration-1) var(--ease-out);
+}
+.hub-board-item:hover,
+.hub-row:hover {
+  background-color: var(--gray-a3);
+}
+.hub-board-item[data-waiting],
+.hub-row[data-first] {
+  background-color: var(--accent-a3);
+}
+.hub-board-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top;
+  border-radius: var(--radius-3);
 }
 
 .hub-brand {
@@ -300,13 +382,13 @@
 .hub-pin-media {
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  border-radius: var(--radius-4);
+  border-radius: var(--radius-5);
   transition:
     transform var(--duration-3) var(--ease-out),
     box-shadow var(--duration-3) var(--ease-out);
 }
 .hub-pin-media[data-tone="gray"] {
-  background-color: var(--gray-a3);
+  background-color: var(--color-panel-solid);
   color: var(--gray-12);
 }
 .hub-pin-media[data-tone="soft"] {
@@ -314,7 +396,7 @@
   color: var(--accent-12);
 }
 .hub-pin-media[data-tone="accent"] {
-  background-color: var(--accent-a4);
+  background-color: var(--accent-3);
   color: var(--accent-12);
 }
 .hub-pin-media[data-tone="accent"] .hub-pin-glyph {
@@ -540,7 +622,6 @@ a.hub-pin-link:hover .hub-pin-media {
 }
 /* An empty board column: a dashed slot the size of a card. */
 .hub-board-empty {
-  aspect-ratio: 3 / 2;
   border-radius: var(--radius-4);
   border: 1px dashed var(--gray-a6);
 }
