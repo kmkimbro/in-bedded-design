@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { Avatar, Box, Callout, Code, Container, Dialog, Flex, IconButton, Spinner, Text, Theme, Tooltip, VisuallyHidden } from "@radix-ui/themes";
 import {
+  BlendingModeIcon,
   CheckboxIcon,
+  GearIcon,
+  SpeakerLoudIcon,
   ComponentInstanceIcon,
   HamburgerMenuIcon,
   MoonIcon,
@@ -25,6 +28,17 @@ import { Marketing } from "./pages/Marketing.jsx";
 import { Tools } from "./pages/Tools.jsx";
 import { Core } from "./pages/Core.jsx";
 import { CoverScreen } from "./covers/SampleScreens.jsx";
+
+// The rail, in the branch map's order: Roots is main, then where new work comes from and where it goes.
+const RAIL = [
+  { id: "", label: "Overview", icon: HomeIcon },
+  { id: "core", label: "Roots", icon: BlendingModeIcon },
+  { id: "roadmap", label: "Roadmap", icon: MixIcon },
+  { id: "prototypes", label: "Prototypes", icon: LayersIcon },
+  { id: "work", label: "Work", icon: CheckboxIcon },
+  { id: "tools", label: "Tools", icon: GearIcon },
+  { id: "marketing", label: "Marketing", icon: SpeakerLoudIcon },
+];
 
 const SECTIONS = [
   { id: "", label: "Overview", icon: HomeIcon },
@@ -162,60 +176,72 @@ export function App() {
   return (
     <Theme {...THEME}>
       <HubData.Provider value={data}>
-        <Flex minHeight="100vh" className="hub-app">
-          {/* Sidebar, from md up */}
-          <Box asChild display={{ initial: "none", md: "block" }} flexShrink="0" width="248px" className="hub-sidebar">
-            <aside>
-              <Flex direction="column" gap="5" p="4" height="100%">
-                <Brand title={data?.title} />
-                <nav aria-label="Sections">
-                  <BranchNav route={route} data={data} />
-                </nav>
-                <Flex mt="auto" align="center" justify="between" gap="2">
-                  <Text size="1" color="gray">
-                    {updated ? `Updated ${updated}` : ""}
-                  </Text>
-                  <Flex gap="3" align="center">
-                    {themeToggle}
-                    {refresh}
+        <Box minHeight="100vh" className="hub-app">
+          {/* Top bar: the brand, and the controls on the right. The branch map opens from here at every size. */}
+          <Flex align="center" justify="between" gap="3" px={{ initial: "4", md: "5" }} py="3">
+            <Brand title={data?.title} />
+            <Flex gap="3" align="center">
+              <Box display={{ initial: "none", sm: "block" }}>
+                <Text size="1" color="gray">
+                  {updated ? `Updated ${updated}` : ""}
+                </Text>
+              </Box>
+              {themeToggle}
+              {refresh}
+              <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
+                <Tooltip content="Open the branch map">
+                  <Dialog.Trigger>
+                    <IconButton variant="soft" color="gray" highContrast radius="full" aria-label="Open the branch map">
+                      <HamburgerMenuIcon />
+                    </IconButton>
+                  </Dialog.Trigger>
+                </Tooltip>
+                <Dialog.Content align="start" maxWidth="85vw" className="hub-drawer" aria-describedby={undefined}>
+                  <VisuallyHidden>
+                    <Dialog.Title>Branch map</Dialog.Title>
+                  </VisuallyHidden>
+                  <Flex direction="column" gap="5">
+                    <Brand title={data?.title} />
+                    <nav aria-label="Branch map">
+                      <BranchNav route={route} data={data} />
+                    </nav>
                   </Flex>
-                </Flex>
+                </Dialog.Content>
+              </Dialog.Root>
+            </Flex>
+          </Flex>
+
+          {/* The rail: one icon per section, floating over the canvas, from md up. */}
+          <Box asChild display={{ initial: "none", md: "block" }} className="hub-dock">
+            <nav aria-label="Sections" data-radius="full">
+              <Flex direction="column" gap="2" p="2">
+                {RAIL.map((s) => {
+                  const active = section === s.id || (s.id === "core" && section === "icons");
+                  const Icon = s.icon;
+                  return (
+                    <Tooltip key={s.id} content={s.label} side="right">
+                      <IconButton
+                        asChild
+                        size="3"
+                        radius="full"
+                        variant={active ? "solid" : "ghost"}
+                        color={active ? undefined : "gray"}
+                        highContrast
+                        aria-label={s.label}
+                      >
+                        <a href={href(s.id)} aria-current={active ? "page" : undefined}>
+                          <Icon />
+                        </a>
+                      </IconButton>
+                    </Tooltip>
+                  );
+                })}
               </Flex>
-            </aside>
+            </nav>
           </Box>
 
-          <Box flexGrow="1" minWidth="0">
-            {/* Top bar, below md */}
-            <Box display={{ initial: "block", md: "none" }} px="4" pt="4">
-              <Flex align="center" justify="between">
-                <Brand title={data?.title} />
-                <Flex gap="3" align="center">
-                  {themeToggle}
-                  {refresh}
-                  <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
-                    <Dialog.Trigger>
-                      <IconButton variant="soft" color="gray" highContrast aria-label="Open the menu">
-                        <HamburgerMenuIcon />
-                      </IconButton>
-                    </Dialog.Trigger>
-                    <Dialog.Content align="start" maxWidth="85vw" className="hub-drawer" aria-describedby={undefined}>
-                      <VisuallyHidden>
-                        <Dialog.Title>Menu</Dialog.Title>
-                      </VisuallyHidden>
-                      <Flex direction="column" gap="5">
-                        <Brand title={data?.title} />
-                        <nav aria-label="Sections">
-                          <BranchNav route={route} data={data} />
-                        </nav>
-                      </Flex>
-                    </Dialog.Content>
-                  </Dialog.Root>
-                </Flex>
-              </Flex>
-
-            </Box>
-
-            <Box asChild px={full ? "0" : { initial: "4", md: "7" }} py={full ? "0" : { initial: "5", md: "7" }}>
+          <Box pl={{ md: "calc(var(--space-9) + var(--space-6))" }}>
+            <Box asChild px={full ? "0" : { initial: "4", md: "5" }} pt={full ? "0" : "3"} pb={full ? "0" : "7"}>
               <main>
                 <Container size="4" className={full ? "hub-full" : undefined}>
                   {status === "error" && (
@@ -244,7 +270,7 @@ export function App() {
               </main>
             </Box>
           </Box>
-        </Flex>
+        </Box>
       </HubData.Provider>
     </Theme>
   );

@@ -32,16 +32,21 @@
   background-color: var(--color-background);
 }
 
-.hub-sidebar {
-  position: sticky;
-  top: var(--space-3);
-  height: calc(100vh - var(--space-3) * 2);
-  margin: var(--space-3) 0 var(--space-3) var(--space-3);
-  border-radius: var(--radius-5);
+/* The rail: a floating pill of section icons, held at the left edge, centred in the window. */
+.hub-dock {
+  position: fixed;
+  z-index: 1;
+  left: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: var(--radius-full);
   background-color: var(--color-panel-solid);
-  overflow-y: auto;
+  box-shadow: var(--shadow-3);
 }
-
+/* Ghost icon buttons pull in with negative margins; in the dock each one keeps its full size. */
+.hub-dock .rt-IconButton {
+  margin: 0;
+}
 /* A bento card: a panel on the canvas, no border. Links lift a little on hover. */
 .hub-card {
   position: relative;
