@@ -19,10 +19,15 @@ import { PREVIEWS } from "../components/ComponentPreviews.jsx";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
+  BlendingModeIcon,
+  CheckboxIcon,
   ComponentInstanceIcon,
   MagnifyingGlassIcon,
+  PaperPlaneIcon,
   PersonIcon,
   ReaderIcon,
+  StarIcon,
+  UpdateIcon,
 } from "@radix-ui/react-icons";
 import { BulkEdit } from "../covers/SampleScreens.jsx";
 import { EmbeddedTool } from "./EmbeddedTool.jsx";
@@ -46,6 +51,18 @@ import {
   useHub,
 } from "../components/shared.jsx";
 import { cap, href, matches } from "../lib.js";
+
+// The picture on each section's title card, the same as its Overview tile and branch node.
+const SECTION_ICON = {
+  "design-system": <BlendingModeIcon />,
+  organisms: <ComponentInstanceIcon />,
+  icons: <StarIcon />,
+  heuristics: <CheckboxIcon />,
+  personas: <PersonIcon />,
+  journeys: <PaperPlaneIcon />,
+  research: <MagnifyingGlassIcon />,
+  updates: <UpdateIcon />,
+};
 
 const SECTIONS = [
   { id: "design-system", label: "Design system" },
@@ -534,7 +551,7 @@ export function Core({ section = "design-system", slug }) {
         : (core[id] || []).length;
   return (
     <Flex direction="column" gap="4">
-      <PageHeader eyebrow="Roots" title={current.label}>
+      <PageHeader eyebrow="Roots" title={current.label} icon={SECTION_ICON[current.id]}>
         {INTRO[current.id]}
       </PageHeader>
       {/* The sidebar lists the sections from md up; on small screens, where it's hidden, they're tabs. */}

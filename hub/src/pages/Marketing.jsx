@@ -7,7 +7,7 @@ import { PageHeader } from "../components/shared.jsx";
 export function Marketing() {
   return (
     <Flex direction="column" gap="5">
-      <PageHeader title="Marketing">Marketing work, from its own skill.</PageHeader>
+      <PageHeader title="Marketing" icon={<SpeakerLoudIcon />}>Marketing work, from its own skill.</PageHeader>
       <EmptyState level="h2" icon={<SpeakerLoudIcon />} title="Coming soon" why="The marketing skill isn't connected to Canopy yet. Its work will show up here when it is." />
     </Flex>
   );

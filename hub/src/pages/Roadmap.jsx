@@ -1,4 +1,5 @@
 import { Badge, Flex } from "@radix-ui/themes";
+import { MixIcon } from "@radix-ui/react-icons";
 import { EmptyState } from "../components/organisms.jsx";
 import { Command, Masonry, PageHeader, Pin, PinGlyph, useHub } from "../components/shared.jsx";
 import { cap } from "../lib.js";
@@ -13,7 +14,7 @@ export function Roadmap() {
   const items = roadmap?.items || [];
   return (
     <Flex direction="column" gap="5">
-      <PageHeader title="Roadmap">
+      <PageHeader title="Roadmap" icon={<MixIcon />}>
         Problems worth a new prototype, found in customer calls, Slack and Linear. Start one with /discovery.
         {roadmap?.date && ` From the sweep on ${roadmap.date}${roadmap.sources ? ` (${roadmap.sources.split(". ")[0].replace(/\.$/, "")})` : ""}.`}
       </PageHeader>

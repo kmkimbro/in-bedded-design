@@ -23,8 +23,8 @@ import {
 import {
   ArrowLeftIcon,
   ChatBubbleIcon,
-  CheckboxIcon,
   CheckCircledIcon,
+  CheckboxIcon,
   ClockIcon,
   ExternalLinkIcon,
   InfoCircledIcon,
@@ -190,6 +190,7 @@ export function Prototypes({ phase }) {
   const header = (
     <PageHeader
       eyebrow={phase ? "Prototypes" : undefined}
+      icon={<LayersIcon />}
       title={
         phase
           ? phase === "done"

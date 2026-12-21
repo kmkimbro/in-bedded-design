@@ -80,6 +80,7 @@ export function Work() {
     <Flex direction="column" gap="4">
       <PageHeader
         title="Work"
+        icon={<CheckboxIcon />}
         actions={
           work.items.length > 0 && (
             <SegmentedControl.Root value={view} onValueChange={setView} aria-label="View">
