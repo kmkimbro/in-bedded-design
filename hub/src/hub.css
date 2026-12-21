@@ -527,3 +527,14 @@ a.hub-pin-link:hover .hub-pin-media {
   width: 1em;
   height: 1em;
 }
+
+/* A big icon in the middle of a pin (Roots on the Overview): a soft disc, the icon in step-11 text. */
+.hub-pin-art > svg {
+  box-sizing: content-box;
+  width: var(--space-6);
+  height: var(--space-6);
+  padding: var(--space-4);
+  border-radius: 100%;
+  background-color: var(--accent-a3);
+  color: var(--accent-11);
+}
