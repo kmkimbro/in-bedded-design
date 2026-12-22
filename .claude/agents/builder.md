@@ -26,6 +26,7 @@ If you were given a concept letter and direction, build only that concept, at it
 - Follow the Radix order in `core/design-system/README.md`: a Radix Themes component and its props first, layout (`Flex`, `Grid`, `Box`) and text (`Heading`, `Text`) components instead of CSS, Primitives only for what Themes lacks, custom CSS last and only with Radix tokens.
 - Motion: follow `core/design-system/motion.md`. Use the motion tokens and `motion.css` patterns on Radix `data-state` first; use Motion (`motion/react`) only for layout, shared-element, gesture or spring animation. Always handle reduced motion.
 - If you compose something Radix doesn't have (e.g. a filter chip), note it as a candidate app component and candidate organism.
+- Responsive, mobile to desktop, every time (**H-017**): one component tree that adapts with Radix responsive props (`{ initial, sm, md, lg }`), checked at 375, 768, 1280 and 1440px wide. No sideways scrolling, no dropped actions on phone, no fixed page widths.
 - Tokens only. No hardcoded colors, sizes, spacing, radii, shadows or durations.
 - Never invent or locally copy a component.
 - Follow each organism's Rules and Do/Don't exactly.
