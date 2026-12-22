@@ -55,7 +55,7 @@ function CardHead({ icon, title, sub, to, link = "See all" }) {
 function Hero({ p }) {
   if (!p) {
     return (
-      <BentoCard justify="center" align="center" className="hub-hero">
+      <BentoCard justify="center" align="center" className="hub-hero" data-empty>
         <IconTile icon={<LayersIcon />} size="4" />
         <Heading as="h2" size="5">
           Nothing in flight
@@ -199,13 +199,15 @@ function Board({ projects, upNext }) {
 }
 
 /** Roadmap problems nobody has started, as a list like "top insights". */
-function UpNext({ items }) {
+function UpNext({ items, found = 0 }) {
   return (
     <BentoCard gap="3">
       <CardHead icon={<MixIcon />} title="Up next on the roadmap" to={href("roadmap")} />
       {items.length === 0 ? (
         <Text size="2" color="gray">
-          Every roadmap problem has a prototype. Run /roadmap for a new sweep.
+          {found
+            ? "Every roadmap problem has a prototype. Run /roadmap for a new sweep."
+            : "No roadmap yet. Run /roadmap to find problems in customer calls, Slack and Linear."}
         </Text>
       ) : (
         items.slice(0, 3).map((it, i) => (
@@ -249,7 +251,7 @@ export function Overview() {
           <Hero p={hero} />
         </Box>
         <Box gridColumn={{ md: "span 5" }}>
-          <UpNext items={upNext} />
+          <UpNext items={upNext} found={roadmap?.items?.length || 0} />
         </Box>
         <Box gridColumn={{ md: "span 12" }}>
           <Board projects={active} upNext={upNext} />
