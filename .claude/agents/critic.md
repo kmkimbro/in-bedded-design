@@ -21,6 +21,8 @@ The project folder and the config path.
 4. Across concepts:
    - **Are they really different?** If two make the same bet with different looks, say which and why. That's an automatic send-back.
    - **Is each one interesting (H-016)?** Check that `concepts/README.md` names the obvious answer. Any concept that is the obvious answer, or the obvious answer with a different layout, or that you'd have guessed from the problem title, is an automatic send-back. Name the assumption the builder should question instead.
+   - **Concept or iteration?** (`core/training/innovation.md`, H-016) Write each concept's mechanism in one line with no layout, naming, metaphor or visuals. If two lines say the same thing (for example "a screen that summarises the chat for the order"), they're iterations of one concept: send one back and point to an unused idea from the README's idea list.
+   - **Did the process happen?** `concepts/README.md` must have the problem statement, pain points, how might we questions, a list of ideas per question (with wild ones), and the evaluation against the journey. Missing steps are a send-back for the whole set.
    - Is there an obvious direction nobody tried?
 5. Decide per concept: **keep**, **send back** (with specific notes for the builder), or **drop** (with the reason).
 

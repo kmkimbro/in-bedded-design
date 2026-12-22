@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  AspectRatio,
   Badge,
   Box,
   Button,
@@ -17,6 +18,7 @@ import { PREVIEWS } from "../components/ComponentPreviews.jsx";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
+  BackpackIcon,
   BlendingModeIcon,
   CheckboxIcon,
   ComponentInstanceIcon,
@@ -59,6 +61,7 @@ const SECTION_ICON = {
   personas: <PersonIcon />,
   journeys: <PaperPlaneIcon />,
   research: <MagnifyingGlassIcon />,
+  training: <BackpackIcon />,
   updates: <UpdateIcon />,
 };
 
@@ -70,6 +73,7 @@ const SECTIONS = [
   { id: "personas", label: "Personas" },
   { id: "journeys", label: "Journeys" },
   { id: "research", label: "Research" },
+  { id: "training", label: "Training" },
   { id: "updates", label: "Roots updates" },
 ];
 
@@ -82,6 +86,8 @@ const INTRO = {
   personas: "Who we build for, with a source for every claim.",
   journeys: "The stages each persona goes through to get a job done.",
   research: "Findings from customer calls, each with its sources.",
+  training:
+    "How this team designs: lectures and talks, with their slides. Exploration follows the innovation process here.",
   "design-system":
     "Radix Themes: the guides and every component, live.",
   icons:
@@ -104,6 +110,7 @@ const NOUN = {
   personas: "personas",
   journeys: "journeys",
   research: "research findings",
+  training: "training",
 };
 
 const SECTION_ICONS = {
@@ -112,6 +119,7 @@ const SECTION_ICONS = {
   personas: <PersonIcon />,
   journeys: <ArrowRightIcon />,
   research: <MagnifyingGlassIcon />,
+  training: <BackpackIcon />,
 };
 
 const PROPOSAL_NOUN = { organism: "Organism", heuristic: "Heuristic", persona: "Persona", journey: "Journey", research: "Research" };
@@ -240,6 +248,8 @@ function itemMeta(section, item) {
         {item.rules.length} rules
       </Badge>,
     ];
+  if (section === "training")
+    return [[item.author, item.slides.length && `${item.slides.length} slides`].filter(Boolean).join(" · ")];
   if (section === "research")
     return [
       item.date,
@@ -259,6 +269,31 @@ function itemMeta(section, item) {
   ];
 }
 
+/** A talk's slides, in order. Each opens full size in a new tab. */
+function Slides({ slides }) {
+  return (
+    <Flex direction="column" gap="4" mt="4">
+      <Heading as="h2" size="5">
+        Slides
+      </Heading>
+      <Grid columns={{ initial: "1", sm: "2", lg: "3" }} gap="4">
+        {slides.map((src, n) => (
+          <Flex key={src} direction="column" gap="2" asChild>
+            <a href={src} target="_blank" rel="noreferrer" className="hub-slide">
+              <AspectRatio ratio={16 / 9}>
+                <img src={src} alt={`Slide ${n + 1}`} loading="lazy" className="hub-cover-image" />
+              </AspectRatio>
+              <Text size="1" color="gray" highContrast>
+                Slide {n + 1}
+              </Text>
+            </a>
+          </Flex>
+        ))}
+      </Grid>
+    </Flex>
+  );
+}
+
 function Collection({ section, slug }) {
   const { core, repo } = useHub();
   const [query, setQuery] = useState("");
@@ -274,7 +309,7 @@ function Collection({ section, slug }) {
         icon={<ReaderIcon />}
         title={`No ${NOUN[section]} yet`}
         why={`Nothing has been added to Roots' ${NOUN[section]}, so agents treat anything about them as a guess. Add the first one in Claude Code.`}
-        action={<Command>{ADD_COMMAND[section]}</Command>}
+        action={ADD_COMMAND[section] ? <Command>{ADD_COMMAND[section]}</Command> : <Code highContrast>core/{section}/</Code>}
       />
     );
   }
@@ -326,6 +361,7 @@ function Collection({ section, slug }) {
             <Markdown file={selected.file}>{selected.body}</Markdown>
           </Flex>
         </Box>
+        {selected.slides?.length > 0 && <Slides slides={selected.slides} />}
       </Flex>
     );
   }
@@ -367,7 +403,11 @@ function Collection({ section, slug }) {
                 href={href("core", section, i.slug)}
                 accent={i.severity === "blocking"}
                 media={
-                  Live ? (
+                  i.slides?.length ? (
+                    <Box className="hub-pin-shot">
+                      <img src={i.slides[0]} alt="" />
+                    </Box>
+                  ) : Live ? (
                     <Box className="hub-pin-stage" aria-hidden>
                       <Box className="hub-pin-panel hub-pin-live">
                         <Live />

@@ -371,6 +371,12 @@ export function loadCore(config) {
       confidence: d.confidence || "",
       sources: d.sources || [],
     })),
+    // Talks and lectures the team designs by. Slides are images in hub/public/<slides>/ (kept out of git).
+    training: loadMdCollection(p("training", "core/training"), (d, b) => {
+      const dir = d.slides ? path.join(HERE, "..", "public", d.slides) : null;
+      const slides = dir && isDir(dir) ? fs.readdirSync(dir).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort().map((f) => `${d.slides}/${f}`) : [];
+      return { title: d.title || firstHeading(b), type: d.format || "", author: d.author || "", slides };
+    }),
     // The icon library (Radix Icons), as the embedded Icon Restyler serves it.
     iconCount: (() => {
       try {

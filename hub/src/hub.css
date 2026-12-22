@@ -687,3 +687,23 @@ a.hub-pin-link:hover .hub-pin-media {
   border-radius: var(--radius-4);
   border: 1px dashed var(--gray-a6);
 }
+
+/* ---------- Training slides ---------- */
+.hub-slide {
+  color: inherit;
+  text-decoration: none;
+}
+.hub-slide .rt-AspectRatio,
+.hub-slide [data-radix-aspect-ratio-wrapper] > * {
+  border-radius: var(--radius-4);
+  overflow: hidden;
+  background-color: var(--gray-a3);
+}
+.hub-slide:hover img {
+  opacity: 0.9;
+}
+.hub-slide:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius-4);
+}
