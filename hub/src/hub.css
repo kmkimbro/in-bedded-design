@@ -1,0 +1,709 @@
+/*
+ * The hub's only custom CSS. Radix tokens only (CLAUDE.md §1, step 6 in core/design-system/README.md).
+ * Everything else is Radix Themes components and props.
+ */
+
+/* Code blocks in rendered CORE files: Radix has Code for inline code but no block. */
+/* Spacing, overflow, size and color are Box and Text props; these have no prop. */
+.hub-pre {
+  border-radius: var(--radius-3);
+  background-color: var(--gray-a2);
+  box-shadow: inset 0 0 0 1px var(--gray-a6);
+  font-family: var(--code-font-family);
+}
+
+/* Changing section uses motion.md's page-change pattern: a fade, --duration-4, in-out. */
+.hub-page {
+  animation: motion-fade-in var(--duration-4) var(--ease-in-out);
+}
+
+/* Long commands and branch names wrap instead of pushing the layout sideways. */
+.hub-break {
+  word-break: break-all;
+}
+
+/* ---------- App shell ---------- */
+
+/* Bento shell: a tinted canvas, and everything on it is a card, the sidebar included. */
+.hub-app {
+  background-color: var(--gray-3);
+}
+:is(.dark, .dark-theme) .hub-app {
+  background-color: var(--color-background);
+}
+
+/* The rail: a floating pill of section icons, held at the left edge, centred in the window. */
+/* The branch tree: a bento card of its own, held in view while the stage scrolls. */
+.hub-tree {
+  height: calc(100vh - var(--space-4) * 2);
+  border-radius: var(--radius-5);
+  background-color: var(--color-panel-solid);
+  overflow-y: auto;
+}
+
+/* An Overview tile: a small square bento card. The one you're on is lit; "Needs you" carries the accent when it counts. */
+.hub-tile {
+  min-width: 0;
+  min-height: calc(var(--space-9) * 1.5);
+  border-radius: var(--radius-5);
+  background-color: var(--color-panel-solid);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform var(--duration-1) var(--ease-out),
+    box-shadow var(--duration-1) var(--ease-out),
+    background-color var(--duration-1) var(--ease-out);
+}
+.hub-tile:hover {
+  transform: translateY(calc(var(--space-1) * -1));
+  box-shadow: var(--shadow-4);
+}
+.hub-tile:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: 2px;
+}
+.hub-tile-glyph {
+  display: flex;
+  color: var(--gray-11);
+}
+/* The glyph sits in a soft disc in the middle of the tile, like the Roots art. */
+.hub-tile-glyph > svg {
+  box-sizing: content-box;
+  width: var(--space-5);
+  height: var(--space-5);
+  padding: var(--space-3);
+  border-radius: 100%;
+  background-color: var(--gray-a3);
+}
+.hub-tile[data-active] {
+  background-color: var(--accent-3);
+}
+.hub-tile[data-accent] .hub-tile-glyph,
+.hub-tile[data-active] .hub-tile-glyph {
+  color: var(--accent-11);
+}
+.hub-tile[data-accent] .hub-tile-glyph > svg,
+.hub-tile[data-active] .hub-tile-glyph > svg {
+  background-color: var(--accent-a4);
+}
+
+/* The stage: where the page you picked drops in, like a new node on the branch. */
+.hub-stage {
+  min-height: calc(100vh - var(--space-4) * 2);
+  border-radius: var(--radius-5);
+  background-color: var(--color-panel-solid);
+}
+/* The stage is a solid panel, so the cards on it step one gray off it to stay apart: gray-2 in light, gray-3 in dark. */
+.hub-stage > * {
+  --color-panel-solid: var(--gray-2);
+}
+:is(.dark, .dark-theme) .hub-stage > * {
+  --color-panel-solid: var(--gray-3);
+}
+
+/* A panel: a filled card that holds content instead of linking somewhere (DS-04, in place of Radix Card's bordered variants). */
+.hub-panel.hub-card {
+  height: auto;
+  overflow: visible;
+}
+
+/* A page's title card: the big node at the top of the stage. Neutral, like the other cards. */
+.hub-title-card.hub-card {
+  height: auto;
+}
+.hub-title-card .hub-pin-art > svg {
+  background-color: var(--gray-a3);
+  color: var(--gray-12);
+}
+
+@keyframes hub-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--space-5) * -1));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hub-stage > .hub-page {
+  animation: hub-drop-in var(--duration-4) var(--ease-out);
+}
+.hub-nav-item[data-active] .hub-node,
+.hub-nav-item[data-current] .hub-node[data-lane="main"]:not([data-small]) {
+  animation: motion-scale-in var(--duration-4) var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-stage > .hub-page {
+    animation: motion-fade-in var(--duration-2) var(--ease-out);
+  }
+  .hub-tile:hover {
+    transform: none;
+  }
+}
+
+/* A bento card: a panel on the canvas, no border. Links lift a little on hover. */
+.hub-card {
+  position: relative;
+  height: 100%;
+  border-radius: var(--radius-5);
+  background-color: var(--color-panel-solid);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition:
+    transform var(--duration-3) var(--ease-out),
+    box-shadow var(--duration-3) var(--ease-out);
+}
+a.hub-card:hover {
+  transform: translateY(calc(var(--space-1) * -1));
+  box-shadow: var(--shadow-4);
+}
+a.hub-card:focus-visible,
+.hub-board-item:focus-visible,
+.hub-row:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: 2px;
+}
+.hub-big {
+  letter-spacing: var(--letter-spacing-8);
+  line-height: 1;
+}
+/* The hero: a screen filling a tall card, with chips floating over it. */
+.hub-hero {
+  min-height: calc(var(--space-9) * 6);
+  background-color: var(--accent-a3);
+}
+/* With nothing in flight the hero is neutral: the accent is only for something that needs you (BENTO-CARD-05). */
+.hub-hero[data-empty] {
+  background-color: var(--color-panel-solid);
+}
+/* The screen sits framed on the tinted card, between the top chip and the foot bar. */
+.hub-hero-image {
+  position: absolute;
+  top: calc(var(--space-9) + var(--space-3));
+  left: var(--space-7);
+  right: var(--space-7);
+  bottom: calc(var(--space-9) * 1.75);
+  width: calc(100% - var(--space-7) * 2);
+  height: calc(100% - var(--space-9) * 2.75 - var(--space-3));
+  object-fit: cover;
+  object-position: top;
+  border-radius: var(--radius-4);
+  box-shadow: var(--shadow-5);
+}
+.hub-chip {
+  border-radius: var(--radius-4);
+  background-color: var(--color-panel-solid);
+  box-shadow: var(--shadow-3);
+}
+/* Small cards inside a card (board items, Roots tiles, list rows). */
+.hub-board-item,
+.hub-row {
+  border-radius: var(--radius-4);
+  background-color: var(--gray-a2);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--duration-1) var(--ease-out);
+}
+.hub-board-item:hover,
+.hub-row:hover {
+  background-color: var(--gray-a3);
+}
+.hub-board-item[data-waiting],
+.hub-row[data-first] {
+  background-color: var(--accent-a3);
+}
+.hub-board-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top;
+  border-radius: var(--radius-3);
+}
+
+.hub-brand {
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-3);
+}
+
+/* Sidebar links. Radix has no sidebar nav component, so these are links with token-only states. */
+.hub-nav-item {
+  color: var(--gray-12);
+  text-decoration: none;
+  border-radius: var(--radius-3);
+  transition: background-color var(--duration-1) var(--ease-out);
+}
+.hub-nav-item svg {
+  color: var(--gray-11);
+}
+.hub-nav-item:hover {
+  background-color: var(--gray-a3);
+}
+.hub-nav-item[data-active] {
+  background-color: var(--accent-a3);
+  color: var(--accent-12);
+}
+.hub-nav-item[data-active] svg {
+  color: var(--accent-11);
+}
+.hub-nav-item:focus-visible,
+.hub-brand:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: -1px;
+}
+
+/* ---------- Sidebar as a branch graph (BranchNav) ---------- */
+/* Two lanes: main (the CORE) on the left, the branch (a prototype) on the right. */
+.hub-graph-row {
+  --lane-main: calc(var(--space-5) * 0.5);
+  --lane-branch: calc(var(--space-5) * 1.5);
+  --stroke: 2px;
+  color: var(--gray-12);
+}
+.hub-graph-row[data-note] {
+  color: var(--gray-11);
+}
+.hub-rail {
+  position: relative;
+  flex-shrink: 0;
+  width: calc(var(--space-5) * 2);
+  margin-left: var(--space-2);
+  margin-right: var(--space-1);
+}
+.hub-lane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--stroke);
+  background-color: var(--gray-a7);
+}
+.hub-lane[data-lane="main"] {
+  left: calc(var(--lane-main) - var(--stroke) / 2);
+}
+.hub-lane[data-lane="branch"] {
+  left: calc(var(--lane-branch) - var(--stroke) / 2);
+}
+.hub-lane[data-start],
+.hub-lane[data-from-middle] {
+  top: 50%;
+}
+.hub-lane[data-end] {
+  bottom: 50%;
+}
+/* The branch leaves main: down from the row's top on main, curving over to the branch lane. */
+.hub-fork,
+.hub-merge {
+  position: absolute;
+  top: 0;
+  left: calc(var(--lane-main) - var(--stroke) / 2);
+  width: calc(var(--lane-branch) - var(--lane-main) + var(--stroke));
+  height: 50%;
+  border: 0 solid var(--gray-a7);
+}
+.hub-fork {
+  border-left-width: var(--stroke);
+  border-bottom-width: var(--stroke);
+  border-bottom-left-radius: var(--radius-4);
+}
+/* The branch comes back: from the branch's last node, curving into main at the row's foot. */
+.hub-merge {
+  top: 50%;
+  border-right-width: var(--stroke);
+  border-bottom-width: var(--stroke);
+  border-bottom-right-radius: var(--radius-4);
+}
+.hub-node {
+  position: absolute;
+  top: 50%;
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: 100%;
+  transform: translate(-50%, -50%);
+  background-color: var(--color-background);
+  border: var(--stroke) solid var(--gray-a9);
+}
+.hub-node[data-lane="main"] {
+  left: var(--lane-main);
+}
+.hub-node[data-lane="branch"] {
+  left: var(--lane-branch);
+}
+.hub-node[data-small] {
+  width: var(--space-2);
+  height: var(--space-2);
+  border: 0;
+  background-color: var(--gray-a8);
+}
+/* Something at this stop waits on you. */
+.hub-node[data-waiting] {
+  width: var(--space-3);
+  height: var(--space-3);
+  background-color: var(--accent-9);
+}
+.hub-nav-item[data-current] > .hub-rail > .hub-node:not([data-small]),
+.hub-nav-item[data-active] > .hub-rail > .hub-node {
+  background-color: var(--accent-9);
+  border-color: var(--accent-9);
+}
+.hub-rail-hint {
+  font-family: var(--code-font-family);
+}
+
+/* ---------- Prototype visuals ---------- */
+
+/* Card cover: a quiet wash. data-accent-color="gray" by default; the accent only when the work needs attention. */
+.hub-cover {
+  background: radial-gradient(ellipse 60% 90% at 85% 0%, var(--accent-a4), transparent 70%), var(--accent-a2);
+}
+
+/* Phase stepper: one segment per phase. */
+.hub-step {
+  height: var(--space-1);
+  border-radius: var(--radius-thumb);
+  background-color: var(--gray-a4);
+}
+.hub-step[data-state="done"] {
+  background-color: var(--accent-9);
+}
+.hub-step[data-state="current"] {
+  background-color: var(--accent-9);
+  box-shadow: 0 0 0 var(--space-1) var(--accent-a4);
+}
+
+/* A screenshot named in project.md (cover:) fills the card's cover. */
+.hub-cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* The "Add a tool" card: a dashed outline marks it as a slot, not a tool. */
+.hub-add-card {
+  aspect-ratio: 3 / 2;
+  align-self: start;
+  border-radius: var(--radius-4);
+  border: 1px dashed var(--gray-a7);
+}
+
+/* ---------- Component gallery (CORE > Design system) ---------- */
+
+/* A placeholder block inside layout examples (Box, Flex, Grid). */
+.hub-fill {
+  background-color: var(--accent-a3);
+  border-radius: var(--radius-2);
+}
+.hub-dashed {
+  border: 1px dashed var(--accent-a7);
+}
+/* Theme swatches: steps of the accent and gray scales. */
+.hub-swatch {
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-2);
+}
+.hub-swatch[data-scale="accent"][data-step="3"] {
+  background-color: var(--accent-3);
+}
+.hub-swatch[data-scale="accent"][data-step="5"] {
+  background-color: var(--accent-5);
+}
+.hub-swatch[data-scale="accent"][data-step="7"] {
+  background-color: var(--accent-7);
+}
+.hub-swatch[data-scale="accent"][data-step="9"] {
+  background-color: var(--accent-9);
+}
+.hub-swatch[data-scale="accent"][data-step="11"] {
+  background-color: var(--accent-11);
+}
+.hub-swatch[data-scale="gray"][data-step="3"] {
+  background-color: var(--gray-3);
+}
+.hub-swatch[data-scale="gray"][data-step="5"] {
+  background-color: var(--gray-5);
+}
+.hub-swatch[data-scale="gray"][data-step="7"] {
+  background-color: var(--gray-7);
+}
+.hub-swatch[data-scale="gray"][data-step="9"] {
+  background-color: var(--gray-9);
+}
+.hub-swatch[data-scale="gray"][data-step="11"] {
+  background-color: var(--gray-11);
+}
+
+/* ---------- Tools running in the hub ---------- */
+
+/* Full-width pages (Icons): the Container steps aside so the tool gets the whole area. */
+.hub-full,
+.hub-full > .rt-ContainerInner {
+  max-width: none;
+}
+.hub-embed-bar {
+  box-shadow: inset 0 -1px 0 var(--gray-a6);
+  background-color: var(--color-panel-translucent);
+}
+/* A tool inside a page (CORE > Icons): the tool's own frame, the height of the window less the page header. */
+.hub-embed-inline {
+  height: calc(100vh - var(--space-9) * 4);
+  min-height: calc(var(--space-9) * 8);
+  overflow: hidden;
+  border-radius: var(--radius-4);
+  box-shadow: 0 0 0 1px var(--gray-a6);
+}
+.hub-embed {
+  display: block;
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background-color: var(--color-background);
+}
+
+/* ---------- Pins: big, even, image-first cards ---------- */
+
+.hub-pin-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-5);
+}
+.hub-pin-link:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: 3px;
+}
+/* The tile: one shape for every pin (3:2), flat colour, no border. */
+.hub-pin-media {
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: var(--radius-5);
+  transition:
+    transform var(--duration-3) var(--ease-out),
+    box-shadow var(--duration-3) var(--ease-out);
+}
+.hub-pin-media[data-tone="gray"] {
+  background-color: var(--color-panel-solid);
+  color: var(--gray-12);
+}
+.hub-pin-media[data-tone="soft"] {
+  background-color: var(--accent-a4);
+  color: var(--accent-12);
+}
+.hub-pin-media[data-tone="accent"] {
+  background-color: var(--accent-3);
+  color: var(--accent-12);
+}
+.hub-pin-media[data-tone="accent"] .hub-pin-glyph {
+  color: var(--accent-9);
+}
+/* The detail line at a pin's foot, like the Overview stat card's. */
+.hub-pin-sub {
+  opacity: 0.8;
+}
+.hub-pin-arrow {
+  line-height: 0;
+}
+.hub-pin-media[data-tone="ink"] {
+  background-color: var(--gray-12);
+  color: var(--gray-1);
+}
+a.hub-pin-link:hover .hub-pin-media {
+  transform: translateY(calc(var(--space-1) * -1));
+  box-shadow: var(--shadow-5);
+}
+/* The title sits on the tile's foot. */
+/* More about the pin, over the tile on hover or keyboard focus. */
+.hub-pin-more {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-panel-solid);
+  color: var(--gray-12);
+  opacity: 0;
+  transition: opacity var(--duration-2) var(--ease-out);
+}
+.hub-pin-link:hover .hub-pin-more,
+.hub-pin-link:focus-visible .hub-pin-more {
+  opacity: 1;
+}
+/* Big type: scales with the card, set in the display size of the type scale. */
+.hub-pin-glyph {
+  font-size: var(--font-size-7);
+  letter-spacing: var(--letter-spacing-8);
+  line-height: 1;
+}
+.hub-pin-media {
+  container-type: inline-size;
+}
+/* A screen shot on its tile, like a product shot on a coloured ground. Every shot is the same size: it fills the
+   space between the badges and the caption, cropped from the top. */
+.hub-pin-shot {
+  position: absolute;
+  inset: 0;
+}
+.hub-pin-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-4);
+}
+/* A live component inside a tile (organisms, Radix components): centred, scaled down for organisms. */
+.hub-pin-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.hub-pin-live {
+  pointer-events: none;
+  zoom: 0.5;
+  width: 100%;
+}
+/* The sheet a live component sits on: a plain fill one step off the card, no shadow or border (DS-04). */
+.hub-pin-panel {
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  padding: var(--space-5);
+  border-radius: var(--radius-4);
+  background-color: var(--color-background);
+  color: var(--gray-12);
+}
+.hub-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--gray-11);
+}
+
+/* Cover screens (#/cover/<slug>) captured into cover.jpg. */
+.hub-cover-screen {
+  background-color: var(--color-background);
+}
+.hub-cover-bar {
+  border-radius: var(--radius-3);
+  background-color: var(--accent-a3);
+}
+
+/* ---------- Journey map (JourneyMap) ---------- */
+.hub-jm-lens {
+  padding-top: var(--space-3);
+}
+.hub-jm-head {
+  padding-bottom: var(--space-2);
+  box-shadow: inset 0 -2px 0 var(--gray-a6);
+}
+.hub-jm-head[data-problem] {
+  box-shadow: inset 0 -2px 0 var(--accent-9);
+}
+.hub-jm-flag {
+  color: var(--accent-11);
+}
+.hub-jm-cell {
+  padding: var(--space-3);
+  border-radius: var(--radius-3);
+  background-color: var(--gray-a2);
+}
+.hub-jm-cell[data-problem] {
+  background-color: var(--accent-a3);
+}
+.hub-jm-quote {
+  font-style: italic;
+}
+.hub-jm-feelings {
+  position: relative;
+  height: calc(var(--space-9) * 1.75);
+  border-radius: var(--radius-3);
+  background-color: var(--gray-a2);
+}
+.hub-jm-plot {
+  position: absolute;
+  inset: var(--space-4) 0;
+}
+.hub-jm-line {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hub-jm-line polyline {
+  fill: none;
+  stroke: var(--gray-a9);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.hub-jm-zero {
+  stroke: var(--gray-a6);
+  stroke-width: 1px;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+.hub-jm-dot {
+  position: absolute;
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: 100%;
+  transform: translate(-50%, -50%);
+  background-color: var(--gray-12);
+  box-shadow: 0 0 0 2px var(--color-background);
+}
+.hub-jm-dot[data-low] {
+  background-color: var(--accent-9);
+}
+
+/* Phones: the branch tree opens in a menu on the left. */
+.hub-drawer {
+  margin-left: 0;
+  margin-right: auto;
+  width: calc(var(--space-9) * 4.5);
+}
+/* An icon as a pin's big value (Add a tool): the size of the big type. */
+.hub-pin-glyph svg {
+  width: 1em;
+  height: 1em;
+}
+
+/* A big icon in the middle of a pin (Roots on the Overview): a soft disc, the icon in step-11 text. */
+.hub-pin-art > svg {
+  box-sizing: content-box;
+  width: var(--space-6);
+  height: var(--space-6);
+  padding: var(--space-4);
+  border-radius: 100%;
+  background-color: var(--accent-a3);
+  color: var(--accent-11);
+}
+/* An empty board column: a dashed slot the size of a card. */
+.hub-board-empty {
+  border-radius: var(--radius-4);
+  border: 1px dashed var(--gray-a6);
+}
+
+/* ---------- Training slides ---------- */
+.hub-slide {
+  color: inherit;
+  text-decoration: none;
+}
+.hub-slide .rt-AspectRatio,
+.hub-slide [data-radix-aspect-ratio-wrapper] > * {
+  border-radius: var(--radius-4);
+  overflow: hidden;
+  background-color: var(--gray-a3);
+}
+.hub-slide:hover img {
+  opacity: 0.9;
+}
+.hub-slide:focus-visible {
+  outline: 2px solid var(--focus-8);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius-4);
+}

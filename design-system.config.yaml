@@ -28,6 +28,13 @@ design_system:
     radius: medium                            # none | small | medium | large | full
     scaling: "90%"                            # 90% | 95% | 100% | 105% | 110%
     panelBackground: translucent              # solid | translucent
+  variants:                                   # house style: filled, not outlined (README.md, DS-01 to DS-05). Set these props every time
+    inputs: soft                              # TextField.Root, TextArea, Select.Trigger, with color="gray" (DS-01)
+    controls: soft                            # Checkbox, Radio, Switch, Slider (DS-02)
+    buttons: [solid, soft, ghost]             # solid only for the one primary action; never outline, surface or classic (DS-03)
+    callout: soft                             # DS-04
+    table: ghost                              # DS-04
+    badge: [soft, solid]                      # DS-04
 
 # The CORE. Agents read these fresh for every task. Never rely on memory of them.
 core:
@@ -37,6 +44,7 @@ core:
   journeys: core/vault/journeys         # user vault: journeys and workflows
   research: core/vault/research         # user vault: synthesised findings with provenance (raw calls stay in Granola)
   heuristics: core/heuristics           # general UX rules, written as pass/fail checks
+  training: core/training               # how we design: lectures and talks agents follow (Exploration reads innovation.md)
   templates: core/templates
 
 git:
@@ -85,7 +93,8 @@ stages:
 pipeline:
   mode: auto                    # auto: move on by itself, stop only at gates | ask-first: ask before every phase
   gates:                        # where a person must say yes. Remove one to let the PM pass it on its own.
-    - journey-approved          # end of Discovery: the journey map and states one-pager are right
+                                # journey-approved was removed on purpose (2026-12-18): Discovery flows straight into
+                                # Exploration. Open questions are carried forward, not asked at a stop.
     - concepts-picked           # end of Exploration: which concepts to test
     - delivery-signoff          # end of Delivery: mark the draft PR ready for review
   sandbox:
@@ -105,3 +114,17 @@ pipeline:
     learn: true                 # propose updates back to the CORE at the end of every project
   notify:
     slack_channel: ""           # e.g. "#design-reviews". Gates are also posted here when the Slack connector is set up
+
+# The design hub (hub/): one internal site with every prototype, the work in flight,
+# internal tools and the CORE. Run it with `cd hub && npm install && npm run dev`.
+hub:
+  title: Canopy
+  work:
+    sources: [github]           # where tickets and PRs come from: github | linear (list both to merge them)
+    github:
+      repos:                    # open issues and PRs from these repos
+        - kmkimbro/in-bedded-design
+        - kmkimbro/icon-restyler
+    linear:
+      team: ""                  # Linear team key. Blank = tickets.default_team. Needs LINEAR_API_KEY
+  tools: hub/tools.json         # the internal tools registry (people launch them, agents call them)
