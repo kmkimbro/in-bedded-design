@@ -44,6 +44,7 @@ core:
   journeys: core/vault/journeys         # user vault: journeys and workflows
   research: core/vault/research         # user vault: synthesised findings with provenance (raw calls stay in Granola)
   heuristics: core/heuristics           # general UX rules, written as pass/fail checks
+  training: core/training               # how we design: lectures and talks agents follow (Exploration reads innovation.md)
   templates: core/templates
 
 git:

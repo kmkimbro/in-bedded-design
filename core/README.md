@@ -12,6 +12,7 @@ core/
     journeys/              Journey maps and workflows (the steps people take)
     research/              Synthesised findings, each linked to its source
   heuristics/           3. General UX rules, written as pass/fail checks
+  training/             How we design: lectures agents follow (Exploration reads innovation.md)
   templates/            The format for every file above
 ```
 
