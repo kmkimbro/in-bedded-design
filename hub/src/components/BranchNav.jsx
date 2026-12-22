@@ -109,6 +109,7 @@ export const CORE_SECTIONS = [
   ["personas", "Personas"],
   ["journeys", "Journeys"],
   ["research", "Research"],
+  ["training", "Training"],
 ];
 
 export function BranchNav({ route = [], data }) {
