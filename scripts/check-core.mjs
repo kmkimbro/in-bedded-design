@@ -13,7 +13,7 @@ const JSON_OUT = process.argv.includes("--json");
 
 const SEVERITIES = ["blocking", "major", "minor"];
 const CHECK_BY = ["inspect-code", "inspect-ui", "walkthrough"];
-const CATEGORIES = ["visibility", "control", "consistency", "errors", "recognition", "efficiency", "accessibility", "content"];
+const CATEGORIES = ["visibility", "control", "consistency", "errors", "recognition", "efficiency", "accessibility", "content", "concept"];
 const CONFIDENCE = ["assumed", "single-source", "several-sources", "validated"];
 
 const findings = [];
