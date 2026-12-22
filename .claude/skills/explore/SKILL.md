@@ -12,13 +12,14 @@ Goal: turn the approved problem into concepts worth testing. The person sees the
 Find the project as the `pm` skill does. Read `project.md`, `brief.md`, `journey-map.md`, `states.md` and `decisions.md`. Set `phase: exploration`. Stage rules for this phase: **exploration** (see `stage-gate`).
 
 ## 2. Directions
-Write `concepts/README.md` with `pipeline.exploration.concepts` (at least 3) directions. Each direction is a **different bet** about the problem, not a different look:
+Write `concepts/README.md` with `pipeline.exploration.concepts` (at least 3) directions. First, under **The obvious answer**, write what a team would ship from the problem title alone. Every direction must be more interesting than that: don't design what you already know (**H-016**). Each direction is a **different bet** about the problem, not a different look:
 - tie each one to a specific pain point or opportunity in the journey map, and the persona it serves best
 - vary the approach: e.g. remove a step, change where the decision happens, automate it, or restructure the information
+- name the assumption each one questions (who does the step, where, when, what triggers it, whether it needs to exist), or the field it borrows a model from
 - say which organisms each would use, and where it would need something NOT IN SYSTEM
 - say what we'd learn by testing it
 
-Before building, check the directions against each other: if two make the same bet, replace one.
+Before building, check the directions against each other and against the obvious answer: if two make the same bet, or one is the obvious answer in a new layout, replace it. The obvious answer may be built only as an extra concept labelled **baseline**.
 
 ## 3. Build
 Start one **builder** subagent per concept, in parallel. Give each: the brief, journey map, states one-pager, its direction from `concepts/README.md`, the stage (exploration), the sandbox path and branch from `project.md`, and its concept letter. Each builds its concept at its own route or folder (e.g. `/concepts/a`) so they can be compared side by side, commits on the project branch, and fills `concepts/<letter>.md` from the `concept.md` template.

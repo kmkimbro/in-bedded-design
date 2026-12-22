@@ -1,7 +1,7 @@
 ---
 id: H-000                      # never reuse an id
 title: Short name of the rule
-category: efficiency           # visibility | control | consistency | errors | recognition | efficiency | accessibility | content
+category: efficiency           # visibility | control | consistency | errors | recognition | efficiency | accessibility | content | concept
 severity: major                # blocking | major | minor
 applies_to: [all]              # all, or kinds of UI: forms, tables, navigation, modals, lists, onboarding...
 check_by: inspect-ui           # inspect-code | inspect-ui | walkthrough
